@@ -89,7 +89,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter b { color: var(--ink); font-size: 20px; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
-.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; }
+.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
 .sprite.big { width: 96px; height: 96px; }
 
@@ -283,7 +283,7 @@ const MOVES = {
   'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90, st: { s: 'brl', p: 0.1 } }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85, st: { s: 'brl', p: 0.1 } },
   'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100, st: { s: 'par', p: 0.3 } }, 'Hypnose': { fx: 'slp', a: 60 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
   'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95, st: { s: 'psn', p: 0.3 } },
-  'Jet-Pierres': { c: 'phy', p: 50, t: 'Roche', a: 90 }
+  'Jet-Pierres': { c: 'phy', p: 50, t: 'Roche', a: 90 }, 'Poudreuse': { c: 'spe', p: 40, t: 'Glace', a: 100 }, 'Écras\'Face': { c: 'phy', p: 40, t: 'Normal', a: 100 }
 };
 const SPECIES = {
   'Bulbizarre': { type: 'Plante', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine' }, spr: { t: 'bulbi' } },
@@ -312,6 +312,11 @@ const SPECIES = {
   'Tartard': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#3b63b0', c: '#f2f2f2' } } },
   'Arcanin': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e07a2a', c: '#f4e0a0' } } },
   'Têtarte': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#4f7fc9', c: '#f2f2f2' } } },
+  'Racaillou': { type: 'Roche', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock', pal: { B: '#9a8a72', c: '#b8a890' } } },
+  'Otaria': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Poudreuse'], spr: { t: 'poli', pal: { B: '#e9eef2', c: '#a8c8d8' } } },
+  'Lippoutou': { type: 'Glace', moves: ['Écras\'Face', 'Hypnose', 'Poudreuse'], spr: { t: 'ghost', pal: { B: '#c0504d', c: '#f4d58a' } } },
+  'Akwakwak': { type: 'Eau', moves: ['Griffe', 'Pistolet à O', 'Écume', 'Groz\'Yeux'], spr: { t: 'bird', pal: { B: '#3b63b0', c: '#e9d36b', y: '#e0733f' } } },
+  'Artikodin': { type: 'Glace', moves: ['Poudreuse', 'Tornade'], spr: { t: 'bird', pal: { B: '#7cc4e8', c: '#d8f0fa', y: '#3b63b0' } } },
   'Stari': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'star', pal: { B: '#c9a35a', r: '#e06257' } } },
   'Staross': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O', 'Écume'], spr: { t: 'star', pal: { B: '#8a6fc0', r: '#e06257' } } },
   'Gravalanch': { type: 'Roche', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock', pal: { B: '#8a7a62', c: '#b0a088' } } },
@@ -324,7 +329,7 @@ const BASE = {
   'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
   'Herbizarre': [62, 63, 80, 80, 60], 'Reptincel': [64, 58, 80, 65, 80], 'Carabaffe': [63, 80, 65, 80, 58], 'Roucoups': [60, 55, 50, 50, 71], 'Rattatac': [81, 60, 50, 70, 97],
   'Nidorina': [62, 67, 55, 55, 56], 'Nidorino': [72, 57, 55, 55, 65], 'Nosferalto': [80, 70, 65, 75, 90], 'Spectrum': [50, 45, 115, 55, 95], 'Ectoplasma': [65, 60, 130, 75, 110],
-  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
+  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Racaillou': [80, 100, 30, 30, 20], 'Otaria': [45, 55, 45, 70, 45], 'Lippoutou': [50, 35, 115, 95, 95], 'Akwakwak': [82, 78, 95, 80, 85], 'Artikodin': [85, 100, 95, 125, 85], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
 };
 const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
 /* Chaque Pokémon, starter compris, reçoit à sa naissance une variation aléatoire de -10 à +10 sur chaque stat. */
@@ -344,7 +349,7 @@ const evoReady = m => { const e = EVO[m.sp]; if (!e || !e.lvl || m.evoNo === m.l
 const STATUS = { psn: { n: 'empoisonné', c: 'PSN' }, brl: { n: 'brûlé', c: 'BRL' }, par: { n: 'paralysé', c: 'PAR' }, slp: { n: 'endormi', c: 'SOM' } };
 const stChip = m => m.status ? `<span class="stchip st-${m.status}" title="${STATUS[m.status].n}">${STATUS[m.status].c}</span>` : '';
 const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre', 'Herbizarre': 'Salamèche', 'Reptincel': 'Carapuce', 'Carabaffe': 'Bulbizarre' };
-const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante'], Roche: ['Feu'] };
+const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante', 'Glace'], Roche: ['Feu', 'Glace'], Glace: ['Plante'] };
 const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 6;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
@@ -372,7 +377,7 @@ const ITEMS = {
   pierreeau: { n: 'Pierre Eau', d: 'Rare. Fait évoluer certains Pokémon Eau (Kokiyas, Têtarte).', evo: true }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
-const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', multiexp: 'Multi Exp', cle: 'Clé du Grand Phare', badge: 'Badge Marée' };
+const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', multiexp: 'Multi Exp', cle: 'Clé du Grand Phare', badge: 'Badge Marée', plume: 'Plume de givre' };
 
 /* ================= État ================= */
 let S;
@@ -461,7 +466,7 @@ function note(f, g, dur, type) {
   o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn); gn.connect(SND.master); gn.connect(SND.echo); o.start(t); o.stop(t + dur + 0.1);
 }
-const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a' };
+const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a', Glace: '#9fd0e0' };
 /* Petits sons de combat (seulement si le son est activé) */
 function sfx(kind) {
   if (!SND.on || !SND.ctx) return;
@@ -528,6 +533,12 @@ SCENERY.cales = () => `<rect width="720" height="170" fill="#0d1215"/><rect y="1
     ${[60, 180, 300, 420, 540, 660].map(x => `<rect x="${x}" y="0" width="14" height="170" fill="#2a2620"/>`).join('')}
     ${[110, 240, 470, 600].map((x, i) => `<rect x="${x}" y="${112 - (i % 2) * 6}" width="34" height="${28 + (i % 2) * 6}" fill="#9fd0e0" opacity=".35"/>`).join('')}
     <path d="M0 30 Q180 50 360 30 T720 30" fill="none" stroke="#5a5a5a" stroke-width="3"/><circle cx="360" cy="60" r="10" fill="var(--lamp)" opacity=".8"/><circle cx="360" cy="60" r="80" fill="var(--lamp)" opacity=".06"/>`;
+SCENERY.grotte = () => `<rect width="720" height="170" fill="#0b141a"/><path d="M0 0 L720 0 L720 40 Q640 70 560 44 Q470 80 380 46 Q290 78 200 42 Q110 74 0 40 Z" fill="#16323d"/>
+    <path d="M0 170 L0 136 Q180 120 360 138 T720 132 L720 170 Z" fill="#1d3d45"/>${[70, 160, 250, 470, 560, 650].map((x, i) => `<path d="M${x} ${44 + (i % 2) * 10} l8 ${26 + (i % 3) * 8} l8 -${26 + (i % 3) * 8} Z" fill="#9fd0e0" opacity=".55"/>`).join('')}
+    ${[130, 330, 520].map((x, i) => `<path d="M${x} 136 l12 -${30 + i * 8} l12 ${30 + i * 8} Z" fill="#7cc4e8" opacity=".35"/>`).join('')}<circle cx="360" cy="90" r="120" fill="#9fd0e0" opacity=".05"/>${fogBand(100, .5)}`;
+SCENERY.pic = () => `<rect width="720" height="170" fill="#1a2a33"/>${[40, 160, 300, 470, 610].map((x, i) => `<circle cx="${x}" cy="${18 + (i % 3) * 10}" r="1.5" fill="#fff" opacity=".7"/>`).join('')}
+    <path d="M0 170 L0 120 L120 70 L220 110 L360 30 L500 110 L600 76 L720 120 L720 170 Z" fill="#d8e6ec"/><path d="M360 30 L330 62 L350 58 L360 72 L372 56 L392 62 Z" fill="#fff"/>
+    ${[250, 300, 420, 470].map((x, i) => `<path d="M${x} 150 l10 -${34 + (i % 2) * 14} l10 ${34 + (i % 2) * 14} Z" fill="#7cc4e8" opacity=".8"/>`).join('')}<ellipse cx="360" cy="152" rx="130" ry="12" fill="#9fd0e0" opacity=".35"/>${fogBand(120, .45)}`;
 SCENERY.camp = () => `<rect width="720" height="170" fill="#0c1218"/><rect y="96" width="720" height="40" fill="#0f2230"/><path d="M0 170 L0 126 Q200 112 380 124 T720 120 L720 170 Z" fill="#2a2620"/>
     ${[60, 150, 610, 680].map((x, i) => `<circle cx="${x}" cy="${20 + i * 9}" r="1.5" fill="var(--fog)" opacity=".7"/>`).join('')}
     <circle cx="360" cy="140" r="110" fill="var(--ember)" opacity=".08"/><path d="M335 150 L385 150" stroke="var(--wood)" stroke-width="7"/><path d="M342 150 Q352 112 362 132 Q370 104 380 150 Z" fill="var(--ember)"/><path d="M352 150 Q360 128 366 140 Q372 126 374 150 Z" fill="var(--lamp)"/>
@@ -547,6 +558,8 @@ const DEXZONES = [
   { n: 'Sentier des Salicornes', node: 'sentier', sp: ['Roucool', 'Rattata', 'Nidoran♀', 'Nidoran♂', 'Kokiyas', 'Krabby', 'Miaouss', 'Caninos', 'Nosferapti'] },
   { n: 'Bois de Ferlune', node: 'ferlune', sp: ['Rattata', 'Roucool', 'Nidoran♀', 'Nidoran♂', 'Miaouss', 'Fantominus', 'Têtarte'] },
   { n: 'Bourg-Lanterne', node: 'bourg', sp: ['Rattatac', 'Nosferalto', 'Nidorino', 'Gravalanch', 'Stari', 'Staross', 'Spectrum'] },
+  { n: 'Grotte des Murmures', node: 'grotte', sp: ['Nosferapti', 'Nosferalto', 'Racaillou', 'Otaria', 'Lippoutou'] },
+  { n: 'Pic Givrin', node: 'pic', sp: ['Spectrum', 'Akwakwak', 'Ectoplasma', 'Artikodin'] },
   { n: 'Évolutions', node: 'bruine', sp: ['Herbizarre', 'Reptincel', 'Carabaffe', 'Roucoups', 'Rattatac', 'Nidorina', 'Nidorino', 'Nosferalto', 'Spectrum', 'Ectoplasma', 'Crustabri', 'Tartard', 'Arcanin'] }
 ];
 function dexHTML() {
@@ -557,7 +570,7 @@ function dexHTML() {
       ? `<div class="dexcell ${caught(sp) ? 'got' : ''}" title="${esc(sp)}">${spr(sp)}<small>${esc(sp)}${caught(sp) ? ' ●' : ''}</small></div>`
       : `<div class="dexcell unk" title="Inconnu">${spr(sp)}<small>???</small></div>`).join('')}</div>`).join('') + '</div>';
 }
-const SCENE_NODE = id => (['c41', 'c41m', 'c42', 'c42c', 'c4cage', 'c43', 'c44', 'c44b', 'c45', 'c46', 'c46b', 'fin4'].includes(id) ? 'bourg' : ['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
+const SCENE_NODE = id => (['c51', 'c52', 'gev'].includes(id) ? 'grotte' : ['c53', 'c54', 'c55', 'c56', 'fin5'].includes(id) ? 'pic' : ['c41', 'c41m', 'c42', 'c42c', 'c4cage', 'c43', 'c44', 'c44b', 'c45', 'c46', 'c46b', 'fin4'].includes(id) ? 'bourg' : ['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
 function renderMap() {
   const cur = SCENE_NODE(S.scene === '__res' ? (S.res && S.res.go) || 'p1' : S.scene);
   const path = NODES.map((n, i) => (i ? 'L' : 'M') + n.x + ' ' + n.y).join(' ');
@@ -911,7 +924,7 @@ const SC = {
       chapter: 'Fatalité', bg: F.bg, place: F.place, title: F.title,
       html: F.html + P('<b>Fatalité.</b> L\'aventure s\'arrête ici.'),
       choices: [
-        { k: '↺', label: S.cpAt === 'c41' ? 'Revenir à l\'entrée de Bourg-Lanterne' : S.cpAt === 'c31' ? 'Revenir à l\'orée du bois' : 'Revenir juste avant la grève', go: S.cpAt || 'c24', if: () => !!S.cp, why: 'Pas de point de retour', run: () => { const cp = S.cp, at = S.cpAt; S = Object.assign(JSON.parse(cp), { cp, cpAt: at }); toast('Retour au dernier point de passage.'); } },
+        { k: '↺', label: S.cpAt === 'c51' ? 'Revenir à l\'entrée de la grotte' : S.cpAt === 'c41' ? 'Revenir à l\'entrée de Bourg-Lanterne' : S.cpAt === 'c31' ? 'Revenir à l\'orée du bois' : 'Revenir juste avant la grève', go: S.cpAt || 'c24', if: () => !!S.cp, why: 'Pas de point de retour', run: () => { const cp = S.cp, at = S.cpAt; S = Object.assign(JSON.parse(cp), { cp, cpAt: at }); toast('Retour au dernier point de passage.'); } },
         { k: '+', label: 'Recommencer une nouvelle partie', go: '__new' }
       ] }; },
   fin: () => ({
@@ -921,8 +934,8 @@ const SC = {
   }),
   suite: () => ({
     chapter: 'À suivre', bg: 'quai', place: 'Péninsule d\'Aurelle', title: 'La suite arrive prochainement…',
-    html: `<p class="poem">Qui garde la lumière garde la route…</p>` + P(S.flags.PHARE_RALLUME ? 'La lumière du Grand Phare montre le chemin du Pic Givrin. Là-haut, Ysolde, le Diapason de Givre, et Artikodin qui s\'éveille.' : 'Quelque part au-dessus de la brume, le Pic Givrin. Là-haut, Ysolde, le Diapason de Givre, et Artikodin qui s\'éveille.') +
-      P('<b>Chapitre 5 : Le Pic Givrin</b>, bientôt. C\'est là que se jouent les trois fins.') + P('Merci d\'avoir joué ! Garde ta sauvegarde : tes choix compteront pour la suite.'),
+    html: `<p class="poem">Qui garde la lumière garde la route…</p>` + P('<b>L\'histoire d\'Aurelle est terminée.</b> Ouvre le carnet des fins sur l\'écran titre pour voir ce qu\'il te reste à découvrir : deux autres fins, et des fatalités.') +
+      P('Quelques jours plus tard, une lettre glissée sous ta porte : « Belle partie. Vraiment. Viens donc à la Fête des Lanternes, je t\'y attends. — D. »') + P('Merci d\'avoir joué ! Garde ta sauvegarde : tes choix compteront pour la suite.'),
     choices: [{ k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }]
   })
 };
@@ -1010,6 +1023,12 @@ function joindre() {
 const FATAL = {
   brume: { bg: 'bois', place: 'Quelque part dans le Bois de Ferlune', title: 'Perdu dans la Brume',
     html: P('Les voix t\'appellent par ton prénom, avec la voix d\'Odile, puis celle de Maël, puis la tienne. Tu suis l\'une, puis l\'autre. Le sentier n\'existe plus.') + P(`Des semaines plus tard, un bûcheron trouvera ${pk()} assis au pied d\'un pin, qui regarde la brume. Il ne veut pas partir. Il attend que tu reviennes.`) },
+  pacte: { bg: 'pic', place: 'Pic Givrin · le sanctuaire', title: 'Le Pacte Gris',
+    html: P('Tu tiens les cristaux pendant qu\'Ysolde joue la dernière note. Artikodin ne se réveillera plus jamais vraiment.') + P(`Aurelle vit sous une brume éternelle. Tu portes le manteau gris. À Bruine-sur-Mer, Odile ferme ses volets pour toujours, et ${pk()} ne te regarde plus.`) },
+  froid: { bg: 'pic', place: 'Pic Givrin · le sanctuaire', title: 'Seul dans le froid',
+    html: P(`${pk()} disparaît dans la tempête. Tu l'appelles jusqu'à ne plus avoir de voix.`) + P('Le blizzard recouvre le sanctuaire. Au printemps, on retrouve une Poké Ball vide à côté de toi.') },
+  givre: { bg: 'pic', place: 'Pic Givrin · le sanctuaire', title: 'Givre éternel',
+    html: `<p class="poem">« Qui vole le souffle devient glace. »</p>` + P('Le froid remonte le long de ton bras, puis de ton épaule. Tu n\'as même pas le temps d\'avoir peur.') + P('Tu deviens une statue de givre au cœur du sanctuaire, la main encore tendue.') },
   cales: { bg: 'cales', place: 'Sous le Grand Phare · les cales', title: 'Dans les cales',
     html: P('Personne ne vient. Les jours passent, puis les semaines. On te donne un pic et un bloc de glace bleutée, puis un autre.') + P(`Tu tailles la glace du Pic pendant des années, sans que personne le sache. Quelque part à Bourg-Lanterne, ${pk()} attend devant la porte du phare.`) },
   maree: { bg: 'greve', place: 'La grève de Salicorne · marée haute', title: 'La Marée',
@@ -1116,6 +1135,128 @@ function summary() {
 
 /* ================= Moteur ================= */
 const main = $('#main');
+/* ================= Chapitre 5 : Le Pic Givrin ================= */
+const CH5 = 'Chapitre 5 · Le Pic Givrin';
+function rollWildGrotte() {
+  const t = [['Nosferapti', 30], ['Racaillou', 30], ['Otaria', 25], ['Nosferalto', 5]].concat(S.brume >= 6 ? [['Lippoutou', 15]] : []);
+  const tot = t.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
+  for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 9 + Math.floor(Math.random() * 3)); }
+  return mkMon('Racaillou', 9);
+}
+const allie5 = () => S.flags.MAEL_AMI ? 'Maël' : S.flags.BRASK_DESERTE ? 'Brask' : null;
+const G5 = { chapter: CH5, bg: 'grotte', place: 'Grotte des Murmures' };
+const EVG = {
+  1: () => { const fe = lineMon('Feu'); return { title: 'Nuée de Nosferapti', sprite: 'Nosferapti', html: P('Un battement d\'ailes, puis cent. Une nuée de Nosferapti se décroche du plafond et fond sur toi.'),
+    choices: fe ? [{ k: 'A', label: `${mname(fe)} les éclaire de sa flamme`, go: 'c51', res: [P(`La flamme de ${mname(fe)} illumine la galerie. Les Nosferapti, aveuglés, refluent vers le fond de la grotte.`)] }]
+      : [{ k: 'A', label: 'Te défendre', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ wild: mkMon('Nosferapti', 10), bg: 'grotte', where: 'du plafond', ret: 'c51' }) },
+         { k: 'B', label: 'Courir tête baissée', go: 'c51', run: halfHp, res: [P('Tu traverses la nuée en courant. Ton équipe s\'en sort griffée et épuisée.')] }] }; },
+  2: () => ({ title: 'L\'Otaria piégé', sprite: 'Otaria', html: P('Un Otaria est coincé dans une crevasse de glace. Il gémit doucement en te voyant.'),
+    choices: [
+      { k: 'A', label: 'Le libérer', go: 'c51', flag: 'OTARIA_LIBRE', fx: { lien: 1 }, res: [P('Tu casses la glace autour de lui. Libre, l\'Otaria glisse un peu plus loin, se retourne, et t\'attend. Il connaît un chemin qui évite le pont de glace.')] },
+      { k: 'B', label: 'Le capturer pendant qu\'il est coincé', go: 'c51', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball et une place dans l\'équipe', run: () => { useItem('ball'); S.party.push(mkMon('Otaria', 10)); dexCatch('Otaria'); toast('Otaria rejoint ton équipe.'); } , res: [P('La Poké Ball se referme. Otaria rejoint ton équipe, un peu vexé.')] }
+    ] }),
+  3: () => { const ea = lineMon('Eau'); return { title: 'Éboulement', html: P('Un grondement. Des blocs de glace se détachent de la voûte, juste au-dessus de toi.'),
+    choices: ea ? [{ k: 'A', label: `${mname(ea)} te protège sous sa carapace`, go: 'c51', fx: { lien: 1 }, res: [P(`${mname(ea)} se jette sur toi et se rentre dans sa carapace. Les blocs rebondissent dessus. Il ressort, l'air très fier de lui.`)] }]
+      : [{ k: 'A', label: 'Te jeter de côté', go: 'c51', run: () => { if (hasItem('potion')) { useItem('potion'); toast('Une Potion s\'est brisée.', true); } else halfHp(); }, res: [P('Tu roules sur la glace. Dans ton sac, quelque chose s\'est brisé.')] }] }; },
+  4: () => ({ title: 'L\'écho d\'Armand', html: P('Sur la paroi, une inscription gravée dans la glace, d\'une écriture soignée que tu reconnais : celle du Journal du gardien.') +
+      `<p class="poem">« La lumière guide le souffle. Le lien guide la lumière. »</p>` + (S.flags.PASSEUR_SOUVENIR ? P('Armand t\'avait parlé de ça. Pour renouveler le pacte, il faudra un lien très fort avec ton Pokémon, et quelqu\'un à tes côtés au sommet.') : ''),
+    choices: [{ k: '→', label: 'Continuer', go: 'c51' }] }),
+  5: () => ({ title: 'Les cristaux', html: P('Une petite caverne pleine de cristaux bleus. Au milieu, une caisse de Veilleur oubliée.'),
+    choices: [{ k: 'A', label: 'Fouiller la caisse', go: 'c51', run: () => { addItem('superbonbon'); }, res: [P('Dedans, des cordes, des pics à glace… et un Super Bonbon, bien emballé.')] }] }),
+  6: () => { const ea = lineMon('Eau'); return { title: 'Glace fine', html: P('Le sol craque sous tes pas. Sous la glace, de l\'eau noire coule très vite.'),
+    choices: ea ? [{ k: 'A', label: `Laisser ${mname(ea)} trouver le chemin`, go: 'c51', res: [P(`${mname(ea)} pose la patte sur la glace, écoute, puis avance en zigzag. Tu suis ses pas un à un.`)] }]
+      : [{ k: 'A', label: 'Faire un grand détour', go: 'c51', fx: { brume: 1 }, res: [P('Tu fais le tour par une galerie plus longue. Le temps passe, et la brume monte.')] }] }; },
+  7: () => ({ title: 'Le souffle troublé', html: P('Une rafale de brume glacée traverse la galerie, si froide qu\'elle te coupe le souffle.'),
+    choices: [{ k: 'A', label: hasItem('couverture') ? 'Envelopper ton Pokémon dans la couverture' : 'Serrer ton Pokémon contre toi', go: 'c51', run: () => { if (!hasItem('couverture') && lead()) lead().hp = Math.max(1, Math.floor(lead().hp / 2)); },
+      res: [P(hasItem('couverture') ? 'La couverture de laine d\'Odile le protège. Il se blottit dedans en grognant de plaisir.' : 'Ton Pokémon grelotte longtemps. Le froid lui a coûté la moitié de ses forces.')] }] })
+};
+function finCode() { const f = S.flags; const aube = f.DIAPASON_BRISE && f.PHARE_RALLUME && S.brume <= 7;
+  return aube && f.PASSEUR_SOUVENIR && S.lien >= 7 && (f.MAEL_AMI || f.BRASK_DESERTE) ? 'gardien' : aube ? 'aube' : 'brouillard'; }
+function epilogue() { const f = S.flags, l = [];
+  l.push(f.MAEL_AMI ? 'Maël est rentré à Bruine. On le voit sur le port, avec son père, à réparer un vieux bateau.' : f.MAEL_VEILLEUR ? 'Maël a fui par la mer. Personne ne sait où il est.' : 'Maël est rentré chez lui sans un mot. Il t\'évite encore un peu.');
+  l.push(f.YANN_SAUVE ? 'Nell et Yann sont réunis. Ils pêchent ensemble chaque matin, Têtarte sur le bord de la barque.' : 'Yann n\'est jamais rentré. Nell l\'attend toujours sur le quai.');
+  if (f.BRASK_DESERTE) l.push('Brask est rentré chez lui. Lila lui a sauté au cou avant même qu\'il ouvre la porte.'); else if (f.BRASK_LIVRE) l.push('Brask attend son procès à Bourg-Lanterne.'); else if (f.BRASK_EPARGNE) l.push('Brask a disparu. On dit qu\'il pêche loin au nord.');
+  if (f.CORENTIN_LIBRE) l.push('Corentin a rouvert son arène. Annaïg tient la caisse.');
+  l.push(f.LIBERE_TOUS ? 'Tous les prisonniers des cales sont rentrés chez eux.' : 'Certains prisonniers des cales ne sont sortis que bien plus tard.');
+  return '<ul>' + l.map(x => `<li>${x}</li>`).join('') + '</ul>'; }
+Object.assign(SC, {
+  c51: () => { const f = S.flags, pl = lineMon('Plante');
+    return { ...G5, place: 'Grotte des Murmures · l\'entrée', title: 'La Grotte des Murmures',
+      html: (S.gevN || S.grass3 ? P(`Tu reprends ta marche dans les galeries de glace. ${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) :
+        P('La Grotte des Murmures s\'ouvre sous la falaise. Le vent qui s\'y engouffre fait un bruit de voix, et la glace brille d\'un bleu étrange.') +
+        (f.PACTE_GRIS ? P('Un Veilleur te salue d\'un signe de tête. Pour eux, tu es des leurs, maintenant.') : '') +
+        (pl ? P(f.COUVERTURE_PIC ? `${mname(pl)} tremble de froid. Tu l'enveloppes dans la couverture d'Odile, et il se blottit contre toi.` : `${mname(pl)} tremble de froid. Sans couverture, tu ne peux que le frotter pour le réchauffer.`) : '') +
+        (f.PASSAGE ? P('Tu regardes ta paume : le chemin dessiné par Yann est encore lisible.') : '')),
+      choices: [
+        { k: '~', label: `Explorer les galeries (${3 - (S.grass3 || 0)} restantes)`, go: 'battle', if: () => (S.grass3 || 0) < 3 && debout(), why: (S.grass3 || 0) >= 3 ? 'Tu as fait le tour des galeries' : 'Toute ton équipe est K.O.', run: () => { S.grass3 = (S.grass3 || 0) + 1; startBattle({ wild: rollWildGrotte(), bg: 'grotte', where: 'de l\'ombre', ret: 'c51' }); } },
+        (S.gevN || 0) < 2 ? { k: '?', label: 'T\'enfoncer dans la grotte (événement)', go: 'gev' } : null,
+        f.PASSAGE ? { k: 'Y', label: 'Prendre le passage secret de Yann', go: 'c53', res: [P('Tu suis le chemin dessiné sur ta main. Une fissure, un boyau étroit, une échelle de corde pourrie… et tu ressors au-dessus du pont de glace, loin des gardes.')] }
+          : (S.gevN || 0) >= 2 ? { k: '→', label: 'Avancer vers le pont de glace', go: 'c52' } : null
+      ].filter(Boolean) }; },
+  gev: () => Object.assign({}, G5, { place: 'Grotte des Murmures · les galeries' }, EVG[S.gevId || 4]()),
+  c52: () => ({ ...G5, place: 'Grotte des Murmures · le pont de glace', title: 'Le pont de glace',
+    html: P('Une arche de glace enjambe un gouffre sans fond. Elle est fissurée sur toute sa longueur. De l\'autre côté, la lumière du jour, et le chemin du sommet.'),
+    choices: [
+      { k: 'A', label: 'Traverser encordé (Corde de chanvre)', go: 'c53', if: () => hasItem('corde'), why: 'Il te faudrait une corde', res: [P('Tu attaches la corde à un pic de glace et tu avances, pas à pas. L\'arche craque, mais tient.')] },
+      { k: 'B', label: 'Suivre l\'Otaria par son chemin', go: 'c53', if: () => !!S.flags.OTARIA_LIBRE, why: 'Il faudrait quelqu\'un qui connaisse un autre chemin', res: [P('L\'Otaria que tu as libéré t\'attend au bord du gouffre. Il plonge dans une rivière souterraine et ressort plus loin, sur une corniche. Tu le suis, trempé mais vivant.')] },
+      { k: 'C', label: 'Traverser sans corde', go: 'c53', run: () => { if (Math.random() < 0.5) { fx({ lien: -1 }); if (hasItem('potion')) useItem('potion'); S.res = { html: P('Au milieu de l\'arche, la glace cède. Tu te rattrapes de justesse au bord, mais ton sac s\'est ouvert : une Potion tombe dans le vide. Ton Pokémon t\'a regardé tomber, terrifié.'), go: 'c53' }; } else S.res = { html: P('Tu traverses en retenant ton souffle. La glace craque sous chaque pas, mais elle tient.'), go: 'c53' }; return 'res'; } }
+    ] }),
+  c53: () => ({ chapter: CH5, bg: 'pic', place: 'Pic Givrin · le refuge', title: 'Le refuge du gardien',
+    html: P('Juste sous le sommet, une cabane de pierre à moitié enfouie dans la neige. Sur la porte, le même symbole que sur le Journal du gardien : un phare et une plume.') +
+      P('Au-dessus de toi, une musique froide descend du sommet. Une seule note, qui revient, encore et encore. Le Diapason de Givre.'),
+    choices: [
+      S.flags.REFUGE ? null : { k: '♥', label: 'Entrer dans le refuge', go: 'c53', run: () => { S.flags.REFUGE = true; healAll(); addItem('rappel'); }, res: [P('Dedans, un poêle froid, une couverture mitée, et une caisse marquée « A. ». Tu fais du feu. Ton équipe se repose et reprend toutes ses forces.'), P('Dans la caisse, Armand avait laissé un Rappel, avec un mot : « Pour celui qui viendra après moi. »')] },
+      { k: '→', label: 'Monter au sanctuaire', go: 'c54' }
+    ].filter(Boolean) }),
+  c54: () => { const f = S.flags, pacte = f.PACTE_GRIS && !f.TRAHISON, conv = hasKey('journal') && (f.PASSEUR_SOUVENIR || S.rep >= 6), al = allie5();
+    return { chapter: CH5, bg: 'pic', place: 'Pic Givrin · le sanctuaire', title: 'Le sanctuaire', sprite: 'Artikodin', sound: 'bell',
+      html: P('Au sommet, dans un cercle de cristaux, un immense oiseau de glace dort, la tête sous l\'aile : Artikodin. Son souffle est agité, et à chaque expiration la brume grise roule vers la vallée.') +
+        P('Devant lui, une femme en manteau gris joue du Diapason de Givre. Chaque note fait trembler les cristaux. Ysolde.') +
+        SAY('Ysolde', '« Les routes maritimes, la faim, les phares qu\'on a laissés s\'éteindre. Personne ne s\'en souciait. Moi, si. Avec la brume, plus aucun bateau ne passe sans payer Aurelle. »') +
+        (f.MAEL_VEILLEUR ? P('Maël est à ses côtés, en uniforme gris. Il évite ton regard.') : '') +
+        (pacte ? SAY('Ysolde', '« Tu es venu. Bien. Tiens les cristaux pendant que je joue la dernière note. »') : '') +
+        (al ? P(al === 'Maël' ? 'Maël arrive derrière toi, essoufflé. « Je suis là. »' : 'Brask arrive derrière toi, sans masque. « Je te l\'avais dit : ses deux mains. »') : ''),
+      choices: [
+        pacte ? null : { k: 'A', label: 'Combattre Ysolde', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'ysolde' }) },
+        pacte ? null : { k: 'B', label: 'La convaincre avec le Journal du gardien', go: 'c55', if: () => conv, why: 'Il faudrait le Journal du gardien, et qu\'Armand se soit souvenu ou une très bonne réputation (6)',
+          run: () => { f.YSOLDE_CONVAINCUE = f.DIAPASON_BRISE = true; }, res: [P('Tu ouvres le Journal et tu lis à voix haute les mots d\'Armand sur le pacte : la lumière, le sommeil, les marins sauvés.'), SAY('Ysolde', '« Il… il avait tout écrit. Il voulait que je garde le phare après lui. »'), P('Ses mains tremblent. Le Diapason glisse, tombe sur la roche, et se brise en mille éclats de givre.')] },
+        { k: 'C', label: 'Prendre le Diapason pour toi', go: 'fatal', run: () => { S.fatal = 'givre'; } },
+        pacte ? { k: 'D', label: 'L\'aider à finir le rituel', go: 'fatal', run: () => { S.fatal = 'pacte'; } } : null,
+        pacte ? { k: 'E', label: 'La trahir au dernier moment', go: 'c54', fx: { alerte: 5 }, run: () => { f.TRAHISON = true; f.MAEL_VEILLEUR = f.MAEL_VEILLEUR || !f.MAEL_AMI; }, res: [P('Tu retires le manteau gris et le jettes dans la neige.'), SAY('Ysolde', '« Toi aussi ? Très bien. Maël, avec moi ! »')] } : null
+      ].filter(Boolean) }; },
+  c55: () => { const f = S.flags, L = S.lien, al = allie5();
+    const c = [];
+    if (L >= 7) c.push({ k: '♥', label: `${pk()} se jette devant toi`, go: 'c56', flag: 'ELAN', run: () => { if (lead()) lead().hp = 1; }, res: [P(`Avant même que tu bouges, ${pk()} bondit entre toi et le blizzard. Le vent glacé le frappe de plein fouet. Il tient. Il tient pour toi.`), P('Quand la rafale passe, il est toujours debout, à peine. C\'est l\'Élan du Lien.')] });
+    else if (L >= 2) {
+      if (hasItem('couverture')) c.push({ k: 'A', label: 'Te protéger sous la couverture d\'Odile', go: 'c56', res: [P('Tu t\'enroules dans la couverture avec ton Pokémon. Le blizzard passe au-dessus de vous.')] });
+      if (hasItem('potion') || hasItem('superpotion')) c.push({ k: 'B', label: `Soigner ${pk()} pour qu'il tienne`, go: 'c56', run: () => { const id = hasItem('superpotion') ? 'superpotion' : 'potion'; useItem(id); }, res: [P(`Tu soignes ${pk()} sous la tempête. Il se relève et se colle à toi pour te protéger du vent.`)] });
+      if (al) c.push({ k: 'C', label: `Laisser ${al} te couvrir`, go: 'c56', res: [P(`${al} se place devant toi et encaisse le plus gros du blizzard. « Ça va aller. »`)] });
+      c.push({ k: '…', label: 'Serrer les dents', go: 'c56', fx: { lien: -1 }, res: [P('Le blizzard te jette à terre. Tu te relèves, gelé jusqu\'aux os. Ton Pokémon a reculé, effrayé.')] });
+    } else {
+      c.push(al ? { k: '…', label: `${pk()} s'enfuit… mais ${al} le rattrape`, go: 'c56', res: [P(`${pk()}, terrifié, s'enfuit dans la tempête. ${al} se lance derrière lui et le ramène, frigorifié, dans tes bras.`)] }
+        : { k: '…', label: `${pk()} s'enfuit dans la tempête`, go: 'fatal', run: () => { S.fatal = 'froid'; } });
+    }
+    if (!f.MAINS) c.push({ k: '✋', label: 'Rester immobile et lever les mains', go: 'c55', flag: 'MAINS', res: [P('Tu lèves lentement les mains. Artikodin te fixe de ses yeux de glace. Pendant une seconde, le blizzard s\'arrête.')] });
+    c.push({ k: '⚔', label: 'Attaquer Artikodin pour le capturer', go: 'fatal', run: () => { S.fatal = 'givre'; } });
+    return { chapter: CH5, bg: 'pic', time: 'nuit', place: 'Pic Givrin · le sanctuaire', title: 'Le réveil d\'Artikodin', sprite: 'Artikodin',
+      enter: () => { f.DIAPASON_BRISE = true; dexSeen('Artikodin'); },
+      html: P('Libéré du Diapason, Artikodin ouvre les yeux. Il n\'est pas calme : il est furieux. Il déploie ses ailes et un blizzard s\'abat sur le sanctuaire.') +
+        (L >= 7 ? '' : L >= 2 ? P('Le vent te coupe les jambes. Tu ne tiendras pas longtemps.') : P(`${pk()} recule, les yeux pleins de peur. Il ne te fait pas assez confiance pour rester.`)),
+      choices: c }; },
+  c56: () => { const f = S.flags, lit = f.PHARE_RALLUME;
+    return { chapter: CH5, bg: 'pic', time: lit ? 'aube' : 'nuit', place: 'Pic Givrin · le sanctuaire', title: 'La lumière', sprite: 'Artikodin',
+      html: lit ? P('Au loin, sur la côte, une lumière tourne. Le Grand Phare de Bourg-Lanterne. Artikodin la voit. Ses ailes se replient lentement, et le blizzard tombe.') + P('Il baisse la tête vers toi, puis lâche une plume de givre à tes pieds.')
+        : P('Artikodin cherche quelque chose à l\'horizon. Une lumière, peut-être. Il n\'y a que la brume. Il pousse un cri déchirant et s\'envole droit dans le gris.'),
+      choices: [{ k: '→', label: 'Voir la suite', go: 'fin5', run: () => { if (lit) addKey('plume'); } }] }; },
+  fin5: () => { const code = finCode(), f = S.flags;
+    const T = { aube: ['L\'Aube claire', P('Artikodin se rendort en paix, sous la lumière du phare. Au matin, la brume est blanche, douce, et les bateaux rentrent au port.') + P('Les disparus retrouvent leurs familles.') + P(f.YSOLDE_CONVAINCUE ? 'Ysolde est devenue gardienne du Grand Phare. Elle rallume la lampe chaque soir, sans jamais en rater un.' : 'Ysolde a été arrêtée au pied du Pic. Elle n\'a pas résisté.')],
+      brouillard: ['Le Brouillard demeure', P('La brume grise ne se lève pas. Sur toute la péninsule, les bateaux restent à quai.') + P('Artikodin est parti, perdu. Quelque part, très loin, il cherche encore une lumière. Il faudra le retrouver.')],
+      gardien: ['Gardien du Souffle', P('Une silhouette gravit les derniers mètres du sommet, guidée par la lumière du phare : Armand. Il pose la main sur ton épaule.') + SAY('Armand', '« Tu as fait ce que je n\'ai pas su faire. »') + P('Artikodin incline la tête vers toi, et le pacte se renouvelle. C\'est toi, désormais, le gardien du Souffle.') + P('Quelques jours plus tard, sur le quai de Bruine-sur-Mer, Odile et Armand se retrouvent, après sept ans. Personne n\'ose les déranger.')] }[code];
+    return { chapter: 'Fin', bg: code === 'brouillard' ? 'pic' : 'quai', time: code === 'brouillard' ? 'nuit' : 'aube', place: 'Péninsule d\'Aurelle', title: T[0],
+      enter: () => { carnetMark('fins', code); carnetMark('chap', 5); },
+      html: T[1] + P('<b>Épilogue</b>') + epilogue() + P(`Fin débloquée dans le carnet : <b>${T[0]}</b>.`),
+      choices: [{ k: '→', label: 'Continuer', go: 'suite' }] }; }
+});
 /* ================= Chapitre 4 : Bourg-Lanterne ================= */
 const CH4 = 'Chapitre 4 · Bourg-Lanterne';
 const LINE = { Plante: ['Bulbizarre', 'Herbizarre'], Feu: ['Salamèche', 'Reptincel'], Eau: ['Carapuce', 'Carabaffe'] };
@@ -1305,7 +1446,7 @@ Object.assign(SC, {
     chapter: CH4, bg: 'phare', time: S.flags.PHARE_RALLUME ? 'aube' : 'nuit', place: 'Bourg-Lanterne', title: 'Fin du chapitre 4',
     html: P(S.flags.PHARE_RALLUME ? 'Au matin, le Grand Phare brille toujours. Pour la première fois depuis des semaines, on aperçoit le Pic Givrin, tout blanc au-dessus de la brume.' : 'Au matin, la brume a tout recouvert. Le Pic Givrin n\'est plus qu\'une ombre.') +
       P('Voici ce que tes choix ont décidé à Bourg-Lanterne :') + summary4(),
-    choices: [{ k: '→', label: 'Continuer', go: 'suite' }]
+    choices: [{ k: '→', label: 'Partir pour la Grotte des Murmures', go: 'c51' }]
   })
 });
 function go(id) {
@@ -1319,7 +1460,12 @@ function go(id) {
   if (id === 'c41' && S.chapter !== 'ch4') { S.chapter = 'ch4'; if (!S.visited.includes('bourg')) S.visited.push('bourg'); if (hasKey('manteau') && !S.flags.MANTEAU_RECONNU) { S.flags.MANTEAU_RECONNU = true; fx({ rep: -1 }); } }
   if (S.chapter === 'ch4' && S.alerte >= 4 && !S.flags.CAGE && !['battle', '__res', 'evo', 'fatal', 'c4cage', 'title', 'name', 'nick', 'fin4', 'suite'].includes(id)) { S.flags.CAGE = true; S.cageRet = id; id = 'c4cage'; }
   if (id === 'fin4') carnetMark('chap', 4);
-  if ((id === 'c24' || id === 'c31' || id === 'c41') && S.cpAt !== id) { S.cpAt = id; S.cp = JSON.stringify(Object.assign({}, S, { cp: null, scene: id })); }
+  if (id === 'c51' && S.chapter !== 'ch5') { S.chapter = 'ch5'; if (!S.visited.includes('grotte')) S.visited.push('grotte'); if (lineMon('Plante')) { if (hasItem('couverture')) { S.flags.COUVERTURE_PIC = true; fx({ lien: 1 }); } else fx({ lien: -1 }); } }
+  if (id === 'c53' && !S.visited.includes('pic')) S.visited.push('pic');
+  if (id === 'c55') S.flags.DIAPASON_BRISE = true;
+  if (id === 'gev') { if (!S.gevId) { const pool = [1, 2, 3, 4, 5, 6].filter(n => !(S.gevSeen || []).includes(n)).concat(S.brume >= 6 ? [7] : []); S.gevId = pool[Math.floor(Math.random() * pool.length)] || 4; S.gevSeen = (S.gevSeen || []).concat(S.gevId); S.gevN = (S.gevN || 0) + 1; } }
+  else if (id !== 'battle' && id !== '__res') S.gevId = 0;
+  if ((id === 'c24' || id === 'c31' || id === 'c41' || id === 'c51') && S.cpAt !== id) { S.cpAt = id; S.cp = JSON.stringify(Object.assign({}, S, { cp: null, scene: id })); }
   if (id === 'fev') { if (!S.fevId) { const pool = [1, 2, 3, 4, 5].filter(n => !(S.fevSeen || []).includes(n)).concat(S.brume >= 6 ? [6] : []); S.fevId = pool[Math.floor(Math.random() * pool.length)]; S.fevSeen = (S.fevSeen || []).concat(S.fevId); S.fevN = (S.fevN || 0) + 1; } }
   else if (id !== 'battle' && id !== '__res') S.fevId = 0;
   if (id === 'c27' && !S.visited.includes('ferlune')) S.visited.push('ferlune');
@@ -1391,7 +1537,7 @@ const CARNET = 'aurelle.carnet';
 const FINS = [['aube', 'L\'Aube claire', 'La bonne fin'], ['brouillard', 'Le Brouillard demeure', 'La fin neutre'], ['gardien', 'Gardien du Souffle', 'La fin secrète']];
 const FATALS = [['F1', 'brume', 'Perdu dans la Brume', 'Chapitre 3', 'Tu as suivi les voix. On dit qu\'une voix de plus appelle les marcheurs dans le Bois de Ferlune.'],
   ['F2', 'maree', 'La Marée', 'Chapitre 2', 'La mer a repris la grève. Des jours plus tard, une Poké Ball s\'est échouée à Bruine-sur-Mer.'],
-  ['F3', 'pacte', 'Le Pacte Gris', 'Chapitres 4 et 5', ''], ['F4', 'cales', 'Dans les cales', 'Chapitre 4', 'Tu as taillé la glace du Pic pendant des années, sans que personne le sache.'], ['F5', 'froid', 'Seul dans le froid', 'Chapitre 5', ''], ['F6', 'givre', 'Givre éternel', 'Chapitre 5', '']];
+  ['F3', 'pacte', 'Le Pacte Gris', 'Chapitres 4 et 5', 'Aurelle vit sous une brume éternelle. Tu portes le manteau gris.'], ['F4', 'cales', 'Dans les cales', 'Chapitre 4', 'Tu as taillé la glace du Pic pendant des années, sans que personne le sache.'], ['F5', 'froid', 'Seul dans le froid', 'Chapitre 5', 'Au printemps, on retrouve une Poké Ball vide à côté de toi.'], ['F6', 'givre', 'Givre éternel', 'Chapitre 5', 'Une statue de givre au cœur du sanctuaire, la main encore tendue.']];
 const CHAPS = ['Prologue et chapitre 1', 'Chapitre 2 · Le Sentier des Salicornes', 'Chapitre 3 · Le Bois de Ferlune', 'Chapitre 4 · Bourg-Lanterne', 'Chapitre 5 · Le Pic Givrin'];
 const carnet = () => Object.assign({ fins: {}, fatal: {}, chap: {} }, store.get(CARNET) || {});
 function carnetMark(kind, key) { const c = carnet(); if (c[kind][key]) return; c[kind][key] = true; store.set(CARNET, c); }
@@ -1399,12 +1545,12 @@ function carnetCount() { const c = carnet(); return `${Object.keys(c.fins).lengt
 function renderCarnet() {
   const c = carnet();
   $('#carnetBody').innerHTML = `<p class="note">Ce carnet se remplit d'une partie à l'autre. ${carnetCount()}.</p>
-  <h3 class="carnet-h">Chapitres terminés</h3><ul class="carnet">${CHAPS.map((n, i) => `<li class="${c.chap[i + 1] ? 'ok' : ''}">${c.chap[i + 1] ? '✓' : '○'} ${n}${i >= 4 ? ' <small>(à venir)</small>' : ''}</li>`).join('')}</ul>
-  <h3 class="carnet-h">Les trois fins</h3><ul class="carnet">${FINS.map(([k, n, d]) => `<li class="${c.fins[k] ? 'ok' : ''}">${c.fins[k] ? `★ <b>${n}</b> · ${d}` : `☆ ??? · ${d} <small>(chapitre 5, à venir)</small>`}</li>`).join('')}</ul>
-  <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}${['F1', 'F2', 'F4'].includes(code) ? '' : ' (à venir)'}</small>`}</li>`).join('')}</ul>`;
+  <h3 class="carnet-h">Chapitres terminés</h3><ul class="carnet">${CHAPS.map((n, i) => `<li class="${c.chap[i + 1] ? 'ok' : ''}">${c.chap[i + 1] ? '✓' : '○'} ${n}</li>`).join('')}</ul>
+  <h3 class="carnet-h">Les trois fins</h3><ul class="carnet">${FINS.map(([k, n, d]) => `<li class="${c.fins[k] ? 'ok' : ''}">${c.fins[k] ? `★ <b>${n}</b> · ${d}` : `☆ ??? · ${d} <small>(chapitre 5)</small>`}</li>`).join('')}</ul>
+  <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}</small>`}</li>`).join('')}</ul>`;
 }
 function renderTitle() {
-  setChap('Prototype · prologue et chapitres 1 à 4');
+  setChap('Prologue et chapitres 1 à 5');
   const auto = migrate(store.get(AUTO));
   main.innerHTML = scenery('quai') + `<div class="place">Péninsule d'Aurelle</div><h1>Les Brumes d'Aurelle</h1>
   <div class="story">${P('Tous les sept ans, une brume recouvre Aurelle. Cette fois, elle est grise, elle arrive trop tôt, et des gens disparaissent.')}</div>
@@ -1550,6 +1696,13 @@ const TRAINERS = {
   corentin: { name: 'Corentin', who: 'CHAMPION CORENTIN', chap: 'Match d\'honneur · Arène de Bourg-Lanterne', title: 'Combat contre Corentin', bg: 'port', xp: 70, loseXp: 15, off: -1,
     team: () => [mkMon('Stari', 10), mkMon('Staross', 11)], end: r => { S.flags.ARENE = true; if (r === 'win') { S.money += 400; toast('+400 P$'); } else halfHp();
       S.res = { html: r === 'win' ? SAY('Corentin', '« Je n\'avais pas perdu depuis deux ans. Ma sœur avait raison sur toi. »') + P('Il te remet 400 P$, le prix de l\'arène.') : SAY('Corentin', '« Tu as du cran. Reviens me voir quand tout ça sera fini. »'), go: 'c41' }; go('__res'); } },
+  ysolde: { name: 'Ysolde', who: 'YSOLDE', chap: 'Combat final · Le sanctuaire', title: 'Combat contre Ysolde', bg: 'pic', xp: 90, loseXp: 20, off: -1,
+    team: () => S.flags.BRASK_DESERTE ? [mkMon('Spectrum', 12)] : [mkMon('Spectrum', 12), mkMon('Akwakwak', 12)].concat(S.flags.MAEL_VEILLEUR ? [mkMon(EVO[rivalPk()].to, 12)] : []).concat([mkMon('Ectoplasma', 13)]),
+    ally: () => S.flags.MAEL_AMI ? { name: 'Maël', who: 'MAËL', m: mkMon(EVO[rivalPk()].to, 11), loyal: 1 } : null,
+    end: r => { S.flags.DIAPASON_BRISE = true;
+      if (r === 'win') S.res = { html: S.flags.BRASK_DESERTE ? P('Son Spectrum tombe. Ysolde recule d\'un pas, et Brask a raison : il lui faut ses deux mains pour le Diapason. Tu fonces et tu le lui arraches. Il se brise sur la roche.') : P('Son dernier Pokémon s\'effondre. Ysolde lève le Diapason pour la dernière note, mais ses mains tremblent trop. Il lui échappe et se brise sur la roche.'), go: 'c55' };
+      else { halfHp(); fx({ brume: 2 }); S.res = { html: P('Ton équipe tombe. Ysolde joue la dernière note, et la brume roule vers la vallée comme une vague.') + P('Mais la note est trop forte : le Diapason se fend entre ses mains, puis éclate. Artikodin ouvre un œil.'), go: 'c55' }; }
+      go('__res'); } },
   fantos: { name: 'La nuée', who: 'FANTOMINUS', chap: 'Combat à enjeu · L\'assaut des Fantominus', title: 'L\'assaut des Fantominus', bg: 'bois', xp: 50, loseXp: 0,
     mon: () => S.flags.NELL_ENLEVEE ? [mkMon('Fantominus', 6)] : [mkMon('Fantominus', 6), mkMon('Fantominus', 5)],
     ally: () => S.flags.NELL_SUIT && !S.flags.NELL_ENLEVEE ? { name: 'Nell', who: 'NELL', m: mkMon('Têtarte', 6), loyal: 1 } : null,
