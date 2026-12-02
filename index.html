@@ -2171,6 +2171,7 @@ function renderBag() {
     else if (It2 && It2.revive) act = m.hp <= 0 ? `<button class="btn primary" type="button" data-heal="${i}">Ranimer</button>` : '<span class="note" style="margin:0">En forme</span>';
     else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
     else if (S.party.length > 1 && S.scene !== 'battle') act = i === (S.first || 0) ? '<span class="chip">⚑ Part en premier</span>' : `<button class="btn" type="button" data-first="${i}">Envoyer en premier</button>`;
+    if (!It2 && S.scene !== 'battle') act = bagRen === i ? `<form class="row" data-renf="${i}" style="margin:0;gap:6px"><input type="text" maxlength="12" autocomplete="off" value="${esc(m.nick)}" placeholder="${esc(m.sp)}" style="flex:1 1 110px;min-width:0"><button class="btn primary" type="submit">OK</button></form>` : `<span style="display:flex;flex-direction:column;gap:6px;align-items:stretch">${act}<button class="btn" type="button" data-ren="${i}">Renommer</button></span>`;
     return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span>${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].evo ? `Sur quel Pokémon utiliser ${ITEMS[pending].n} ?` : ITEMS[pending].cure ? `Qui veux-tu soigner avec ${ITEMS[pending].n} ?` : ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
@@ -2196,10 +2197,15 @@ function renderBag() {
     else { m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`); }
     bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene !== 'battle' && S.scene !== 'title') render(false);
   }));
+  $('#bagBody').querySelectorAll('[data-ren]').forEach(b => b.addEventListener('click', () => { bagRen = +b.dataset.ren; renderBag(); const f = $('#bagBody').querySelector('[data-renf] input'); if (f) f.focus(); }));
+  $('#bagBody').querySelectorAll('[data-renf]').forEach(f => f.addEventListener('submit', e => {
+    e.preventDefault(); const m = S.party[+f.dataset.renf], v = f.querySelector('input').value.trim().slice(0, 12);
+    m.nick = v; bagRen = null; store.set(AUTO, S); toast(v ? `${m.sp} s'appelle maintenant ${v}.` : `${m.sp} n'a plus de surnom.`); renderBag(); if (S.scene !== 'title') render(false);
+  }));
   $('#bagBody').querySelectorAll('[data-first]').forEach(b => b.addEventListener('click', () => { S.first = +b.dataset.first; store.set(AUTO, S); toast(`${mname(S.party[S.first])} partira en premier au prochain combat.`); renderBag(); }));
   if ($('#healCancel')) $('#healCancel').addEventListener('click', () => { bagUse = null; renderBag(); });
 }
-let bagUse = null;
+let bagUse = null, bagRen = null;
 $('#btnBag').addEventListener('click', () => { bagUse = null; renderBag(); $('#dlgBag').showModal(); });
 
 /* ================= Sauvegardes ================= */
