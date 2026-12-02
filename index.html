@@ -131,6 +131,12 @@ textarea { font-family: var(--pixel); font-size: 12px; min-height: 90px; resize:
 .duo .fighter, .duo .fighter.me { grid-template-columns: 1fr; padding: 8px; }
 .duo .fighter b { font-size: 16px; }
 .fighter.down { opacity: .45; }
+.stchip { font-family: var(--pixel); font-size: 9px; padding: 1px 5px; border-radius: 3px; margin-left: 6px; vertical-align: middle; color: #10161a; }
+.st-psn { background: #b98ad6; } .st-brl { background: var(--ember); } .st-par { background: var(--lamp); } .st-slp { background: var(--fog); }
+.evo-anim { display: flex; justify-content: center; margin: 6px 0 10px; } .evo-anim .sprite { animation: evoglow 1.1s ease-in-out infinite alternate; }
+@keyframes evoglow { from { filter: brightness(1); } to { filter: brightness(3) drop-shadow(0 0 10px #fff); } }
+.evo-show { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 6px 0 10px; font-size: 24px; color: var(--lamp); }
+@media (prefers-reduced-motion: reduce) { .evo-anim .sprite { animation: none; } }
 .say.loic .who { background: var(--sea); color: var(--ink); } .say.marchande .who, .say.aubergiste .who, .say.ramasseuse .who { background: var(--fog); color: var(--night); } .say.veilleur .who { background: #5b6fb0; }
 .lien .h { color: var(--danger); font-family: var(--serif); font-size: 15px; letter-spacing: 1px; margin-left: 4px; }
 .shake { animation: shake .35s; }
@@ -242,7 +248,7 @@ function spriteURL(sp) {
   if (spriteCache[sp]) return spriteCache[sp];
   const d = SPECIES[sp].spr, rows = TPL[d.t];
   const pal = Object.assign({}, BASEPAL, d.pal || {});
-  if (d.t === 'cara') pal.b = '#6bb6e0';
+  if (d.t === 'cara' && !(d.pal && d.pal.b)) pal.b = '#6bb6e0';
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
   const x = c.getContext('2d');
   const top = Math.floor((16 - rows.length) / 2);
@@ -257,9 +263,9 @@ const MOVES = {
   'Charge': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Griffe': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Morsure': { c: 'phy', p: 55, t: 'Normal', a: 85 }, 'Tornade': { c: 'spe', p: 40, t: 'Normal', a: 95 },
   'Rugissement': { fx: 'atk' }, 'Mimi-Queue': { fx: 'def' }, 'Jet de Sable': { fx: 'acc' }, 'Groz\'Yeux': { fx: 'def' },
   'Fouet Lianes': { c: 'phy', p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { c: 'spe', p: 40, t: 'Plante', drain: true, a: 90 },
-  'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90 }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85 },
-  'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
-  'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95 }
+  'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90, st: { s: 'brl', p: 0.1 } }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85, st: { s: 'brl', p: 0.1 } },
+  'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100, st: { s: 'par', p: 0.3 } }, 'Hypnose': { fx: 'slp', a: 60 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
+  'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95, st: { s: 'psn', p: 0.3 } }
 };
 const SPECIES = {
   'Bulbizarre': { type: 'Plante', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine' }, spr: { t: 'bulbi' } },
@@ -273,7 +279,20 @@ const SPECIES = {
   'Krabby': { type: 'Eau', moves: ['Griffe', 'Groz\'Yeux', 'Écume'], spr: { t: 'crab', pal: { B: '#e0733f', c: '#f4d58a' } } },
   'Caninos': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4d58a' } } },
   'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } },
-  'Fantominus': { type: 'Spectre', moves: ['Léchouille', 'Jet de Sable', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#3b2b5a', c: '#b98ad6' } } },
+  'Fantominus': { type: 'Spectre', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#3b2b5a', c: '#b98ad6' } } },
+  'Herbizarre': { type: 'Plante', moves: ['Charge', 'Rugissement', 'Fouet Lianes', 'Vampigraine'], spr: { t: 'bulbi', pal: { b: '#4f9c8e', G: '#e07aa0', g: '#2e6b3a' } } },
+  'Reptincel': { type: 'Feu', moves: ['Griffe', 'Rugissement', 'Flammèche', 'Crocs Feu'], spr: { t: 'sala', pal: { o: '#c2412c' } } },
+  'Carabaffe': { type: 'Eau', moves: ['Charge', 'Mimi-Queue', 'Pistolet à O', 'Morsure'], spr: { t: 'cara', pal: { b: '#4a74c9' } } },
+  'Roucoups': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Tornade'], spr: { t: 'bird', pal: { B: '#8a5f3a', c: '#e9d3a5', y: '#e06257' } } },
+  'Rattatac': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Morsure'], spr: { t: 'quad', pal: { B: '#b08a5a', c: '#f0e2c0' } } },
+  'Nidorina': { type: 'Poison', moves: ['Griffe', 'Rugissement', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#6f93c9', c: '#e06257' } } },
+  'Nidorino': { type: 'Poison', moves: ['Charge', 'Groz\'Yeux', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#b06fb8', c: '#e06257' } } },
+  'Nosferalto': { type: 'Poison', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#3e4f96', c: '#b98ad6', y: '#3e4f96' } } },
+  'Spectrum': { type: 'Spectre', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#4a2f72', c: '#d0a0f0' } } },
+  'Ectoplasma': { type: 'Spectre', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#5a3a8a', c: '#e06257' } } },
+  'Crustabri': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'shell', pal: { B: '#5a4a8a', c: '#d0d0e0' } } },
+  'Tartard': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#3b63b0', c: '#f2f2f2' } } },
+  'Arcanin': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e07a2a', c: '#f4e0a0' } } },
   'Têtarte': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#4f7fc9', c: '#f2f2f2' } } },
   'Nosferapti': { type: 'Poison', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#5b6fb0', c: '#b98ad6', y: '#5b6fb0' } } }
 };
@@ -281,7 +300,10 @@ const SPECIES = {
 const BASE = {
   'Bulbizarre': [49, 49, 65, 65, 45], 'Salamèche': [52, 43, 60, 50, 65], 'Carapuce': [48, 65, 50, 64, 43],
   'Roucool': [45, 40, 35, 35, 56], 'Rattata': [56, 35, 25, 35, 72], 'Nidoran♀': [47, 52, 40, 40, 41], 'Nidoran♂': [57, 40, 40, 40, 50],
-  'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90]
+  'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
+  'Herbizarre': [62, 63, 80, 80, 60], 'Reptincel': [64, 58, 80, 65, 80], 'Carabaffe': [63, 80, 65, 80, 58], 'Roucoups': [60, 55, 50, 50, 71], 'Rattatac': [81, 60, 50, 70, 97],
+  'Nidorina': [62, 67, 55, 55, 56], 'Nidorino': [72, 57, 55, 55, 65], 'Nosferalto': [80, 70, 65, 75, 90], 'Spectrum': [50, 45, 115, 55, 95], 'Ectoplasma': [65, 60, 130, 75, 110],
+  'Crustabri': [95, 150, 85, 45, 70], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
 };
 const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
 /* Chaque Pokémon, starter compris, reçoit à sa naissance une variation aléatoire de -10 à +10 sur chaque stat. */
@@ -289,6 +311,17 @@ const rollIv = () => Array.from({ length: 5 }, () => Math.floor(Math.random() * 
 const stat = (m, i) => { if (!m.iv) m.iv = rollIv(); return Math.round(Math.max(10, (BASE[m.sp] || [50, 50, 50, 50, 50])[i] + m.iv[i]) * (0.8 + 0.04 * m.lvl)); };
 const profil = m => { const a = stat(m, 0), c = stat(m, 2); return a > c + 4 ? 'plutôt physique' : c > a + 4 ? 'plutôt spécial' : 'polyvalent'; };
 const statsHTML = m => `<span class="lien stats">${STATN.map((n, i) => `${n.replace(' ', '&nbsp;')}&nbsp;${stat(m, i)}`).join(' · ')} · <b>${profil(m)}</b></span>`;
+/* Évolutions : niveaux compressés (environ 60 % des jeux). Starters : niveau 10 avec 3 cœurs d'amitié, sinon niveau 12. */
+const EVO = {
+  'Bulbizarre': { to: 'Herbizarre', lvl: 12, lien: 10 }, 'Salamèche': { to: 'Reptincel', lvl: 12, lien: 10 }, 'Carapuce': { to: 'Carabaffe', lvl: 12, lien: 10 },
+  'Nidoran♀': { to: 'Nidorina', lvl: 10 }, 'Nidoran♂': { to: 'Nidorino', lvl: 10 }, 'Roucool': { to: 'Roucoups', lvl: 11 }, 'Rattata': { to: 'Rattatac', lvl: 12 },
+  'Nosferapti': { to: 'Nosferalto', lvl: 13 }, 'Fantominus': { to: 'Spectrum', lvl: 15 },
+  'Kokiyas': { to: 'Crustabri', item: 'pierreeau' }, 'Têtarte': { to: 'Tartard', item: 'pierreeau' }, 'Caninos': { to: 'Arcanin', item: 'pierrefeu' }, 'Spectrum': { to: 'Ectoplasma', item: 'fil' }
+};
+const evoReady = m => { const e = EVO[m.sp]; if (!e || !e.lvl || m.evoNo === m.lvl || m.hp <= 0) return false; return m.lvl >= e.lvl || (e.lien && m === S.party[0] && m.lvl >= e.lien && S.lien >= 6); };
+/* Altérations d'état */
+const STATUS = { psn: { n: 'empoisonné', c: 'PSN' }, brl: { n: 'brûlé', c: 'BRL' }, par: { n: 'paralysé', c: 'PAR' }, slp: { n: 'endormi', c: 'SOM' } };
+const stChip = m => m.status ? `<span class="stchip st-${m.status}" title="${STATUS[m.status].n}">${STATUS[m.status].c}</span>` : '';
 const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre' };
 const BEATS = { Plante: 'Eau', Eau: 'Feu', Feu: 'Plante' };
 const maxHp = m => 12 + 2 * m.lvl;
@@ -309,9 +342,13 @@ const ITEMS = {
   baie: { n: 'Baie Oran', d: 'Soigne 10 PV.', heal: 10 },
   repousse: { n: 'Repousse', d: 'Évite les Pokémon sauvages un moment.' },
   superpotion: { n: 'Super Potion', d: 'Soigne 50 PV.', heal: 50 },
+  antidote: { n: 'Antidote', d: 'Soigne le poison.', cure: ['psn'] },
+  totalsoin: { n: 'Total Soin', d: 'Soigne poison, brûlure, paralysie et sommeil.', cure: ['psn', 'brl', 'par', 'slp'] },
+  pierrefeu: { n: 'Pierre Feu', d: 'Rare. Fait évoluer certains Pokémon Feu (Caninos).', evo: true },
+  fil: { n: 'Fil de liaison', d: 'Unique. Remplace l\'échange : fait évoluer un Pokémon qui évolue normalement par échange.', evo: true },
   rappel: { n: 'Rappel', d: 'Ranime un Pokémon K.O. avec la moitié de ses PV (hors combat).', revive: true },
   superbonbon: { n: 'Super Bonbon', d: 'Fait monter un Pokémon d\'un niveau (hors combat).', candy: true },
-  pierreeau: { n: 'Pierre Eau', d: 'Rare. Fera évoluer certains Pokémon Eau (dans une prochaine version).' }
+  pierreeau: { n: 'Pierre Eau', d: 'Rare. Fait évoluer certains Pokémon Eau (Kokiyas, Têtarte).', evo: true }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
 const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien' };
@@ -375,7 +412,9 @@ function addItem(id, q = 1) {
 }
 function useItem(id) { const it = S.sac.find(i => i.id === id); if (!it) return; it.q -= 1; if (it.q <= 0) S.sac = S.sac.filter(i => i !== it); }
 function addKey(id) { if (!S.keys.includes(id)) { S.keys.push(id); toast(`Objet clé : ${KEYS[id]}`); } }
-function healAll() { S.party.forEach(m => m.hp = maxHp(m)); }
+function dexSeen(sp) { S.dex = S.dex || { seen: {}, caught: {} }; S.dex.seen[sp] = true; }
+function dexCatch(sp) { dexSeen(sp); S.dex.caught[sp] = true; }
+function healAll() { S.party.forEach(m => { m.hp = maxHp(m); m.status = null; }); }
 
 /* ================= Son (optionnel) ================= */
 const SND = { ctx: null, on: false, master: null, timer: null, step: 0 };
@@ -443,6 +482,7 @@ SCENERY.bois = () => `<rect width="720" height="170" fill="#121a17"/><rect y="13
     ${[20, 90, 170, 250, 330, 420, 500, 580, 650].map((x, i) => `<rect x="${x + 14}" y="${40 + (i % 3) * 10}" width="${8 + (i % 2) * 4}" height="${110 - (i % 3) * 10}" fill="#2a2018"/><path d="M${x} ${90 + (i % 3) * 8} L${x + 18} ${10 + (i % 4) * 12} L${x + 38} ${90 + (i % 3) * 8} Z" fill="#1f3326"/><path d="M${x + 4} ${120 + (i % 2) * 6} L${x + 18} ${50 + (i % 3) * 10} L${x + 34} ${120 + (i % 2) * 6} Z" fill="#26392a"/>`).join('')}
     <circle cx="140" cy="100" r="3" fill="#b98ad6" opacity=".8"/><circle cx="152" cy="100" r="3" fill="#b98ad6" opacity=".8"/><circle cx="560" cy="80" r="3" fill="#b98ad6" opacity=".6"/><circle cx="571" cy="80" r="3" fill="#b98ad6" opacity=".6"/>
     ${fogBand(60, 1)}${fogBand(110, .9)}`;
+SCENERY.evo = () => `<rect width="720" height="170" fill="#0c1218"/><circle cx="360" cy="85" r="150" fill="var(--lamp)" opacity=".06"/><circle cx="360" cy="85" r="90" fill="var(--lamp)" opacity=".08"/><circle cx="360" cy="85" r="40" fill="#fff" opacity=".1"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="360" y1="85" x2="${360 + Math.cos(i * .785) * 320}" y2="${85 + Math.sin(i * .785) * 320}" stroke="var(--lamp)" stroke-opacity=".08" stroke-width="10"/>`).join('')}`;
 SCENERY.camp = () => `<rect width="720" height="170" fill="#0c1218"/><rect y="96" width="720" height="40" fill="#0f2230"/><path d="M0 170 L0 126 Q200 112 380 124 T720 120 L720 170 Z" fill="#2a2620"/>
     ${[60, 150, 610, 680].map((x, i) => `<circle cx="${x}" cy="${20 + i * 9}" r="1.5" fill="var(--fog)" opacity=".7"/>`).join('')}
     <circle cx="360" cy="140" r="110" fill="var(--ember)" opacity=".08"/><path d="M335 150 L385 150" stroke="var(--wood)" stroke-width="7"/><path d="M342 150 Q352 112 362 132 Q370 104 380 150 Z" fill="var(--ember)"/><path d="M352 150 Q360 128 366 140 Q372 126 374 150 Z" fill="var(--lamp)"/>
@@ -611,7 +651,7 @@ const SC = {
       html: P('Avant la grève, quelques cabanes de pêcheurs se serrent autour d\'une criée. Entre deux caisses de poissons, une marchande vend du matériel de dresseur.') + rumeurCriee() +
         (ferme ? SAY('Marchande', '« Toi ? Dehors. Je ne vends rien aux gens de ton espèce. »') + P('Le volet claque. Il te reste le colporteur des routes : lui ne pose pas de questions.') : P(`${repNote()} Tu as <b>${S.money} P$</b>.`)),
       choices: ferme ? [{ k: '→', label: 'Partir vers la grève', go: 'c24' }] : [
-        buy('A', 'potion', 150), buy('B', 'ball', 200), buy('C', 'superpotion', 350, refus), buy('D', 'repousse', 250), buy('R', 'rappel', 500, refus, 'c23', 'RAPPEL_CH2'),
+        buy('A', 'potion', 150), buy('B', 'ball', 200), buy('C', 'superpotion', 350, refus), buy('D', 'repousse', 250), buy('R', 'rappel', 500, refus, 'c23', 'RAPPEL_CH2'), buy('F', 'antidote', 100), buy('G', 'totalsoin', 300),
         { k: 'E', label: 'Chiper une Poké Ball dans une caisse (ça semble jouable)', go: 'c23', if: () => !vu, why: 'Elle te surveille de trop près, maintenant', run: () => vol({ p: 0.6, flag: 'VOL_CRIEE', go: 'c23', amende: 250, loot: () => addItem('ball'),
           ok: 'Pendant qu\'elle pèse une sole, ta main se referme sur une Poké Ball. Personne n\'a rien vu.', pris: '« Repose ça. » La marchande ne lève même pas les yeux. Deux pêcheurs se sont déjà levés.' }) },
         { k: '→', label: 'Partir vers la grève', go: 'c24' }
@@ -727,7 +767,8 @@ const SC = {
         res: [P('Le vieil homme prend le médaillon. Ses mains se mettent à trembler. Il ouvre le sien, caché sous sa chemise : le même.'), P('Il pleure sans bruit, longtemps.'),
           SAY('Passeur', `« Odile… Je m'appelle Armand. Armand Kerlann. J'étais le gardien du Grand Phare. Et toi… tu as ses yeux. »`),
           SAY('Armand', '« Il y a sept ans, mon apprentie, Ysolde, a volé le Diapason de Givre. Il réveille Artikodin, au sommet du Pic. J\'ai voulu l\'arrêter, et la brume m\'a pris la mémoire. »'),
-          SAY('Armand', '« Rallume le phare. Quand la lumière reviendra, je viendrai au Pic. Je te le promets. »')] },
+          SAY('Armand', '« Rallume le phare. Quand la lumière reviendra, je viendrai au Pic. Je te le promets. »'),
+          SAY('Armand', '« Prends aussi ce Fil de liaison. Les gardiens s\'en servaient pour échanger leurs Pokémon d\'un phare à l\'autre. Il n\'en existe qu\'un : choisis bien qui en profitera. »')], run: () => { addItem('fil'); } },
       { k: '→', label: 'Reprendre la route', go: 'c34', run: () => { if (S.flags.LAMANTINE_SOIGNE || S.flags.PASSEUR_SOUVENIR) return; S.flags.ENIGME = true; S.res = { html: SAY('Passeur', '« Tu pars déjà ? Alors retiens au moins ça : seule la grande lumière réveille celui qui dort. »') + P('Tu ne sais pas ce que ça veut dire. Lui non plus, peut-être.'), go: 'c34' }; return 'res'; } }
     ].filter(Boolean)
   }),
@@ -765,6 +806,14 @@ const SC = {
     else if (f.NELL_SUIT) h += SAY('Nell', f.NELL_PROTEGEE ? `« Merci… Merci à toi aussi, ${pk()}. »` : '« On l\'a fait ! Têtarte, tu as vu ? »');
     return { chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · la lisière est', title: 'Après la nuée', html: h, choices: [{ k: '→', label: 'Sortir du bois', go: 'fin' }] };
   },
+  evo: () => { const m = S.party[S.evoPend[0]], to = EVO[m.sp].to, nm = mname(m), early = m === S.party[0] && m.lvl < EVO[m.sp].lvl;
+    return {
+      chapter: 'Évolution', bg: 'evo', place: 'Hein ?', title: `Quoi ? ${nm} évolue !`,
+      html: `<div class="evo-anim">${spr(m.sp, 'big')}</div>` + P(`${nm} se met à briller d'une lumière blanche. Sa silhouette change…`) + (early ? P('Votre lien l\'a rendu plus fort plus tôt que prévu.') : ''),
+      choices: [
+        { k: 'A', label: 'Le laisser évoluer', go: S.evoRet, run: () => { const from = m.sp; m.sp = to; dexCatch(to); S.res = { html: `<div class="evo-show">${spr(from)}<span>→</span>${spr(to, 'big')}</div>` + P(`Félicitations ! ${nm} a évolué en <b>${to}</b> !`), go: S.evoRet }; return 'res'; } },
+        { k: 'B', label: 'L\'en empêcher', go: S.evoRet, run: () => { m.evoNo = m.lvl; S.res = { html: P(`${nm} cesse de briller. Il reste un ${m.sp}… pour l'instant. Il essaiera de nouveau au prochain niveau.`), go: S.evoRet }; return 'res'; } }
+      ] }; },
   fatal: () => { const F = FATAL[S.fatal] || FATAL.maree;
     return {
       chapter: 'Fatalité', bg: F.bg, place: F.place, title: F.title,
@@ -810,7 +859,7 @@ const EV = {
     choices: [
       { k: 'A', label: 'L\'aider à pousser', go: 'c22', fx: { brume: 1, rep: 1 }, run: () => addItem('baie', 2), res: [SAY('Pêcheur', '« Merci, petit. Tiens, pour la route. »')] },
       { k: 'B', label: 'Fouiller sa barque pendant qu\'il pousse (risqué)', go: 'c22', run: () => vol({ p: 0.5, flag: 'VOL_PECHEUR', go: 'c22', amende: 300,
-        loot: () => { addItem('superpotion'); if (Math.random() < 0.4) addItem('pierreeau'); },
+        loot: () => { addItem('superpotion'); const r = Math.random(); if (r < 0.4) addItem('pierreeau'); else if (r < 0.6) addItem('pierrefeu'); },
         ok: 'Sous une bâche, une caisse de matériel. Tu te sers vite et tu repars l\'air de rien.', pris: 'Le vieux pêcheur se retourne au moment où ta main plonge dans sa caisse. « Après tout ce que je fais pour les gamins du coin… » Il appelle ses voisins.' }) },
       { k: 'C', label: 'Passer ton chemin', go: 'c22' }
     ] }),
@@ -892,7 +941,7 @@ function aubergeTxt() {
   return P(`Ta réputation ici : <b>${repMot()}</b>.`) + (S.rep >= 3 ? SAY('Aubergiste', '« On m\'a dit du bien de toi. La chambre est offerte, ce soir. »') : S.rep <= -3 ? SAY('Aubergiste', '« Pas de chambre pour les gens comme toi. Va dormir ailleurs. »') : SAY('Aubergiste', `« Une chambre, c'est ${prix(200)} P$. Les Pokémon dorment au chaud avec toi. »`)) + (S.rep > -3 ? SAY('Aubergiste', '« Et si tu vas dans le bois, j\'ai un Rappel sous le comptoir. Un seul. »') : '');
 }
 function auberge() {
-  const rap = S.rep <= -3 ? [] : [buy('R', 'rappel', 500, S.rep <= -6 ? 'L\'aubergiste refuse de te vendre ça (réputation)' : null, 'c27', 'RAPPEL_CH3')];
+  const rap = S.rep <= -3 ? [] : [buy('R', 'rappel', 500, S.rep <= -6 ? 'L\'aubergiste refuse de te vendre ça (réputation)' : null, 'c27', 'RAPPEL_CH3'), buy('T', 'totalsoin', 300, null, 'c27')];
   return aubergeNuit().concat(rap);
 }
 function aubergeNuit() {
@@ -975,6 +1024,10 @@ function summary() {
 const main = $('#main');
 function go(id) {
   if (id === '__new') { S = fresh(); id = 'name'; }
+  if (S.party.length && !['battle', 'evo', '__res', 'title', 'name', 'nick', 'fatal'].includes(id)) {
+    S.evoPend = S.party.map((m, i) => evoReady(m) ? i : -1).filter(i => i >= 0);
+    if (S.evoPend.length) { S.evoRet = id; id = 'evo'; }
+  }
   if (id === 'c21' && S.chapter !== 'ch2') { S.chapter = 'ch2'; fx({ brume: 1 }); if (!S.visited.includes('sentier')) S.visited.push('sentier'); }
   if ((id === 'c24' || id === 'c31') && S.cpAt !== id) { S.cpAt = id; S.cp = JSON.stringify(Object.assign({}, S, { cp: null, scene: id })); }
   if (id === 'fev') { if (!S.fevId) { const pool = [1, 2, 3, 4, 5].filter(n => !(S.fevSeen || []).includes(n)).concat(S.brume >= 6 ? [6] : []); S.fevId = pool[Math.floor(Math.random() * pool.length)]; S.fevSeen = (S.fevSeen || []).concat(S.fevId); S.fevN = (S.fevN || 0) + 1; } }
@@ -1030,7 +1083,7 @@ function render(animate) {
   if (sc.starters) {
     h += '<div class="starters" data-after>' + Object.keys(SPECIES).slice(0, 3).map(n => `<button class="choice starter" type="button" data-pk="${n}">${spr(n)}<b>${n}</b><span class="tag t-${SPECIES[n].type}">${SPECIES[n].type}</span><span>${SPECIES[n].talent}</span></button>`).join('') + '</div>';
     main.innerHTML = h;
-    main.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => { S.party = [mkMon(b.dataset.pk, 5)]; toast(`${b.dataset.pk} rejoint ton aventure !`); go('c11b'); }));
+    main.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => { S.party = [mkMon(b.dataset.pk, 5)]; dexCatch(b.dataset.pk); toast(`${b.dataset.pk} rejoint ton aventure !`); go('c11b'); }));
   } else if (sc.bagPick) {
     main.innerHTML = h + '<div id="pick" data-after></div>'; renderPick();
   } else {
@@ -1100,7 +1153,7 @@ function renderEvent(animate) {
   if (animate) showAfterType(); else { const s = main.querySelector('.skip'); if (s) s.remove(); }
 }
 function sceneLabel(st) {
-  const m = { p1: 'Prologue', p2: 'Prologue', c11: 'Chapitre 1', c11b: 'Chapitre 1', nick: 'Chapitre 1', c12: 'Chapitre 1', battle: 'Combat', c12win: 'Chapitre 1', c12lose: 'Chapitre 1', c13: 'Chapitre 1', c14: 'Chapitre 1', c21: 'Chapitre 2', event: 'Chapitre 2', c22: 'Chapitre 2', c22win: 'Chapitre 2', c23: 'Chapitre 2', c24: 'Chapitre 2', c24a: 'Chapitre 2', c24b: 'Chapitre 2', c25: 'Chapitre 2', c25b: 'Chapitre 2', c26: 'Chapitre 2', c27: 'Chapitre 2', c31: 'Chapitre 3', c31b: 'Chapitre 3', c32: 'Chapitre 3', fev: 'Chapitre 3', c33: 'Chapitre 3', c34: 'Chapitre 3', c34a: 'Chapitre 3', c34b: 'Chapitre 3', fatal: 'Fatalité', fin: 'Fin du prototype', suite: 'Fin du prototype', name: 'Début', __res: 'En cours' };
+  const m = { p1: 'Prologue', p2: 'Prologue', c11: 'Chapitre 1', c11b: 'Chapitre 1', nick: 'Chapitre 1', c12: 'Chapitre 1', battle: 'Combat', c12win: 'Chapitre 1', c12lose: 'Chapitre 1', c13: 'Chapitre 1', c14: 'Chapitre 1', c21: 'Chapitre 2', event: 'Chapitre 2', c22: 'Chapitre 2', c22win: 'Chapitre 2', c23: 'Chapitre 2', c24: 'Chapitre 2', c24a: 'Chapitre 2', c24b: 'Chapitre 2', c25: 'Chapitre 2', c25b: 'Chapitre 2', c26: 'Chapitre 2', c27: 'Chapitre 2', evo: 'Évolution', c31: 'Chapitre 3', c31b: 'Chapitre 3', c32: 'Chapitre 3', fev: 'Chapitre 3', c33: 'Chapitre 3', c34: 'Chapitre 3', c34a: 'Chapitre 3', c34b: 'Chapitre 3', fatal: 'Fatalité', fin: 'Fin du prototype', suite: 'Fin du prototype', name: 'Début', __res: 'En cours' };
   return m[st.scene] || 'En cours';
 }
 
@@ -1117,6 +1170,7 @@ function startBattle(o) {
   B = { trainer: T, foes: fm.map((m, i) => ({ id: 'f' + i, m, st: newSt(), ai: 0 })), ally: al ? { id: 'al', m: al.m, name: al.name, who: al.who, loyal: al.loyal, st: newSt() } : null,
     st: { me: newSt() }, log: [], busy: false, over: false, endured: false, menu: 'moves', target: 0, bg: T ? T.bg : (o.bg || 'sentier'), ret: o.ret || S.scene };
   B.duo = B.foes.length > 1 || !!B.ally;
+  fm.forEach(m => dexSeen(m.sp)); if (B.ally) dexSeen(B.ally.m.sp);
   const first = S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
   B.log.push(T ? `${T.name} ${T.name.startsWith('Les ') ? 'envoient' : 'envoie'} ${fm.map(m => m.sp).join(' et ')} !` : `Un ${fm[0].sp} sauvage (Nv ${fm[0].lvl}) surgit ${o.where || 'des herbes'} !`);
   if (B.ally) B.log.push(`${B.ally.name} envoie ${B.ally.m.sp} à tes côtés !`);
@@ -1158,6 +1212,7 @@ function attack(aU, dU, mvName) {
   /* Précision : précision de l'attaque × étage de précision, -10 si épuisé (moins de 25 % des PV), +5 pour le starter à 3 cœurs ou plus. */
   const tired = a.hp < maxHp(a) * 0.25, acc = (m.a || 100) * (aSt.acc || 1) - (tired ? 10 : 0) + (aU.id === 'me' && a === lead() && S.lien >= 6 ? 5 : 0), r = Math.random() * 100;
   if (r >= acc) { out[0] = { log: tired && r < acc + 10 ? `${mname(a)} est trop épuisé… son attaque échoue.` : `${mname(a)} utilise ${mvName}… mais rate sa cible !` }; return out; }
+  if (m.fx === 'slp') { if (d.status) out.push({ log: 'Mais cela échoue…' }); else { d.status = 'slp'; d.sleep = 1 + Math.floor(Math.random() * 3); out.push({ log: `${mname(d)} s'endort !` }, { redraw: true }); } return out; }
   if (m.fx === 'acc') { dSt.acc = Math.max(0.6, (dSt.acc || 1) * 0.85); out.push({ log: `La précision de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'atk') { dSt.atk = Math.max(0.5, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'def') { dSt.def = Math.max(0.5, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
@@ -1165,11 +1220,12 @@ function attack(aU, dU, mvName) {
   if (m.t === 'Normal' && SPECIES[d.sp].type === 'Spectre') { out.push({ log: `Ça n'affecte pas ${mname(d)}… L'attaque passe à travers lui.` }); return out; }
   const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = m.t === 'Normal' || m.t === 'Poison' || m.t === 'Spectre' ? 1 : mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
   const phy = m.c === 'phy', sr = clamp((stat(a, phy ? 0 : 2) + 50) / (stat(d, phy ? 1 : 3) + 50), 0.7, 1.4);
-  let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * sr * (aSt.atk / dSt.def) * (0.85 + Math.random() * 0.15) * crit));
+  let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * sr * (aSt.atk / dSt.def) * (phy && a.status === 'brl' ? 0.5 : 1) * (0.85 + Math.random() * 0.15) * crit));
   if (dU.id === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dU.id }, { log: `${mname(d)} tient bon pour toi !` }); }
   else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dU.id }); }
   if (crit > 1) out.push({ log: 'Coup critique !' });
   if (mu > 1) out.push({ log: 'C\'est super efficace !' }); else if (mu < 1) out.push({ log: 'Ce n\'est pas très efficace…' });
+  if (m.st && d.hp > 0 && !d.status && Math.random() < m.st.p && !(m.st.s === 'psn' && SPECIES[d.sp].type === 'Poison') && !(m.st.s === 'brl' && SPECIES[d.sp].type === 'Feu')) { d.status = m.st.s; out.push({ log: `${mname(d)} est ${STATUS[m.st.s].n} !` }, { redraw: true }); }
   if (m.drain) { const h = Math.max(1, Math.floor(dmg / 2)); a.hp = Math.min(maxHp(a), a.hp + h); out.push({ hit: aU.id, heal: true }, { log: `${mname(a)} récupère ${h} PV.` }); }
   if (B.duo && d.hp <= 0 && dU.id !== 'me') out.push({ log: dU.id === 'al' ? `${mname(d)}, le Pokémon de ${B.ally.name}, est K.O. !` : `${label(dU)} est K.O. !` });
   return out;
@@ -1196,7 +1252,7 @@ function allyTurn(u) {
 }
 function fighterHTML(u, who) {
   const m = u.m, side = u.id === 'me' || u.id === 'al' ? 'me' : 'foe', pct = Math.round(100 * m.hp / maxHp(m)), cls = pct < 25 ? 'low' : pct < 55 ? 'mid' : '';
-  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp <= 0 ? 'K.O.' : m.hp + ' / ' + maxHp(m) + ' PV'}</span>${u.id === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}${u.id === 'me' && m === lead() ? lienHTML() : ''}</div>`;
+  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}${stChip(m)}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp <= 0 ? 'K.O.' : m.hp + ' / ' + maxHp(m) + ' PV'}</span>${u.id === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}${u.id === 'me' && m === lead() ? lienHTML() : ''}</div>`;
   return `<div class="fighter ${side}${m.hp <= 0 ? ' down' : ''}" id="f-${u.id}">${side === 'me' ? spr(m.sp, '', true) + meta : meta + spr(m.sp)}</div>`;
 }
 function renderBattle() {
@@ -1217,7 +1273,7 @@ function drawActions() {
   const a = $('#act'), dis = B.busy ? 'disabled' : '';
   if (B.over) { a.innerHTML = `<div class="choices"><button class="choice" type="button" id="bEnd"><span class="k">→</span><span>Continuer</span></button></div>`; $('#bEnd').addEventListener('click', endBattle); $('#bEnd').focus(); return; }
   if (B.menu === 'bag') {
-    const usable = S.sac.filter(i => ITEMS[i.id].heal || (i.id === 'ball' && !B.trainer));
+    const usable = S.sac.filter(i => ITEMS[i.id].heal || ITEMS[i.id].cure || (i.id === 'ball' && !B.trainer));
     a.innerHTML = `<div class="moves">${usable.map(i => `<button class="btn" type="button" data-it="${i.id}" ${dis}>${ITEMS[i.id].n} ×${i.q}<small>${esc(ITEMS[i.id].d)}</small></button>`).join('') || '<p class="note">Rien d\'utilisable en combat.</p>'}</div><div class="tools"><button class="btn" type="button" id="bBack">Retour</button></div>`;
     a.querySelectorAll('[data-it]').forEach(b => b.addEventListener('click', () => doItem(b.dataset.it)));
   } else if (B.menu === 'team') {
@@ -1257,10 +1313,12 @@ async function turn(pre, mv) {
   if (mv) acts.push({ u: 'me', mv });
   if (up(B.ally)) acts.push({ u: 'al' });
   B.foes.forEach(f => { if (up(f)) acts.push({ u: f.id }); });
-  acts.forEach(x => { x.s = stat(unit(x.u).m, 4) + Math.random(); });
+  acts.forEach(x => { const m = unit(x.u).m; x.s = stat(m, 4) * (m.status === 'par' ? 0.5 : 1) + Math.random(); });
   acts.sort((x, y) => y.s - x.s);
   for (const x of acts) {
     const u = unit(x.u); if (!up(u)) continue;
+    if (u.m.status === 'slp') { if (--u.m.sleep > 0) { await play([{ log: `${mname(u.m)} dort profondément.` }]); continue; } u.m.status = null; await play([{ log: `${mname(u.m)} se réveille !` }, { redraw: true }]); }
+    if (u.m.status === 'par' && Math.random() < 0.25) { await play([{ log: `${mname(u.m)} est paralysé ! Il ne peut pas bouger.` }]); continue; }
     let steps;
     if (x.u === 'me') { const t = up(B.foes[B.target]) ? B.foes[B.target] : foeAlive()[0]; if (!t) break; steps = attack(u, t, x.mv); }
     else if (x.u === 'al') steps = allyTurn(u);
@@ -1268,6 +1326,13 @@ async function turn(pre, mv) {
     await play(steps);
     if (await check()) return;
   }
+  /* Fin de tour : poison et brûlure */
+  for (const u of [unit('me'), B.ally, ...B.foes].filter(up)) {
+    if (u.m.status !== 'psn' && u.m.status !== 'brl') continue;
+    const d = Math.max(1, Math.floor(maxHp(u.m) / (u.m.status === 'psn' ? 8 : 16))); u.m.hp = Math.max(0, u.m.hp - d);
+    await play([{ log: `${mname(u.m)} souffre ${u.m.status === 'psn' ? 'du poison' : 'de sa brûlure'}.` }, { hit: u.id }].concat(u.m.hp <= 0 && u.id !== 'me' && B.duo ? [{ log: `${label(u)} est K.O. !` }] : []));
+  }
+  if (await check()) return;
   B.busy = false; drawActions();
 }
 function doMove(n) {
@@ -1279,6 +1344,10 @@ function doItem(id) {
   if (B.busy) return;
   if (id === 'ball') return doCatch();
   const m = me(), h = ITEMS[id].heal;
+  if (ITEMS[id].cure) {
+    if (!m.status || !ITEMS[id].cure.includes(m.status)) { toast(`${ITEMS[id].n} n'aurait aucun effet sur ${mname(m)}.`, true); return; }
+    useItem(id); m.status = null; return turn([{ log: `Tu utilises ${ITEMS[id].n}. ${mname(m)} va mieux.` }, { redraw: true }]);
+  }
   if (m.hp >= maxHp(m)) { toast(`${mname(m)} a déjà tous ses PV.`, true); return; }
   useItem(id); m.hp = Math.min(maxHp(m), m.hp + h);
   turn([{ log: `Tu utilises ${ITEMS[id].n}. ${mname(m)} récupère des PV.` }, { hit: 'me', heal: true }]);
@@ -1290,7 +1359,7 @@ async function doCatch() {
   const chance = 0.25 + 0.6 * (1 - f.hp / maxHp(f)), ok = Math.random() < chance;
   const shakes = ok ? 3 : 1 + Math.floor(Math.random() * 2);
   await play([{ log: 'Tu lances une Poké Ball !' }].concat(Array.from({ length: shakes }, () => ({ log: '… la Ball tremble …' }))));
-  if (ok) { await play([{ log: `Clic ! ${f.sp} est capturé !` }]); f.hp = Math.max(1, f.hp); S.party.push(f); toast(`${f.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
+  if (ok) { await play([{ log: `Clic ! ${f.sp} est capturé !` }]); f.hp = Math.max(1, f.hp); S.party.push(f); dexCatch(f.sp); toast(`${f.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
   turn([{ log: `Oh non ! ${f.sp} s'est libéré.` }]);
 }
 function doSwitch(i) {
@@ -1329,6 +1398,7 @@ async function faint() {
 }
 function endBattle() {
   const r = B.result, tr = B.trainer, ret = B.ret || 'c21'; B = null;
+  S.party.forEach(m => { if (m.status === 'slp') m.status = null; });
   if (tr) { tr.end(r); return; }
   if (r === 'lose') {
     const lost = Math.floor(S.money * 0.25); S.money -= lost; healAll(); fx({ brume: 1, lien: -1 });
@@ -1352,24 +1422,28 @@ function renderBag() {
   const slots = [];
   for (let i = 0; i < 8; i++) {
     const it = S.sac[i];
-    slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${(ITEMS[it.id].heal || ITEMS[it.id].revive || ITEMS[it.id].candy) && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}</div>` : '<div class="slot empty">vide</div>');
+    slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${(ITEMS[it.id].heal || ITEMS[it.id].revive || ITEMS[it.id].candy || ITEMS[it.id].cure || ITEMS[it.id].evo) && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}</div>` : '<div class="slot empty">vide</div>');
   }
   const pending = bagUse && hasItem(bagUse) ? bagUse : null;
   const row = (m, i) => {
     let act = '';
     const It2 = pending && ITEMS[pending];
-    if (It2 && It2.candy) act = `<button class="btn primary" type="button" data-heal="${i}">Donner</button>`;
+    if (It2 && It2.evo) act = EVO[m.sp] && EVO[m.sp].item === pending ? `<button class="btn primary" type="button" data-heal="${i}">Faire évoluer</button>` : '<span class="note" style="margin:0">Sans effet</span>';
+    else if (It2 && It2.cure) act = m.status && It2.cure.includes(m.status) ? `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>` : '<span class="note" style="margin:0">Rien à soigner</span>';
+    else if (It2 && It2.candy) act = `<button class="btn primary" type="button" data-heal="${i}">Donner</button>`;
     else if (It2 && It2.revive) act = m.hp <= 0 ? `<button class="btn primary" type="button" data-heal="${i}">Ranimer</button>` : '<span class="note" style="margin:0">En forme</span>';
     else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
-    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
+    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span>${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
   };
-  $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
+  $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].evo ? `Sur quel Pokémon utiliser ${ITEMS[pending].n} ?` : ITEMS[pending].cure ? `Qui veux-tu soigner avec ${ITEMS[pending].n} ?` : ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
   (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
   `<p class="note">${S.sac.length} / 8 emplacements · ${S.money} P$${repHTML()}</p><div class="bag-grid">${slots.join('')}</div>
   <p class="note" style="margin-top:14px">Objets clés (ne prennent pas de place)</p>
   <div class="keys">${S.keys.length ? S.keys.map(k => `<span class="chip">★ ${esc(KEYS[k])}</span>`).join('') : '<span class="note">Aucun pour l\'instant.</span>'}</div>`;
   $('#bagBody').querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
     const It = ITEMS[b.dataset.use];
+    if (It.evo && !S.party.some(x => EVO[x.sp] && EVO[x.sp].item === b.dataset.use)) { toast(`Aucun Pokémon de ton équipe ne réagit à ${It.n}.`, true); return; }
+    if (It.cure && !S.party.some(x => x.status && It.cure.includes(x.status))) { toast('Personne n\'a besoin de ça.', true); return; }
     if (It.revive && !S.party.some(x => x.hp <= 0)) { toast('Aucun Pokémon K.O. à ranimer.', true); return; }
     if (It.heal && !S.party.some(x => x.hp > 0 && x.hp < maxHp(x))) { toast('Aucun Pokémon à soigner (PV au max ou K.O.).', true); return; }
     bagUse = b.dataset.use; renderBag();
@@ -1377,8 +1451,10 @@ function renderBag() {
   $('#bagBody').querySelectorAll('[data-heal]').forEach(b => b.addEventListener('click', () => {
     const m = S.party[+b.dataset.heal], id = bagUse;
     useItem(id);
-    if (ITEMS[id].candy) levelUp(m);
-    else if (ITEMS[id].revive) { m.hp = Math.max(1, Math.floor(maxHp(m) / 2)); toast(`${mname(m)} se relève ! (${m.hp}/${maxHp(m)} PV)`); }
+    if (ITEMS[id].evo) { const from = m.sp, nm = mname(m); m.sp = EVO[from].to; dexCatch(m.sp); toast(`${nm} évolue en ${m.sp} !`); }
+    else if (ITEMS[id].cure) { m.status = null; toast(`${mname(m)} va mieux.`); }
+    else if (ITEMS[id].candy) levelUp(m);
+    else if (ITEMS[id].revive) { m.status = null; m.hp = Math.max(1, Math.floor(maxHp(m) / 2)); toast(`${mname(m)} se relève ! (${m.hp}/${maxHp(m)} PV)`); }
     else { m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`); }
     bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene !== 'battle' && S.scene !== 'title') render(false);
   }));
