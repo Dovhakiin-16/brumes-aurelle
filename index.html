@@ -261,7 +261,8 @@ const SPECIES = {
   'Kokiyas': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'shell', pal: { B: '#8a6fc0', c: '#f0e2c0' } } },
   'Krabby': { type: 'Eau', moves: ['Griffe', 'Groz\'Yeux', 'Écume'], spr: { t: 'crab', pal: { B: '#e0733f', c: '#f4d58a' } } },
   'Caninos': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4d58a' } } },
-  'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } }
+  'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } },
+  'Nosferapti': { type: 'Poison', moves: ['Morsure', 'Groz\'Yeux', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#5b6fb0', c: '#b98ad6', y: '#5b6fb0' } } }
 };
 const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre' };
 const BEATS = { Plante: 'Eau', Eau: 'Feu', Feu: 'Plante' };
@@ -483,7 +484,7 @@ const SC = {
     html: P('La porte claque contre le mur. Maël, ton ami d\'enfance, entre en trombe, les bottes encore pleines de sable.') + SAY('Maël', '« Le prof distribue des Pokémon et personne ne me prévient ? »') +
       P(`Il attrape la dernière Poké Ball à portée de main, celle de ${rivalPk()}, et la fait sauter dans sa paume.`) +
       SAY('Maël', `« Mon père a perdu son bateau à cause de cette brume. Moi, je vais devenir assez fort pour tout arranger. Un combat, ${esc(S.name)}. Tout de suite. »`),
-    choices: [{ k: '!', label: 'Accepter le combat', go: 'battle', run: () => { startBattle({ trainer: true }); } }]
+    choices: [{ k: '!', label: 'Accepter le combat', go: 'battle', run: () => { startBattle({ trainer: 'mael' }); } }]
   }),
   c12win: () => ({
     chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Labo du Pr Marrec', title: 'Victoire',
@@ -564,10 +565,10 @@ const EV = {
       ] : [{ k: '→', label: 'Continuer', go: 'fin' }] }; },
   6: () => ({ title: 'Patrouille grise', html: P('Deux silhouettes en manteau gris remontent le sentier, lanterne éteinte à la main. Des Veilleurs.'),
     choices: [
-      { k: 'A', label: 'Les affronter', go: 'fin', fx: { alerte: 1 }, res: [P(`${pk()} se met en garde. Après un échange rapide, les deux Veilleurs reculent en jurant. Ils se souviendront de ton visage.`)] },
+      { k: 'A', label: 'Les affronter', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Ton équipe est trop affaiblie pour se battre', run: () => { startBattle({ trainer: 'veilleur' }); } },
       { k: 'B', label: 'Te cacher dans les hautes herbes', go: 'fin', run: hide }
     ] }),
-  7: () => ({ title: 'Le Centre Pokémon itinérant', bg: 'centre', html: P('Au détour du sentier, une roulotte rouge et blanche est garée sous un pin, ses fenêtres allumées. Une infirmière et son Leveinard accueillent les dresseurs que la brume a surpris.') +
+  7: () => ({ title: 'Le Centre Pokémon ambulant', bg: 'centre', html: P('Au détour du sentier, une roulotte rouge et blanche est garée sous un pin, ses fenêtres allumées. Une infirmière et son Leveinard accueillent les dresseurs que la brume a surpris.') +
       SAY('Infirmière', '« Entre te mettre au chaud. Tes Pokémon ont l\'air fatigués. »'),
     choices: [
       { k: 'A', label: 'Faire soigner ton équipe et repartir', go: 'fin', run: healAll, res: [P('Une petite musique, une lumière douce : ton équipe est en pleine forme.')] },
@@ -735,10 +736,23 @@ function sceneLabel(st) {
 /* ================= Combat ================= */
 let B = null;
 function startBattle(o) {
-  const foe = o.trainer ? mkMon(rivalPk(), 5) : o.wild;
-  B = { trainer: !!o.trainer, foe, ai: 0, st: { me: { atk: 1, def: 1 }, foe: { atk: 1, def: 1 } }, log: [], busy: false, over: false, endured: false, menu: 'moves', back: o.trainer ? null : 'c21', bg: o.trainer ? 'labo' : 'sentier' };
+  const T = o.trainer ? TRAINERS[o.trainer] : null;
+  const foe = T ? T.mon() : o.wild;
+  B = { trainer: T, foe, ai: 0, st: { me: { atk: 1, def: 1 }, foe: { atk: 1, def: 1 } }, log: [], busy: false, over: false, endured: false, menu: 'moves', bg: T ? T.bg : 'sentier' };
   const first = S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
-  B.log.push(o.trainer ? `Maël envoie ${foe.sp} !` : `Un ${foe.sp} sauvage (Nv ${foe.lvl}) surgit des herbes !`, `Vas-y, ${mname(S.party[S.active])} !`);
+  B.log.push(T ? `${T.name} envoie ${foe.sp} !` : `Un ${foe.sp} sauvage (Nv ${foe.lvl}) surgit des herbes !`, `Vas-y, ${mname(S.party[S.active])} !`);
+}
+const TRAINERS = {
+  mael: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël', title: 'Combat contre Maël', bg: 'labo', xp: 45, loseXp: 15,
+    mon: () => mkMon(rivalPk(), 5), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
+  veilleur: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Combat · Patrouille grise', title: 'Combat contre un Veilleur', bg: 'sentier', xp: 30, loseXp: 0,
+    mon: () => mkMon('Nosferapti', 5), end: r => {
+      if (r === 'win') { fx({ alerte: 1 }); S.res = { html: P('Le Nosferapti s\'écrase dans les herbes. Les deux Veilleurs le rappellent et reculent en jurant.') + SAY('Veilleur', '« On se reverra, gamin. Et la prochaine fois, on sera plus nombreux. »') + P('Ils se souviendront de ton visage.'), go: 'fin' }; }
+      else { S.party.forEach(m => { m.hp = Math.max(1, Math.floor(maxHp(m) / 2)); }); fx({ alerte: 1, brume: 1 }); S.res = { html: P('Tu te réveilles dans le fossé, la tête qui tourne. Les Veilleurs sont partis en fouillant ton sac, sans rien prendre. Ils cherchaient quelque chose de précis.') + P('Ton équipe s\'est un peu remise pendant que tu étais sonné. La brume, elle, a avancé.'), go: 'fin' }; }
+      go('__res');
+    } }
+};
+{
 }
 const me = () => S.party[S.active];
 const mult = (t, d) => BEATS[t] === d ? 1.5 : BEATS[d] === t ? 0.67 : 1;
@@ -769,12 +783,12 @@ function fighterHTML(m, side, who) {
 }
 function renderBattle() {
   if (!B) { go(S.party.length ? 'c12' : 'title'); return; }
-  setChap(B.trainer ? 'Combat à enjeu · Maël' : 'Pokémon sauvage');
-  main.innerHTML = scenery(B.bg) + `<h2>${B.trainer ? 'Combat contre Maël' : 'Rencontre sauvage'}</h2>
+  setChap(B.trainer ? B.trainer.chap : 'Pokémon sauvage');
+  main.innerHTML = scenery(B.bg) + `<h2>${B.trainer ? B.trainer.title : 'Rencontre sauvage'}</h2>
   <div class="arena" id="arena"></div><div class="log" id="log" aria-live="polite"></div><div id="act"></div>`;
   drawFighters(); $('#log').innerHTML = B.log.map(l => `<p>${esc(l)}</p>`).join(''); scrollLog(); drawActions();
 }
-function drawFighters() { $('#arena').innerHTML = fighterHTML(B.foe, 'foe', B.trainer ? 'MAËL' : 'SAUVAGE') + fighterHTML(me(), 'me', esc(S.name).toUpperCase()); }
+function drawFighters() { $('#arena').innerHTML = fighterHTML(B.foe, 'foe', B.trainer ? B.trainer.who : 'SAUVAGE') + fighterHTML(me(), 'me', esc(S.name).toUpperCase()); }
 function scrollLog() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
 function drawActions() {
   const a = $('#act'), dis = B.busy ? 'disabled' : '';
@@ -855,19 +869,19 @@ async function gainXp(amount) {
 }
 async function win() {
   await play([{ log: B.trainer ? `${B.foe.sp} est K.O. ! Tu as gagné.` : `${B.foe.sp} sauvage est K.O. !` }]);
-  await gainXp(B.trainer ? 45 : 10 + 3 * B.foe.lvl);
+  await gainXp(B.trainer ? B.trainer.xp : 10 + 3 * B.foe.lvl);
   B.result = 'win'; B.over = true; B.busy = false; drawActions();
 }
 async function faint() {
   await play([{ log: `${mname(me())} est K.O.…` }]);
   if (S.party.some(m => m.hp > 0)) { B.busy = false; B.menu = 'team'; drawActions(); await play([{ log: 'Choisis le Pokémon suivant.' }]); return; }
-  if (B.trainer) { await gainXp(15); await play([{ log: 'Maël a gagné.' }]); }
+  if (B.trainer) { if (B.trainer.loseXp) await gainXp(B.trainer.loseXp); await play([{ log: `${B.trainer.name} a gagné.` }]); }
   else await play([{ log: 'Tu n\'as plus de Pokémon en état de combattre. Tu te replies en courant…' }]);
   B.result = 'lose'; B.over = true; B.busy = false; drawActions();
 }
 function endBattle() {
   const r = B.result, tr = B.trainer; B = null;
-  if (tr) { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); return; }
+  if (tr) { tr.end(r); return; }
   if (r === 'lose') { healAll(); fx({ brume: 1 }); S.res = { html: P('Tu reprends ton souffle derrière un rocher, le temps que ton équipe se remette. Quand tu repars, la brume a avancé.'), go: 'c21' }; go('__res'); return; }
   go('c21');
 }
