@@ -125,6 +125,8 @@ textarea { font-family: var(--pixel); font-size: 12px; min-height: 90px; resize:
 .hp.mid > i { background: var(--lamp); } .hp.low > i { background: var(--danger); }
 .hptxt { font-family: var(--pixel); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .xp { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; } .xp > i { display: block; height: 100%; background: var(--sea); transition: width .6s; }
+.lien { display: block; font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; color: var(--muted); margin-top: 2px; }
+.lien .h { color: var(--danger); font-family: var(--serif); font-size: 15px; letter-spacing: 1px; margin-left: 4px; }
 .shake { animation: shake .35s; }
 @keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 .flash .sprite { animation: flash .35s; }
@@ -270,6 +272,8 @@ const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 8;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
 const mname = m => m.nick || m.sp;
+const LIEN_MOTS = ['Méfiant', 'Méfiant', 'Distant', 'Prudent', 'Curieux', 'Amical', 'Complice', 'Complice', 'Inséparable', 'Inséparable', 'Âme sœur'];
+const lienHTML = () => { const n = Math.round(S.lien / 2); return `<span class="lien" title="Lien ${S.lien}/10">Amitié : ${LIEN_MOTS[S.lien]}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
 
 /* ================= Objets ================= */
 const ITEMS = {
@@ -778,7 +782,7 @@ function foeChoice() {
 }
 function fighterHTML(m, side, who) {
   const pct = Math.round(100 * m.hp / maxHp(m)), cls = pct < 25 ? 'low' : pct < 55 ? 'mid' : '';
-  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp} / ${maxHp(m)} PV</span>${side === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}</div>`;
+  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp} / ${maxHp(m)} PV</span>${side === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}${side === 'me' && m === lead() ? lienHTML() : ''}</div>`;
   return `<div class="fighter ${side}" id="f-${side}">${side === 'me' ? spr(m.sp, '', true) + meta : meta + spr(m.sp)}</div>`;
 }
 function renderBattle() {
@@ -902,7 +906,7 @@ function renderBag() {
   const row = (m, i) => {
     let act = '';
     if (pending) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
-    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small></span>${act}</div>`;
+    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit aller au Centre Pokémon.</p>` : '') +
   (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
