@@ -564,7 +564,7 @@ const EV = {
   5: () => { const sal = starter() === 'Salamèche';
     return { title: 'Averse', html: P('Le ciel crève d\'un coup. Une pluie froide et lourde balaie le sentier.') + (sal ? P('La flamme de Salamèche crépite et faiblit dangereusement.') : P(`${pk()} s'ébroue sous la pluie, pas plus gêné que ça.`)),
       choices: sal ? [
-        { k: 'A', label: 'L\'abriter sous la Couverture de laine', go: 'fin', if: () => hasItem('couverture'), why: 'Il te faut la Couverture', res: [P('Sous la laine, la flamme reprend des forces. Salamèche se blottit contre toi.')] },
+        { k: 'A', label: 'L\'abriter sous la Couverture de laine', go: 'fin', if: () => hasItem('couverture'), why: 'Il te faut la Couverture', fx: { lien: 1 }, res: [P('Sous la laine, la flamme reprend des forces. Salamèche se blottit contre toi.')] },
         { k: 'B', label: 'Courir jusqu\'à un abri', go: 'fin', fx: { lien: -1 }, res: [P('Vous arrivez trempés sous un surplomb. La flamme a tenu, de justesse. Salamèche tremble et ne te regarde pas.')] }
       ] : [{ k: '→', label: 'Continuer', go: 'fin' }] }; },
   6: () => ({ title: 'Patrouille grise', html: P('Deux silhouettes en manteau gris remontent le sentier, lanterne éteinte à la main. Des Veilleurs.'),
