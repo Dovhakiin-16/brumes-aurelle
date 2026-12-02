@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les Brumes d'Aurelle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=Silkscreen:wght@400;700&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; } body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }
+/* Mise en page : une colonne de récit sous une barre d'état ; chaque lieu a son décor dessiné ; nuit de brume éclairée par la lumière ambrée du phare. Thème sombre unique, assumé. */
+:root {
+  --night: #0f1519;
+  --deep: #162027;
+  --panel: #1c2830;
+  --line: #2c3c45;
+  --fog: #b9c7cb;
+  --ink: #e7ece9;
+  --muted: #8fa0a5;
+  --lamp: #f0b54d;
+  --lamp-ink: #1b1305;
+  --sea: #3f8a96;
+  --sea-deep: #1d3d45;
+  --leaf: #6fae6a;
+  --ember: #e0733f;
+  --danger: #e06257;
+  --good: #79c08a;
+  --sky: #1a2a33;
+  --rock: #34444c;
+  --wood: #5a4030;
+  --serif: "Alegreya", Georgia, "Times New Roman", serif;
+  --pixel: "Silkscreen", ui-monospace, "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: var(--night); color: var(--ink);
+  font-family: var(--serif); font-size: 18px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px; overflow-x: hidden;
+}
+.fog { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.fog i { position: absolute; width: 160%; height: 60%; left: -30%; background: radial-gradient(ellipse at center, rgba(185,199,203,0.10), transparent 60%); animation: drift 38s ease-in-out infinite alternate; }
+.fog i:nth-child(1) { top: 5%; }
+.fog i:nth-child(2) { top: 45%; animation-duration: 52s; animation-direction: alternate-reverse; opacity: .8; }
+@keyframes drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+
+.wrap { position: relative; z-index: 1; max-width: 720px; margin: 0 auto; }
+header.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 12px; background: var(--night); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--night); }
+.brand { font-family: var(--pixel); font-size: 13px; letter-spacing: .06em; color: var(--lamp); margin-right: auto; }
+.chap { font-family: var(--pixel); font-size: 11px; color: var(--muted); letter-spacing: .05em; width: 100%; order: 3; }
+.btn { font: inherit; font-family: var(--pixel); font-size: 12px; letter-spacing: .04em; background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 8px 10px; border-radius: 4px; cursor: pointer; }
+.btn:hover:not([disabled]) { border-color: var(--fog); }
+.btn:focus-visible, .choice:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+.btn.primary { background: var(--lamp); color: var(--lamp-ink); border-color: var(--lamp); }
+.btn.on { border-color: var(--lamp); color: var(--lamp); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+main { padding-top: 20px; display: grid; gap: 18px; }
+.scenery { border-radius: 8px; overflow: hidden; border: 1px solid var(--line); line-height: 0; background: var(--sky); }
+.scenery svg { width: 100%; height: auto; display: block; }
+.place { font-family: var(--pixel); font-size: 11px; letter-spacing: .08em; color: var(--sea); text-transform: uppercase; }
+h1 { font-weight: 700; font-size: clamp(30px, 7vw, 48px); line-height: 1.1; margin: 0; text-wrap: balance; }
+h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.story { cursor: default; }
+.story p { margin: 0 0 14px; max-width: 62ch; }
+.story p:last-child { margin-bottom: 0; }
+.say { color: var(--fog); }
+.say .who { display: inline-block; font-family: var(--pixel); font-size: 10px; letter-spacing: .06em; color: var(--night); background: var(--fog); padding: 1px 6px; border-radius: 3px; margin-right: 8px; vertical-align: 2px; }
+.say.odile .who { background: var(--lamp); } .say.mael .who { background: var(--ember); } .say.marrec .who { background: var(--sea); color: var(--ink); } .say.nell .who { background: var(--leaf); }
+.poem { font-style: italic; color: var(--lamp); border-left: 2px solid var(--lamp); padding-left: 14px; }
+.skip { font-family: var(--pixel); font-size: 10px; color: var(--muted); letter-spacing: .05em; }
+.roll { display: inline-flex; gap: 10px; align-items: center; font-family: var(--pixel); font-size: 12px; color: var(--lamp); border: 1px dashed var(--lamp); padding: 6px 10px; border-radius: 4px; justify-self: start; }
+
+.choices { display: grid; gap: 10px; }
+.choice { text-align: left; font: inherit; color: var(--ink); cursor: pointer; background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 2px; }
+.choice:hover:not([disabled]) { border-color: var(--lamp); background: var(--panel); }
+.choice .k { font-family: var(--pixel); font-size: 11px; color: var(--lamp); letter-spacing: .05em; }
+.choice .why { font-size: 14px; color: var(--muted); }
+.choice[disabled] { opacity: .5; cursor: not-allowed; }
+
+.starters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .starters { grid-template-columns: 1fr; } }
+.starter { display: grid; gap: 6px; align-content: start; justify-items: start; }
+.starter b { color: var(--ink); font-size: 20px; }
+.starter span { color: var(--muted); font-size: 15px; }
+.tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
+.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; }
+.sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
+.sprite.big { width: 96px; height: 96px; }
+
+input[type=text], textarea { font: inherit; color: var(--ink); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%; }
+textarea { font-family: var(--pixel); font-size: 12px; min-height: 90px; resize: vertical; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.bag-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 480px) { .bag-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.slot { border: 1px solid var(--line); border-radius: 6px; padding: 8px; min-height: 64px; background: var(--deep); font-size: 15px; line-height: 1.3; display: grid; gap: 6px; align-content: start; }
+.slot.empty { border-style: dashed; color: var(--muted); font-family: var(--pixel); font-size: 10px; place-items: center; }
+.slot small { display: block; color: var(--muted); font-size: 12px; }
+.slot .btn { font-size: 10px; padding: 4px 6px; justify-self: start; }
+.pick { cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
+.pick.on { border-color: var(--lamp); background: var(--panel); box-shadow: inset 0 0 0 1px var(--lamp); }
+.keys { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--pixel); font-size: 10px; letter-spacing: .04em; border: 1px solid var(--lamp); color: var(--lamp); padding: 4px 8px; border-radius: 3px; }
+.party { display: grid; gap: 8px; }
+.pmon { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; background: var(--deep); }
+.pmon .sprite { width: 40px; height: 40px; }
+.pmon .info { flex: 1; min-width: 0; font-size: 15px; line-height: 1.3; }
+.pmon .info small { color: var(--muted); display: block; font-size: 12px; font-family: var(--pixel); }
+
+/* Combat */
+.arena { display: grid; gap: 10px; }
+.fighter { border: 1px solid var(--line); background: var(--deep); border-radius: 6px; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+.fighter.me { grid-template-columns: auto 1fr; }
+.fighter .meta { display: grid; gap: 4px; min-width: 0; }
+.fighter .who { font-family: var(--pixel); font-size: 10px; color: var(--muted); letter-spacing: .05em; }
+.fighter b { font-size: 20px; line-height: 1.2; }
+.hp { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.hp > i { display: block; height: 100%; background: var(--good); transition: width .5s ease-out, background .3s; }
+.hp.mid > i { background: var(--lamp); } .hp.low > i { background: var(--danger); }
+.hptxt { font-family: var(--pixel); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.xp { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; } .xp > i { display: block; height: 100%; background: var(--sea); transition: width .6s; }
+.shake { animation: shake .35s; }
+@keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.flash .sprite { animation: flash .35s; }
+@keyframes flash { 50% { opacity: .2; } }
+.log { font-size: 16px; color: var(--fog); background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; height: 132px; overflow-y: auto; }
+.log p { margin: 0 0 4px; }
+.log p:last-child { color: var(--ink); }
+.moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.moves .btn { text-align: left; padding: 10px; }
+.moves .btn small { display: block; font-size: 9px; color: var(--muted); margin-top: 2px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; width: min(560px, calc(100vw - 32px)); padding: 20px; max-height: calc(100vh - 48px); }
+dialog::backdrop { background: rgba(5,9,11,.7); }
+.panel-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.panel-h h2 { font-size: 22px; }
+.slots { display: grid; gap: 8px; margin-bottom: 18px; }
+.saveslot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 10px; background: var(--deep); }
+.saveslot .meta { flex: 1 1 200px; min-width: 0; font-size: 15px; }
+.saveslot .meta small { display: block; color: var(--muted); font-size: 13px; }
+.note { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+.map svg { width: 100%; height: auto; display: block; }
+.map .pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+.debug { border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 28px; font-size: 14px; color: var(--muted); }
+.debug summary { font-family: var(--pixel); font-size: 11px; cursor: pointer; color: var(--fog); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 14px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.stats b { color: var(--ink); }
+@media (max-width: 460px) { .brand { font-size: 11px; } header.bar .btn { padding: 7px 8px; font-size: 11px; } }
+.toasts { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top, 0px)); display: grid; gap: 6px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
+.toast { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--lamp); padding: 8px 12px; border-radius: 4px; font-size: 15px; animation: tin .25s ease-out; }
+.toast.minus { border-left-color: var(--danger); }
+@keyframes tin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fog i, .toast, .shake, .flash .sprite, .map .pulse { animation: none; } .hp > i, .xp > i { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="fog" aria-hidden="true"><i></i><i></i></div>
+<div class="wrap">
+  <header class="bar">
+    <span class="brand">LES BRUMES D'AURELLE</span>
+    <button class="btn" id="btnMap" type="button">Carte</button>
+    <button class="btn" id="btnBag" type="button">Sac</button>
+    <button class="btn" id="btnSound" type="button" aria-pressed="false">Son</button>
+    <button class="btn" id="btnSave" type="button">Sauver</button>
+    <span class="chap" id="chap">Prototype · prologue et chapitre 1</span>
+  </header>
+  <main id="main" aria-live="polite"></main>
+  <details class="debug" id="debug">
+    <summary>Carnet de test (visible seulement dans le prototype)</summary>
+    <div class="stats" id="stats"></div>
+  </details>
+</div>
+
+<dialog id="dlgBag" aria-labelledby="bagTitle">
+  <div class="panel-h"><h2 id="bagTitle">Sac de marin</h2><button class="btn" type="button" data-close>Fermer</button></div>
+  <div id="bagBody"></div>
+</dialog>
+<dialog id="dlgMap" aria-labelledby="mapTitle">
+  <div class="panel-h"><h2 id="mapTitle">Péninsule d'Aurelle</h2><button class="btn" type="button" data-close>Fermer</button></div>
+  <div class="map" id="mapBody"></div>
+</dialog>
+<dialog id="dlgSave" aria-labelledby="saveTitle">
+  <div class="panel-h"><h2 id="saveTitle">Sauvegardes</h2><button class="btn" type="button" data-close>Fermer</button></div>
+  <p class="note">La partie se sauvegarde toute seule à chaque scène dans ce navigateur.</p>
+  <div class="slots" id="slots"></div>
+  <h2 style="font-size:18px;margin-bottom:8px">Changer d'appareil</h2>
+  <p class="note">Copie ce code pour reprendre ta partie sur un autre navigateur, puis colle-le là-bas et clique sur Charger le code.</p>
+  <textarea id="code" aria-label="Code de sauvegarde"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="btnCopy" type="button">Copier le code</button>
+    <button class="btn" id="btnImport" type="button">Charger le code</button>
+  </div>
+</dialog>
+<div class="toasts" id="toasts" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AUTO = 'aurelle.auto', SLOT = n => 'aurelle.slot' + n;
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+
+/* ================= Sprites pixel ================= */
+const TPL = {
+  bulbi: ['......gg........', '.....gGGg.......', '....gGGGGg......', '...kgGGGGgk.....', '..kbbgGGgbbk....', '.kbbbbggbbbbk...', '.kbwkbbbbkwbk...', '.kbkkbbbbkkbk...', '.kbbbbbbbbbbk...', '..kbbrrrrbbk....', '..kbbbbbbbbk....', '.kbbk.kk.kbbk...', '.kkk......kkk...'],
+  sala: ['....kkkk........', '...koooook......', '..koowkoook.....', '..kookkoook.....', '..koooooook..y..', '...kooooook.yry.', '....kooyok..yry.', '...koooyook..k..', '..koookyyook.k..', '..kook.kyyokok..', '...kk..koooook..', '.......kook.kk..', '......kook......', '......kkk.......'],
+  cara: ['.....kkkk.......', '....kbbbbk......', '...kbbwkbbk.....', '...kbbkkbbk.....', '...kbbbbbbk.....', '....kbbbbk......', '..kkSSySSkk.....', '.kbkSyyySkbk....', '.kb.kSyySk.bk...', '....kSyyySk.....', '...kSSSSSSk..kb.', '...kbbk.kbbk.kbk', '...kkk...kkk.kk.'],
+  bird: ['.....kkkk.......', '....kBBBBk......', '...kBBwkBBk.....', '...kBBkkBBkyy...', '...kBBBBBBkyk...', '..kBBccccBBk....', '.kBBBccccBBBk...', '.kBBBBccBBBBk...', '..kBBBBBBBBk....', '...kBBBBBBk.....', '....kkyykk......', '....ky..yk......', '....kk..kk......'],
+  quad: ['..kk.....kk.....', '.kBBk...kBBk....', '.kBBBkkkBBBk....', '..kBBBBBBBk.....', '..kBwkBBwkBk....', '..kBkkBBkkBk....', '..kBBBccBBBk....', '...kBBBBBBk.....', '..kBBBBBBBBk..k.', '.kBBBBBBBBBBkkBk', '.kBBBBBBBBBBBBk.', '..kBBk..kBBkkk..', '..kkk....kkk....'],
+  shell: ['....kkkkkkkk....', '...kBBBBBBBBk...', '..kBBcBBcBBcBk..', '..kBcBBcBBcBBk..', '.kBBBBBBBBBBBBk.', '.kBBkkkkkkkkBBk.', '.kBkwkcccckwkBk.', '.kBkkkcccckkkBk.', '.kBBkkkkkkkkBBk.', '..kBBBBBBBBBBk..', '...kkkkkkkkkk...'],
+  crab: ['.kk..........kk.', 'kBBk........kBBk', 'kBkBk......kBkBk', '.kBBk.kkkk.kBBk.', '..kBkkBBBBkkBk..', '...kBBwkkwBBk...', '..kBBBkkkkBBBk..', '.kBBBBBBBBBBBBk.', '.kBBBccccccBBBk.', '..kBBBBBBBBBBk..', '.kBk.kBk.kBk.kBk', '.kk..kk...kk..kk']
+};
+const BASEPAL = { k: '#1a2226', w: '#ffffff', g: '#3e8a4a', G: '#7cc46f', b: '#6cc3a8', r: '#c0504d', o: '#e8873a', y: '#f4d58a', S: '#a8683a' };
+const spriteCache = {};
+function spriteURL(sp) {
+  if (spriteCache[sp]) return spriteCache[sp];
+  const d = SPECIES[sp].spr, rows = TPL[d.t];
+  const pal = Object.assign({}, BASEPAL, d.pal || {});
+  if (d.t === 'cara') pal.b = '#6bb6e0';
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+  const x = c.getContext('2d');
+  const top = Math.floor((16 - rows.length) / 2);
+  rows.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== '.' && pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(xx, yy + top, 1, 1); } }));
+  try { spriteCache[sp] = c.toDataURL(); } catch (e) { spriteCache[sp] = ''; }
+  return spriteCache[sp];
+}
+const spr = (sp, cls = '', flip = false) => `<img class="sprite ${cls}" alt="${esc(sp)}" src="${spriteURL(sp)}"${flip ? ' style="transform:scaleX(-1)"' : ''}>`;
+
+/* ================= Pokémon et attaques ================= */
+const MOVES = {
+  'Charge': { p: 40, t: 'Normal' }, 'Griffe': { p: 40, t: 'Normal' }, 'Morsure': { p: 55, t: 'Normal' }, 'Tornade': { p: 40, t: 'Normal' },
+  'Rugissement': { fx: 'atk' }, 'Mimi-Queue': { fx: 'def' }, 'Jet de Sable': { fx: 'atk' }, 'Groz\'Yeux': { fx: 'def' },
+  'Fouet Lianes': { p: 45, t: 'Plante' }, 'Vampigraine': { p: 40, t: 'Plante', drain: true },
+  'Flammèche': { p: 40, t: 'Feu' }, 'Crocs Feu': { p: 55, t: 'Feu' },
+  'Pistolet à O': { p: 40, t: 'Eau' }, 'Écume': { p: 40, t: 'Eau' }, 'Dard-Venin': { p: 35, t: 'Poison' }
+};
+const SPECIES = {
+  'Bulbizarre': { type: 'Plante', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine' }, spr: { t: 'bulbi' } },
+  'Salamèche': { type: 'Feu', talent: 'Sa flamme éclaire la brume.', moves: ['Griffe', 'Rugissement', 'Flammèche'], learn: { 7: 'Crocs Feu' }, spr: { t: 'sala' } },
+  'Carapuce': { type: 'Eau', talent: 'Nage et sent les marées.', moves: ['Charge', 'Mimi-Queue', 'Pistolet à O'], learn: { 7: 'Morsure' }, spr: { t: 'cara' } },
+  'Roucool': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Tornade'], spr: { t: 'bird', pal: { B: '#a07a52', c: '#e9d3a5' } } },
+  'Rattata': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Morsure'], spr: { t: 'quad', pal: { B: '#8e6cb0', c: '#f0e2c0' } } },
+  'Nidoran♀': { type: 'Poison', moves: ['Griffe', 'Rugissement', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#86a9d6', c: '#e06257' } } },
+  'Nidoran♂': { type: 'Poison', moves: ['Charge', 'Groz\'Yeux', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#c487c9', c: '#e06257' } } },
+  'Kokiyas': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'shell', pal: { B: '#8a6fc0', c: '#f0e2c0' } } },
+  'Krabby': { type: 'Eau', moves: ['Griffe', 'Groz\'Yeux', 'Écume'], spr: { t: 'crab', pal: { B: '#e0733f', c: '#f4d58a' } } },
+  'Caninos': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4d58a' } } },
+  'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } }
+};
+const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre' };
+const BEATS = { Plante: 'Eau', Eau: 'Feu', Feu: 'Plante' };
+const maxHp = m => 12 + 2 * m.lvl;
+const xpNeed = lvl => lvl * 8;
+function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
+const mname = m => m.nick || m.sp;
+
+/* ================= Objets ================= */
+const ITEMS = {
+  lanterne: { n: 'Lanterne à huile', d: '« Les spectres détestent la lumière. »' },
+  corde: { n: 'Corde de chanvre', d: '« La mer ne prévient qu\'une fois. »' },
+  potion: { n: 'Potion', d: 'Soigne 20 PV.', heal: 20 },
+  ball: { n: 'Poké Ball', d: 'Pour capturer un Pokémon sauvage.' },
+  couverture: { n: 'Couverture de laine', d: '« Au Pic, même les plantes ont froid. »' },
+  sifflet: { n: 'Sifflet de phare', d: '« Les pêcheurs reconnaissent ce son de loin. »' },
+  baie: { n: 'Baie Oran', d: 'Soigne 10 PV.', heal: 10 },
+  repousse: { n: 'Repousse', d: 'Évite les Pokémon sauvages un moment.' }
+};
+const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
+const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants' };
+
+/* ================= État ================= */
+let S;
+const fresh = () => ({ v: 2, scene: 'title', name: '', party: [], lien: 3, rep: 0, brume: 2, alerte: 0, mael: 0, flags: {}, sac: [], keys: [], money: 1000, res: null, chapter: 'Prologue', when: null, visited: ['bruine'], grass: 0, ev: 0, won: null });
+S = fresh();
+function migrate(d) {
+  if (!d) return null;
+  if (d.v === 2) return d;
+  if (d.v === 1) {
+    const n = Object.assign(fresh(), d, { v: 2 });
+    n.party = d.starter ? [mkMon(d.starter, 5, d.nick)] : [];
+    (d.team || []).forEach(sp => SPECIES[sp] && n.party.push(mkMon(sp, 4)));
+    n.visited = ['bruine'].concat(['c21', 'event', 'fin'].includes(d.scene) ? ['sentier'] : []);
+    return n;
+  }
+  return null;
+}
+const lead = () => S.party[0];
+const pk = () => lead() ? mname(lead()) : 'ton Pokémon';
+const starter = () => lead() ? lead().sp : null;
+const rivalPk = () => RIVAL[starter()];
+
+function toast(msg, minus) {
+  const t = document.createElement('div'); t.className = 'toast' + (minus ? ' minus' : ''); t.textContent = msg;
+  const box = $('#toasts'); box.appendChild(t);
+  while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(() => t.remove(), 3200);
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function fx(o) {
+  if (!o) return;
+  if (o.lien) { S.lien = clamp(S.lien + o.lien, 0, 10); toast(o.lien > 0 ? `${pk()} te fait davantage confiance.` : `${pk()} semble plus distant.`, o.lien < 0); }
+  if (o.rep) { S.rep = clamp(S.rep + o.rep, -5, 5); toast(o.rep > 0 ? 'On parlera bien de toi au village.' : 'Les gens murmurent dans ton dos.', o.rep < 0); }
+  if (o.brume) { S.brume = clamp(S.brume + o.brume, 0, 10); toast(o.brume > 0 ? 'La brume s\'épaissit.' : 'La brume recule un peu.', o.brume > 0); }
+  if (o.alerte) { S.alerte = clamp(S.alerte + o.alerte, 0, 5); toast(o.alerte > 0 ? 'Les Veilleurs t\'ont remarqué.' : 'Les Veilleurs perdent ta trace.', o.alerte > 0); }
+  if (o.mael) S.mael = clamp(S.mael + o.mael, 0, 3);
+}
+const hasItem = id => S.sac.some(i => i.id === id && i.q > 0);
+function addItem(id, q = 1) {
+  const it = S.sac.find(i => i.id === id);
+  if (it) it.q += q; else if (S.sac.length >= 8) { toast('Ton sac est plein.', true); return false; } else S.sac.push({ id, q });
+  toast(`Obtenu : ${ITEMS[id].n}${q > 1 ? ' ×' + q : ''}`); return true;
+}
+function useItem(id) { const it = S.sac.find(i => i.id === id); if (!it) return; it.q -= 1; if (it.q <= 0) S.sac = S.sac.filter(i => i !== it); }
+function addKey(id) { if (!S.keys.includes(id)) { S.keys.push(id); toast(`Objet clé : ${KEYS[id]}`); } }
+function healAll() { S.party.forEach(m => m.hp = maxHp(m)); }
+
+/* ================= Son (optionnel) ================= */
+const SND = { ctx: null, on: false, master: null, timer: null, step: 0 };
+function soundInit() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  const ctx = new AC(); SND.ctx = ctx;
+  SND.master = ctx.createGain(); SND.master.gain.value = 0; SND.master.connect(ctx.destination);
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+  const wg = ctx.createGain(); wg.gain.value = 0.05;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09; const lg = ctx.createGain(); lg.gain.value = 0.035; lfo.connect(lg); lg.connect(wg.gain);
+  src.connect(lp); lp.connect(wg); wg.connect(SND.master); src.start(); lfo.start();
+  const echo = ctx.createDelay(); echo.delayTime.value = 0.45; const fb = ctx.createGain(); fb.gain.value = 0.3; echo.connect(fb); fb.connect(echo); echo.connect(SND.master); SND.echo = echo;
+  const seq = [220, 0, 261.63, 329.63, 0, 293.66, 0, 246.94, 220, 0, 196, 0, 220, 0, 0, 0];
+  SND.timer = setInterval(() => { if (!SND.on) return; const f = seq[SND.step++ % seq.length]; if (f) note(f, 0.03, 1.6, 'triangle'); }, 520);
+  return true;
+}
+function note(f, g, dur, type) {
+  const ctx = SND.ctx, o = ctx.createOscillator(), gn = ctx.createGain(), t = ctx.currentTime;
+  o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(gn); gn.connect(SND.master); gn.connect(SND.echo); o.start(t); o.stop(t + dur + 0.1);
+}
+function bell() { if (!SND.on) return; note(523.25, 0.06, 3, 'sine'); note(1046.5, 0.025, 2.2, 'sine'); setTimeout(() => SND.on && note(523.25, 0.05, 3, 'sine'), 900); }
+$('#btnSound').addEventListener('click', () => {
+  try {
+    if (!SND.ctx && !soundInit()) { toast('Ce navigateur ne permet pas le son.', true); return; }
+    SND.on = !SND.on; SND.ctx.resume();
+    SND.master.gain.setTargetAtTime(SND.on ? 0.9 : 0, SND.ctx.currentTime, 0.4);
+    $('#btnSound').classList.toggle('on', SND.on); $('#btnSound').setAttribute('aria-pressed', SND.on);
+    $('#btnSound').textContent = SND.on ? 'Son ✓' : 'Son';
+  } catch (e) { toast('Le son n\'a pas pu démarrer.', true); }
+});
+
+/* ================= Décors ================= */
+const fogBand = (y, o = .35) => `<rect x="0" y="${y}" width="720" height="60" fill="var(--fog)" opacity="${o * .25}"/><rect x="0" y="${y + 18}" width="720" height="30" fill="var(--fog)" opacity="${o * .3}"/>`;
+const SCENERY = {
+  maison: () => `<rect width="720" height="170" fill="#221a16"/><rect y="150" width="720" height="20" fill="var(--wood)"/>
+    <rect x="70" y="30" width="150" height="100" fill="var(--sky)" stroke="var(--wood)" stroke-width="8"/><circle cx="180" cy="58" r="12" fill="var(--fog)" opacity=".7"/>${''}<rect x="74" y="80" width="142" height="22" fill="var(--fog)" opacity=".25"/><rect x="74" y="96" width="142" height="30" fill="var(--fog)" opacity=".35"/><line x1="145" y1="30" x2="145" y2="130" stroke="var(--wood)" stroke-width="5"/>
+    <rect x="430" y="60" width="160" height="90" fill="var(--rock)"/><rect x="455" y="90" width="110" height="60" fill="#120c09"/><path d="M480 150 Q495 105 510 130 Q520 100 535 150 Z" fill="var(--ember)"/><path d="M495 150 Q505 120 515 140 Q522 125 528 150 Z" fill="var(--lamp)"/><rect x="420" y="52" width="180" height="10" fill="var(--wood)"/>
+    <circle cx="510" cy="120" r="90" fill="var(--lamp)" opacity=".06"/>`,
+  quai: () => `<rect width="720" height="170" fill="var(--sky)"/><rect y="105" width="720" height="65" fill="var(--sea-deep)"/>
+    <path d="M0 105 L720 105" stroke="var(--sea)" stroke-width="2" opacity=".6"/><rect x="0" y="120" width="330" height="14" fill="var(--wood)"/><rect x="40" y="134" width="8" height="36" fill="var(--wood)"/><rect x="160" y="134" width="8" height="36" fill="var(--wood)"/><rect x="280" y="134" width="8" height="36" fill="var(--wood)"/>
+    <path d="M420 112 L560 112 L540 132 L440 132 Z" fill="#2a1e17"/><rect x="487" y="52" width="4" height="60" fill="#2a1e17"/><path d="M491 56 L530 100 L491 100 Z" fill="var(--fog)" opacity=".5"/>
+    <rect x="240" y="40" width="6" height="80" fill="var(--wood)"/><rect x="226" y="40" width="34" height="6" fill="var(--wood)"/><path d="M233 46 Q243 44 253 46 L256 66 L230 66 Z" fill="var(--lamp)"/>${fogBand(70, .9)}`,
+  labo: () => `<rect width="720" height="170" fill="#18242a"/><rect y="148" width="720" height="22" fill="#24343c"/>
+    <rect x="40" y="30" width="200" height="8" fill="var(--rock)"/><rect x="40" y="70" width="200" height="8" fill="var(--rock)"/>${[50, 80, 100, 140, 170, 200].map((x, i) => `<rect x="${x}" y="${i % 2 ? 44 : 50}" width="18" height="${i % 2 ? 26 : 20}" fill="${['var(--sea)', 'var(--lamp)', 'var(--leaf)', 'var(--ember)', 'var(--fog)', 'var(--sea)'][i]}" opacity=".7"/>`).join('')}
+    <rect x="420" y="26" width="220" height="100" rx="6" fill="#0b1114" stroke="var(--rock)" stroke-width="6"/><path d="M430 80 Q450 50 470 80 T510 80 T550 80 T590 80 T630 80" fill="none" stroke="var(--good)" stroke-width="3"/>
+    <rect x="270" y="118" width="190" height="30" fill="var(--wood)"/>${[310, 365, 420].map(x => `<circle cx="${x}" cy="110" r="10" fill="#f2f2f2"/><path d="M${x - 10} 110 A10 10 0 0 1 ${x + 10} 110 Z" fill="var(--danger)"/><circle cx="${x}" cy="110" r="3" fill="#1a2226"/>`).join('')}`,
+  sentier: () => `<rect width="720" height="170" fill="var(--sky)"/><path d="M470 110 L560 30 L600 62 L640 40 L720 110 Z" fill="var(--rock)"/><path d="M545 44 L560 30 L578 46 L566 44 L558 52 Z" fill="var(--fog)"/>
+    <rect y="100" width="720" height="70" fill="var(--sea-deep)"/><path d="M0 170 L0 120 Q180 104 360 122 T720 128 L720 170 Z" fill="#26392a"/><path d="M280 170 Q340 140 420 128 L470 128 Q380 148 360 170 Z" fill="#6b5a3e" opacity=".7"/>
+    ${[40, 90, 150, 210, 520, 590, 650].map((x, i) => `<path d="M${x} 170 l6 -${20 + (i % 3) * 8} l6 ${20 + (i % 3) * 8} M${x + 8} 170 l7 -${26 + (i % 2) * 10} l5 ${26 + (i % 2) * 10}" fill="none" stroke="var(--leaf)" stroke-width="3"/>`).join('')}
+    <rect x="96" y="70" width="10" height="34" fill="var(--fog)" opacity=".7"/><circle cx="101" cy="68" r="5" fill="var(--lamp)"/>${fogBand(80, .7)}`,
+  greve: () => `<rect width="720" height="170" fill="var(--sky)"/><rect y="70" width="720" height="40" fill="var(--sea-deep)"/><rect y="104" width="720" height="66" fill="#5a4c38"/>
+    ${[80, 200, 330, 470, 600].map((x, i) => `<ellipse cx="${x}" cy="${128 + (i % 2) * 18}" rx="${50 + i * 6}" ry="5" fill="var(--sea)" opacity=".45"/>`).join('')}
+    ${[540, 560, 585, 610, 640].map((x, i) => `<rect x="${x}" y="${52 - (i % 3) * 6}" width="12" height="${20 + (i % 3) * 6}" fill="#26333a"/><rect x="${x + 4}" y="${58 - (i % 3) * 6}" width="3" height="3" fill="var(--lamp)"/>`).join('')}
+    <rect x="660" y="20" width="10" height="52" fill="#26333a"/><rect x="658" y="14" width="14" height="8" fill="#26333a"/>${fogBand(50, .8)}`,
+  centre: () => `<rect width="720" height="170" fill="var(--sky)"/><path d="M0 170 L0 128 Q360 112 720 128 L720 170 Z" fill="#26392a"/>
+    <rect x="250" y="50" width="220" height="80" rx="10" fill="#e9e4dc"/><path d="M250 90 L470 90 L470 120 Q470 130 460 130 L260 130 Q250 130 250 120 Z" fill="var(--danger)"/><rect x="250" y="86" width="220" height="8" fill="#1a2226"/>
+    <circle cx="360" cy="90" r="20" fill="#e9e4dc" stroke="#1a2226" stroke-width="6"/><circle cx="360" cy="90" r="6" fill="#1a2226"/><rect x="290" y="58" width="36" height="22" fill="var(--lamp)" opacity=".9"/><rect x="396" y="58" width="36" height="22" fill="var(--lamp)" opacity=".9"/>
+    <circle cx="290" cy="138" r="12" fill="#1a2226"/><circle cx="430" cy="138" r="12" fill="#1a2226"/><circle cx="360" cy="90" r="120" fill="var(--lamp)" opacity=".05"/>${fogBand(110, .5)}`
+};
+const scenery = k => `<div class="scenery" aria-hidden="true"><svg viewBox="0 0 720 170" preserveAspectRatio="xMidYMid slice">${SCENERY[k]()}</svg></div>`;
+
+/* ================= Carte ================= */
+const NODES = [
+  { id: 'bruine', n: 'Bruine-sur-Mer', x: 62, y: 178 }, { id: 'sentier', n: 'Sentier des Salicornes', x: 128, y: 140 },
+  { id: 'ferlune', n: 'Bois de Ferlune', x: 176, y: 96 }, { id: 'bourg', n: 'Bourg-Lanterne', x: 250, y: 150 },
+  { id: 'grotte', n: 'Grotte des Murmures', x: 282, y: 92 }, { id: 'pic', n: 'Pic Givrin', x: 316, y: 44 }
+];
+const SCENE_NODE = id => (['c21', 'event', 'grass', 'fin'].includes(id) ? 'sentier' : 'bruine');
+function renderMap() {
+  const cur = SCENE_NODE(S.scene === '__res' ? (S.res && S.res.go) || 'p1' : S.scene);
+  const path = NODES.map((n, i) => (i ? 'L' : 'M') + n.x + ' ' + n.y).join(' ');
+  $('#mapBody').innerHTML = `<p class="note">Les lieux s'allument quand tu les découvres.</p><svg viewBox="0 0 360 230" role="img" aria-label="Carte de la péninsule d'Aurelle">
+    <rect width="360" height="230" fill="var(--sea-deep)"/>
+    <path d="M10 230 L18 170 Q40 150 70 152 Q110 120 140 84 Q170 60 210 66 Q250 40 290 20 Q330 10 352 30 L350 100 Q330 140 300 168 Q270 200 220 196 Q170 210 120 230 Z" fill="#243a2c" stroke="var(--fog)" stroke-opacity=".3"/>
+    <path d="M296 54 L316 26 L338 58 Z" fill="var(--rock)"/><path d="M310 34 L316 26 L322 35 Z" fill="var(--fog)"/>
+    <path d="${path}" fill="none" stroke="var(--fog)" stroke-opacity=".4" stroke-dasharray="4 4"/>
+    ${NODES.map(n => { const seen = S.visited.includes(n.id), here = n.id === cur; return `<g>${here ? `<circle class="pulse" cx="${n.x}" cy="${n.y}" r="11" fill="var(--lamp)" opacity=".4"/>` : ''}<circle cx="${n.x}" cy="${n.y}" r="5" fill="${seen ? 'var(--lamp)' : 'var(--rock)'}" stroke="var(--night)" stroke-width="2"/><text x="${n.x + (n.x > 260 ? -9 : 9)}" y="${n.y - 8}" text-anchor="${n.x > 260 ? 'end' : 'start'}" font-family="Silkscreen, monospace" font-size="9" fill="${seen ? 'var(--ink)' : 'var(--muted)'}">${seen ? esc(n.n) : '???'}</text></g>`; }).join('')}
+  </svg>`;
+}
+$('#btnMap').addEventListener('click', () => { renderMap(); $('#dlgMap').showModal(); });
+
+/* ================= Texte ================= */
+const P = s => `<p>${s}</p>`;
+const SAY = (who, s) => `<p class="say ${who.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}"><span class="who">${esc(who)}</span>${s}</p>`;
+let typing = null;
+function typeIn(box, done) {
+  if (REDUCED) { done(); return; }
+  const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); const nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  const texts = nodes.map(n => n.textContent); nodes.forEach(n => { n.textContent = ''; });
+  let i = 0, j = 0, ended = false;
+  const finish = () => { if (ended) return; ended = true; clearInterval(t); nodes.forEach((n, k) => { n.textContent = texts[k]; }); main.removeEventListener('click', finish); document.removeEventListener('keydown', key); typing = null; done(); };
+  const key = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); finish(); } };
+  const t = setInterval(() => {
+    for (let s = 0; s < 3; s++) {
+      while (i < nodes.length && j >= texts[i].length) { i++; j = 0; }
+      if (i >= nodes.length) { finish(); return; }
+      nodes[i].textContent += texts[i][j++];
+    }
+  }, 22);
+  setTimeout(() => main.addEventListener('click', finish), 50);
+  document.addEventListener('keydown', key);
+  typing = finish;
+}
+
+/* ================= Scènes ================= */
+const SC = {
+  p1: () => ({
+    chapter: 'Prologue · La veille du Souffle', bg: 'maison', place: 'Bruine-sur-Mer · maison d\'Odile · nuit', title: 'La comptine', sound: 'bell',
+    html: P('Le feu craque dans la cheminée. Grand-mère Odile tricote en chantant la vieille comptine, celle qu\'elle te chante depuis toujours :') +
+      `<p class="poem">Sept ans il dort, sept nuits il souffle,<br>la mer s'apaise et les phares veillent.<br>Qui garde la lumière garde la route,<br>qui vole le souffle devient glace.</p>` +
+      P('Soudain, elle s\'arrête. Par la fenêtre, une brume grise monte de la mer. Pas la brume blanche des histoires : une brume pâle, épaisse, qui avale les lumières du port.') +
+      SAY('Odile', '« Sept jours trop tôt… »') + P('Au port, la cloche se met à sonner l\'alarme.'),
+    choices: [
+      { k: 'A', label: 'Regarder par la fenêtre', go: 'p2', flag: 'LUEUR', res: [P('Tu colles ton front contre la vitre froide. Derrière la brume, tout en haut du Pic Givrin, une lueur bleue clignote trois fois. Puis plus rien.'), P('Tu ne l\'oublieras pas.')] },
+      { k: 'B', label: 'Demander à Odile ce qui est arrivé à grand-père', go: 'p2', run: () => addKey('medaillon'),
+        res: [P('Odile pose son tricot. Longtemps, elle ne dit rien.'), SAY('Odile', '« Ton grand-père Armand gardait le Grand Phare de Bourg-Lanterne. Il y a sept ans, la même brume est venue. Il est parti la chasser… et il n\'est jamais revenu. »'), P('Elle détache un médaillon de son cou et le referme dans ta main.'), SAY('Odile', '« Il portait le même. S\'il est quelque part, il le reconnaîtra. »')] },
+      { k: 'C', label: 'Aller se coucher', go: 'p2', res: [P('Tu montes te coucher. La cloche sonne longtemps dans la nuit, puis se tait.')] }
+    ]
+  }),
+  p2: () => ({
+    chapter: 'Prologue · La veille du Souffle', bg: 'quai', place: 'Bruine-sur-Mer · le quai · matin', title: 'La cloche du port', sound: 'bell',
+    html: P('Au matin, la brume n\'est pas partie. Sur le quai, une petite fille serre son Têtarte contre elle. C\'est Nell, la fille du pêcheur.') +
+      SAY('Nell', '« Yann n\'est pas rentré de la pêche de nuit ! Son bateau est revenu tout seul, vide. Personne ne veut aller le chercher dans la brume… »'),
+    choices: [
+      { k: 'A', label: '« Je vais le retrouver. »', go: 'c11', fx: { rep: 1 }, flag: 'QUETE_YANN', res: [P('Nell lève vers toi des yeux rouges. Elle hoche la tête, très fort.'), SAY('Nell', '« Promis ? »'), P('Promis.')] },
+      { k: 'B', label: '« Attends les adultes, ils vont s\'en occuper. »', go: 'c11', res: [P('Nell baisse la tête et s\'en va sans un mot. Les adultes, eux, regardent la mer sans bouger.')] }
+    ]
+  }),
+  c11: () => ({
+    chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Bruine-sur-Mer · labo du Pr Marrec', title: 'Trois Poké Balls',
+    html: P('Le Pr Elian Marrec n\'a pas dormi. Des feuilles couvertes de courbes jonchent son bureau.') +
+      SAY('Marrec', `« Regarde, ${esc(S.name)}. La brume monte et descend toutes les quatre minutes, exactement. Comme une respiration forcée. Ce n'est pas la nature. Quelqu'un la fabrique. »`) +
+      P('Il pose trois Poké Balls sur la table.') + SAY('Marrec', '« Si tu comptes sortir du village, tu ne sortiras pas seul. Choisis. »'),
+    starters: true
+  }),
+  c11b: () => ({
+    chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Labo du Pr Marrec', title: `${starter()} !`, sprite: starter(),
+    html: P(`La Poké Ball s'ouvre dans un éclair blanc. ${starter()} cligne des yeux, regarde le labo, puis toi. Il attend de voir qui tu es.`),
+    choices: [
+      { k: 'A', label: 'Lui donner un surnom', go: 'nick' },
+      { k: 'B', label: 'T\'accroupir et le caresser', go: 'c12', fx: { lien: 1 }, res: [P(`${starter()} hésite, puis pousse sa tête contre ta main.`)] },
+      { k: 'C', label: 'Le ranger aussitôt dans sa Poké Ball', go: 'c12', res: [P('Un éclair rouge, et la Poké Ball se referme. Tu as le temps de voir son air surpris.')] }
+    ]
+  }),
+  c12: () => ({
+    chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Labo du Pr Marrec', title: 'Maël débarque', sprite: rivalPk(),
+    html: P('La porte claque contre le mur. Maël, ton ami d\'enfance, entre en trombe, les bottes encore pleines de sable.') + SAY('Maël', '« Le prof distribue des Pokémon et personne ne me prévient ? »') +
+      P(`Il attrape la dernière Poké Ball à portée de main, celle de ${rivalPk()}, et la fait sauter dans sa paume.`) +
+      SAY('Maël', `« Mon père a perdu son bateau à cause de cette brume. Moi, je vais devenir assez fort pour tout arranger. Un combat, ${esc(S.name)}. Tout de suite. »`),
+    choices: [{ k: '!', label: 'Accepter le combat', go: 'battle', run: () => { startBattle({ trainer: true }); } }]
+  }),
+  c12win: () => ({
+    chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Labo du Pr Marrec', title: 'Victoire',
+    html: P(`${rivalPk()} tombe K.O. Maël le rappelle et serre les dents. Il fixe le sol.`) + SAY('Maël', '« C\'est la chance. Juste la chance. »'),
+    choices: [
+      { k: 'A', label: '« Ton père sera fier de toi quand même. »', go: 'c13', fx: { mael: 1 }, res: [P('Maël relève la tête, surpris. Il ne répond pas, mais ses épaules se détendent.'), SAY('Maël', '« …Merci. La prochaine fois, je gagne. »')] },
+      { k: 'B', label: 'Te moquer de lui', go: 'c13', fx: { mael: -1 }, res: [P('Tu imites sa voix : « Assez fort pour tout arranger ! » Maël devient rouge et sort en claquant la porte.')] }
+    ]
+  }),
+  c12lose: () => ({
+    chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Labo du Pr Marrec', title: 'Défaite',
+    html: P(`${pk()} est K.O. Maël lève le poing, puis, un peu gêné, te tend la main pour t'aider à te relever.`) + SAY('Maël', '« Pas mal, quand même. On recommencera. »'),
+    choices: [
+      { k: 'A', label: `Soigner ${pk()} tout de suite avec la machine du labo`, go: 'c13', fx: { mael: 1, lien: 1 }, run: healAll, res: [P(`Tu ne lâches pas ${pk()} des yeux pendant tout le soin. Il le remarque.`)] },
+      { k: 'B', label: 'Serrer la main de Maël et passer à la suite', go: 'c13', fx: { mael: 1 }, run: () => { lead().hp = Math.max(1, lead().hp); } }
+    ]
+  }),
+  c13: () => ({
+    chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Labo du Pr Marrec', title: 'La lettre sur le bureau',
+    html: P('Marrec fouille ses tiroirs à la recherche d\'un Pokédex. Sur le bureau, à moitié cachée sous les courbes de brume, une enveloppe attire ton regard.') + P('Son sceau de cire grise représente un phare éteint.'),
+    choices: [
+      { k: 'A', label: 'La lire en cachette', go: 'c14', flag: 'MOT_DE_PASSE', res: [P('Une seule ligne, d\'une écriture serrée :'), `<p class="poem">« Livraison confirmée. Mot de passe pour le prochain passage : Marée basse, lumière haute. »</p>`, P('Tu reposes l\'enveloppe juste avant que Marrec se retourne.')] },
+      { k: 'B', label: 'Demander à Marrec ce que c\'est', go: 'c14', fx: { rep: 1 }, run: () => addKey('carte'),
+        res: [P('Marrec pâlit. Il s\'assoit lourdement.'), SAY('Marrec', '« Il y a sept ans, des gens en manteau gris m\'ont acheté mes relevés sur la brume. J\'avais besoin d\'argent pour le labo. Je ne savais pas ce qu\'ils allaient en faire… Je crois que je le sais, maintenant. »'), P('Il te tend une carte marine couverte d\'annotations.'), SAY('Marrec', '« Les horaires des marées. Sur la côte, ça peut te sauver la vie. »')] },
+      { k: 'C', label: 'Ne rien faire', go: 'c14' }
+    ]
+  }),
+  c14: () => ({
+    chapter: 'Chapitre 1 · Le premier compagnon', bg: 'maison', place: 'Maison d\'Odile', title: 'Le sac de grand-mère',
+    html: P(`Odile installe ${pk()} près du feu pour qu'il reprenne des forces. Puis elle pose sur la table un vieux sac de marin et sept objets alignés.`) +
+      SAY('Odile', '« Tu ne pourras pas tout porter. Choisis ce qui te ressemble. »') + P('Choisis <b>4 objets</b>. Ce choix comptera plus tard.'),
+    enter: healAll, bagPick: true
+  }),
+  c21: () => ({
+    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'sentier', place: 'Sentier des Salicornes', title: 'La route côtière',
+    html: (S.grass ? P(`Les herbes hautes bruissent encore autour de toi. ${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) :
+      P(`Odile te regarde partir depuis le seuil. ${pk()} marche à côté de toi. Devant, le sentier longe la mer entre les herbes hautes et les salicornes. La brume flotte au ras de l'eau.`) + P('Ça bouge dans les herbes hautes. Des Pokémon sauvages vivent ici.')),
+    choices: [
+      { k: '~', label: `Fouiller les herbes hautes (${3 - S.grass} restantes)`, go: 'battle', if: () => S.grass < 3 && lead().hp > 0, why: S.grass >= 3 ? 'Tu as fait le tour des herbes hautes.' : 'Soigne ton Pokémon d\'abord (Sac).', run: () => { S.grass++; startBattle({ wild: rollWild() }); } },
+      { k: 'd8', label: 'Reprendre le sentier (événement aléatoire)', go: 'event' }
+    ]
+  }),
+  fin: () => ({
+    chapter: 'Fin du prototype', bg: 'greve', place: 'Sentier des Salicornes', title: 'À suivre : la grève',
+    html: P('Au loin, la grève s\'étend à marée basse jusqu\'à Bourg-Lanterne. Un vieux pêcheur répare ses filets. Il lève la tête vers toi…') + P('<b>Le prototype s\'arrête ici.</b> Voici ce que tes choix ont déjà décidé :') + summary(),
+    choices: [{ k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }]
+  })
+};
+
+/* Événements aléatoires, zone Côte : d7, +1 si Brume ≥ 6 */
+const EV = {
+  1: () => ({ title: 'Le Roucool messager', sprite: 'Roucool', html: P('Un Roucool épuisé se pose près de toi. Un petit tube scellé est attaché à sa patte, marqué d\'un phare gris.'),
+    choices: [
+      { k: 'A', label: 'Ouvrir le tube', go: 'fin', flag: 'NOM_YSOLDE', res: [`<p class="poem">« Ordre de Y. Kervran : doubler les patrouilles sur la côte. Personne ne doit atteindre le vieux du bois. »</p>`] },
+      { k: 'B', label: 'Le laisser repartir sans l\'ouvrir', go: 'fin', fx: { rep: 1 }, res: [P('Le Roucool reprend son vol vers Bourg-Lanterne. Un pêcheur, plus loin, t\'a vu faire et hoche la tête.')] }
+    ] }),
+  2: () => ({ title: 'Le colporteur', html: P(`Un colporteur a posé son étal sous une bâche. Tu as ${S.money} P$.`),
+    choices: [
+      { k: 'A', label: 'Acheter une Corde de chanvre (400 P$)', go: 'fin', if: () => S.money >= 400 && !hasItem('corde'), why: 'Déjà dans le sac ou pas assez d\'argent', run: () => { S.money -= 400; addItem('corde'); } },
+      { k: 'B', label: 'Acheter deux Potions (300 P$)', go: 'fin', if: () => S.money >= 300, why: 'Pas assez d\'argent', run: () => { S.money -= 300; addItem('potion', 2); } },
+      { k: 'C', label: 'Repartir sans rien acheter', go: 'fin' }
+    ] }),
+  3: () => ({ title: 'Le Kokiyas échoué', sprite: 'Kokiyas', html: P('Un Kokiyas est coincé entre deux rochers, loin de l\'eau. Il se referme dès que tu approches.'),
+    choices: [
+      { k: 'A', label: 'Le remettre à la mer', go: 'fin', fx: { lien: 1 }, res: [P(`${pk()} t'aide à le pousser jusqu'aux vagues. Kokiyas disparaît dans l'écume.`)] },
+      { k: 'B', label: 'Le capturer (il est trop faible pour se défendre)', go: 'fin', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball', run: () => { useItem('ball'); S.party.push(mkMon('Kokiyas', 4)); toast('Kokiyas rejoint ton équipe.'); }, res: [P('La Poké Ball tremble une fois, deux fois… clic. Kokiyas est à toi.')] }
+    ] }),
+  4: () => ({ title: 'Le pêcheur en panne', html: P('Un vieux pêcheur s\'escrime à pousser sa barque échouée vers l\'eau.'),
+    choices: [
+      { k: 'A', label: 'L\'aider à pousser', go: 'fin', fx: { brume: 1, rep: 1 }, run: () => addItem('baie', 2), res: [SAY('Pêcheur', '« Merci, petit. Tiens, pour la route. »')] },
+      { k: 'B', label: 'Passer ton chemin', go: 'fin' }
+    ] }),
+  5: () => { const sal = starter() === 'Salamèche';
+    return { title: 'Averse', html: P('Le ciel crève d\'un coup. Une pluie froide et lourde balaie le sentier.') + (sal ? P('La flamme de Salamèche crépite et faiblit dangereusement.') : P(`${pk()} s'ébroue sous la pluie, pas plus gêné que ça.`)),
+      choices: sal ? [
+        { k: 'A', label: 'L\'abriter sous la Couverture de laine', go: 'fin', if: () => hasItem('couverture'), why: 'Il te faut la Couverture', res: [P('Sous la laine, la flamme reprend des forces. Salamèche se blottit contre toi.')] },
+        { k: 'B', label: 'Courir jusqu\'à un abri', go: 'fin', fx: { lien: -1 }, res: [P('Vous arrivez trempés sous un surplomb. La flamme a tenu, de justesse. Salamèche tremble et ne te regarde pas.')] }
+      ] : [{ k: '→', label: 'Continuer', go: 'fin' }] }; },
+  6: () => ({ title: 'Patrouille grise', html: P('Deux silhouettes en manteau gris remontent le sentier, lanterne éteinte à la main. Des Veilleurs.'),
+    choices: [
+      { k: 'A', label: 'Les affronter', go: 'fin', fx: { alerte: 1 }, res: [P(`${pk()} se met en garde. Après un échange rapide, les deux Veilleurs reculent en jurant. Ils se souviendront de ton visage.`)] },
+      { k: 'B', label: 'Te cacher dans les hautes herbes', go: 'fin', run: hide }
+    ] }),
+  7: () => ({ title: 'Le Centre Pokémon itinérant', bg: 'centre', html: P('Au détour du sentier, une roulotte rouge et blanche est garée sous un pin, ses fenêtres allumées. Une infirmière et son Leveinard accueillent les dresseurs que la brume a surpris.') +
+      SAY('Infirmière', '« Entre te mettre au chaud. Tes Pokémon ont l\'air fatigués. »'),
+    choices: [
+      { k: 'A', label: 'Faire soigner ton équipe et repartir', go: 'fin', run: healAll, res: [P('Une petite musique, une lumière douce : ton équipe est en pleine forme.')] },
+      { k: 'B', label: 'Te faire soigner et passer la nuit au chaud', go: 'fin', fx: { lien: 1, brume: 1 }, run: healAll,
+        res: [P(`Tu t'endors près du poêle, ${pk()} roulé en boule contre toi. Au matin, il ne te quitte plus d'une semelle. Dehors, la brume a gagné du terrain.`)] },
+      { k: 'C', label: 'Ne pas t\'arrêter', go: 'fin' }
+    ] }),
+  8: () => ({ title: 'Mirage de brume', html: P('La brume se déchire un instant. Sur la falaise, un homme âgé allume un phare qui n\'existe pas. Il se retourne vers toi, sourit… et tout disparaît.'),
+    choices: [{ k: '→', label: 'Reprendre ta route, le cœur battant', go: 'fin', fx: { brume: 1 }, flag: 'VISION_ARMAND' }] })
+};
+function hide() {
+  const ok = starter() === 'Bulbizarre' || Math.random() < 0.5;
+  if (ok) S.res = { html: P(starter() === 'Bulbizarre' ? 'Bulbizarre se fond dans les herbes et t\'entraîne avec lui. Les Veilleurs passent à un mètre sans rien voir.' : 'Tu retiens ton souffle. Les Veilleurs passent sans te voir.'), go: 'fin' };
+  else { fx({ alerte: 1 }); S.res = { html: P('Une branche craque sous ton pied. Les Veilleurs se retournent, te dévisagent longuement, puis repartent. Ils ont noté quelque chose.'), go: 'fin' }; }
+  return true;
+}
+function rollWild() {
+  const t = [['Roucool', 25], ['Rattata', 25], ['Nidoran♀', 10], ['Nidoran♂', 10], ['Kokiyas', 10], ['Krabby', 10], ['Miaouss', 5]];
+  if (S.brume <= 3) t.push(['Caninos', 5]);
+  const tot = t.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
+  for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 3 + Math.floor(Math.random() * 3)); }
+  return mkMon('Roucool', 3);
+}
+function summary() {
+  const f = S.flags, L = lead();
+  const lines = [
+    `Équipe : ${S.party.map(m => `<b>${esc(mname(m))}</b> (Nv ${m.lvl})`).join(', ')}`,
+    `Combat contre Maël : <b>${S.won ? 'gagné' : 'perdu'}</b>, et Maël ${S.mael >= 2 ? 'te fait confiance' : S.mael === 1 ? 'hésite à ton sujet' : 't\'en veut'}`,
+    S.keys.includes('medaillon') ? 'Tu portes le <b>Médaillon d\'Odile</b> : la fin secrète reste possible.' : 'Tu n\'as pas le Médaillon d\'Odile : la fin secrète est fermée.',
+    f.MOT_DE_PASSE ? 'Tu connais le <b>mot de passe</b> des Veilleurs.' : (S.keys.includes('carte') ? 'Tu as la <b>Carte des courants</b> : la grève sera sans danger.' : 'Tu n\'as ni mot de passe ni carte des marées.'),
+    f.QUETE_YANN ? 'Tu as promis à Nell de retrouver Yann.' : 'Nell attend toujours que les adultes agissent.',
+    `Sac : ${S.sac.map(i => ITEMS[i.id].n + (i.q > 1 ? ' ×' + i.q : '')).join(', ') || 'vide'}`
+  ];
+  return '<ul>' + lines.map(l => `<li>${l}</li>`).join('') + '</ul>';
+}
+
+/* ================= Moteur ================= */
+const main = $('#main');
+function go(id) {
+  if (id === '__new') { S = fresh(); id = 'name'; }
+  if (id === 'c21' && S.chapter !== 'ch2') { S.chapter = 'ch2'; fx({ brume: 1 }); if (!S.visited.includes('sentier')) S.visited.push('sentier'); }
+  if (id === 'event' && !S.ev) { let r = 1 + Math.floor(Math.random() * 7); if (S.brume >= 6) r += 1; S.ev = r; }
+  S.scene = id; S.when = Date.now();
+  if (id !== 'battle') store.set(AUTO, S);
+  render(true);
+  window.scrollTo(0, 0);
+}
+function choose(c) {
+  if (c.fx) fx(c.fx);
+  if (c.flag) S.flags[c.flag] = true;
+  if (c.run && c.run() === true) return go('__res');
+  if (c.res) { S.res = { html: c.res.join(''), go: c.go }; return go('__res'); }
+  go(c.go);
+}
+function choiceBtn(c, i) {
+  const ok = !c.if || c.if();
+  return `<button class="choice" type="button" data-i="${i}" ${ok ? '' : 'disabled'}><span class="k">${esc(c.k)}</span><span>${esc(c.label)}</span>${!ok && c.why ? `<span class="why">${esc(c.why)}</span>` : ''}</button>`;
+}
+function showAfterType(after) {
+  const story = main.querySelector('.story'), hidden = main.querySelectorAll('[data-after]');
+  hidden.forEach(h => { h.hidden = true; });
+  const skip = main.querySelector('.skip');
+  const reveal = () => { hidden.forEach(h => { h.hidden = false; }); if (skip) skip.remove(); const f = main.querySelector('[data-after] button:not([disabled]), [data-after] input'); if (f) f.focus({ preventScroll: true }); if (after) after(); };
+  if (story) typeIn(story, reveal); else reveal();
+}
+function setChap(t) { $('#chap').textContent = t; }
+
+function render(animate) {
+  if (typing) typing();
+  renderStats();
+  const id = S.scene;
+  if (id === 'title') return renderTitle();
+  if (id === 'name') return renderName();
+  if (id === 'nick') return renderNick();
+  if (id === 'battle') return renderBattle();
+  if (id === 'event') return renderEvent(animate);
+  if (id === '__res') {
+    main.innerHTML = `<div class="story">${S.res.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after><button class="choice" type="button" id="cont"><span class="k">→</span><span>Continuer</span></button></div>`;
+    $('#cont').addEventListener('click', () => go(S.res.go));
+    if (animate) showAfterType(); else $('#cont').focus();
+    return;
+  }
+  const sc = SC[id]();
+  if (animate && sc.enter) sc.enter();
+  setChap(sc.chapter);
+  if (animate && sc.sound === 'bell') bell();
+  let h = scenery(sc.bg) + `<div class="place">${esc(sc.place)}</div><h2>${esc(sc.title)}</h2>${sc.sprite ? spr(sc.sprite, 'big') : ''}<div class="story">${sc.html}</div><span class="skip">Toucher pour passer</span>`;
+  if (sc.starters) {
+    h += '<div class="starters" data-after>' + Object.keys(SPECIES).slice(0, 3).map(n => `<button class="choice starter" type="button" data-pk="${n}">${spr(n)}<b>${n}</b><span class="tag t-${SPECIES[n].type}">${SPECIES[n].type}</span><span>${SPECIES[n].talent}</span></button>`).join('') + '</div>';
+    main.innerHTML = h;
+    main.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => { S.party = [mkMon(b.dataset.pk, 5)]; toast(`${b.dataset.pk} rejoint ton aventure !`); go('c11b'); }));
+  } else if (sc.bagPick) {
+    main.innerHTML = h + '<div id="pick" data-after></div>'; renderPick();
+  } else {
+    h += '<div class="choices" data-after>' + sc.choices.map(choiceBtn).join('') + '</div>';
+    main.innerHTML = h;
+    main.querySelectorAll('.choice[data-i]').forEach(b => b.addEventListener('click', () => choose(sc.choices[+b.dataset.i])));
+  }
+  if (animate) showAfterType(); else { const s = main.querySelector('.skip'); if (s) s.remove(); }
+}
+
+function renderTitle() {
+  setChap('Prototype · prologue et chapitre 1');
+  const auto = migrate(store.get(AUTO));
+  main.innerHTML = scenery('quai') + `<div class="place">Péninsule d'Aurelle</div><h1>Les Brumes d'Aurelle</h1>
+  <div class="story">${P('Tous les sept ans, une brume recouvre Aurelle. Cette fois, elle est grise, elle arrive trop tôt, et des gens disparaissent.')}</div>
+  <div class="choices">
+    ${auto && auto.scene !== 'title' ? `<button class="choice" type="button" id="tContinue"><span class="k">▶</span><span>Continuer la partie</span><span class="why">${esc(auto.name || '')} · ${esc(sceneLabel(auto))}</span></button>` : ''}
+    <button class="choice" type="button" id="tNew"><span class="k">+</span><span>Nouvelle partie</span></button>
+    <button class="choice" type="button" id="tLoad"><span class="k">⇪</span><span>Charger une sauvegarde ou un code</span></button>
+  </div><p class="note">Astuce : active le son dans la barre du haut pour l'ambiance.</p>`;
+  if ($('#tContinue')) $('#tContinue').addEventListener('click', () => { S = auto; render(false); });
+  $('#tNew').addEventListener('click', () => go('__new'));
+  $('#tLoad').addEventListener('click', openSave);
+}
+function renderName() {
+  setChap('Prologue');
+  main.innerHTML = `<div class="place">Avant de commencer</div><h2>Comment t'appelles-tu ?</h2>
+  <form id="fName" class="row"><input type="text" id="inName" maxlength="14" autocomplete="off" placeholder="Ton prénom" value="${esc(S.name)}" style="flex:1 1 200px"><button class="btn primary" type="submit">Commencer</button></form>`;
+  $('#inName').focus();
+  $('#fName').addEventListener('submit', e => { e.preventDefault(); const v = $('#inName').value.trim(); if (!v) return; S.name = v; go('p1'); });
+}
+function renderNick() {
+  main.innerHTML = scenery('labo') + `<div class="place">Labo du Pr Marrec</div><h2>Un surnom pour ${esc(starter())}</h2>${spr(starter(), 'big')}
+  <form id="fNick" class="row"><input type="text" id="inNick" maxlength="12" autocomplete="off" placeholder="${esc(starter())}" style="flex:1 1 200px"><button class="btn primary" type="submit">Valider</button></form>`;
+  $('#inNick').focus();
+  $('#fNick').addEventListener('submit', e => {
+    e.preventDefault(); const v = $('#inNick').value.trim();
+    if (v) lead().nick = v;
+    fx({ lien: 1 });
+    S.res = { html: P(`${pk()} répète son nouveau nom à sa façon, très fier.`), go: 'c12' };
+    go('__res');
+  });
+}
+function renderPick() {
+  const sel = new Set();
+  const draw = () => {
+    $('#pick').innerHTML = `<div class="bag-grid">${ODILE.map(([id, q]) => `<button type="button" class="slot pick ${sel.has(id) ? 'on' : ''}" data-id="${id}" aria-pressed="${sel.has(id)}">${ITEMS[id].n}${q > 1 ? ' ×' + q : ''}<small>${esc(ITEMS[id].d)}</small></button>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><span class="note" style="margin:0 auto 0 0">${sel.size} / 4 choisis</span><button class="btn primary" type="button" id="pickOk" ${sel.size === 4 ? '' : 'disabled'}>Fermer le sac</button></div>`;
+    $('#pick').querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.id;
+      if (sel.has(id)) sel.delete(id); else if (sel.size < 4) sel.add(id); else toast('Le sac ne peut prendre que 4 objets d\'Odile.', true);
+      draw(); const nb = $(`#pick [data-id="${id}"]`); if (nb) nb.focus();
+    }));
+    $('#pickOk').addEventListener('click', () => {
+      ODILE.forEach(([id, q]) => { if (sel.has(id)) addItem(id, q); });
+      S.res = { html: P('Odile serre les sangles du sac et te le pose sur l\'épaule.') + SAY('Odile', '« Reviens. C\'est tout ce que je te demande. »'), go: 'c21' };
+      go('__res');
+    });
+  };
+  draw();
+}
+function renderEvent(animate) {
+  const e = EV[S.ev]();
+  setChap('Chapitre 2 · Le Sentier des Salicornes');
+  main.innerHTML = scenery(e.bg || 'sentier') + `<div class="place">Sentier des Salicornes</div><span class="roll">Événement aléatoire · d${S.brume >= 6 ? '7 + 1' : '7'} = ${S.ev}</span><h2>${esc(e.title)}</h2>${e.sprite ? spr(e.sprite, 'big') : ''}<div class="story">${e.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after>${e.choices.map(choiceBtn).join('')}</div>`;
+  main.querySelectorAll('.choice[data-i]').forEach(b => b.addEventListener('click', () => choose(e.choices[+b.dataset.i])));
+  if (animate) showAfterType(); else { const s = main.querySelector('.skip'); if (s) s.remove(); }
+}
+function sceneLabel(st) {
+  const m = { p1: 'Prologue', p2: 'Prologue', c11: 'Chapitre 1', c11b: 'Chapitre 1', nick: 'Chapitre 1', c12: 'Chapitre 1', battle: 'Combat', c12win: 'Chapitre 1', c12lose: 'Chapitre 1', c13: 'Chapitre 1', c14: 'Chapitre 1', c21: 'Chapitre 2', event: 'Chapitre 2', fin: 'Fin du prototype', name: 'Début', __res: 'En cours' };
+  return m[st.scene] || 'En cours';
+}
+
+/* ================= Combat ================= */
+let B = null;
+function startBattle(o) {
+  const foe = o.trainer ? mkMon(rivalPk(), 5) : o.wild;
+  B = { trainer: !!o.trainer, foe, ai: 0, st: { me: { atk: 1, def: 1 }, foe: { atk: 1, def: 1 } }, log: [], busy: false, over: false, endured: false, menu: 'moves', back: o.trainer ? null : 'c21', bg: o.trainer ? 'labo' : 'sentier' };
+  const first = S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
+  B.log.push(o.trainer ? `Maël envoie ${foe.sp} !` : `Un ${foe.sp} sauvage (Nv ${foe.lvl}) surgit des herbes !`, `Vas-y, ${mname(S.party[S.active])} !`);
+}
+const me = () => S.party[S.active];
+const mult = (t, d) => BEATS[t] === d ? 1.5 : BEATS[d] === t ? 0.67 : 1;
+function attack(a, d, mvName, aSt, dSt, aSide) {
+  const m = MOVES[mvName], out = [{ log: `${mname(a)} utilise ${mvName} !` }];
+  if (m.fx === 'atk') { dSt.atk = Math.max(0.5, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
+  if (m.fx === 'def') { dSt.def = Math.max(0.5, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
+  const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = m.t === 'Normal' || m.t === 'Poison' ? 1 : mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
+  let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * (aSt.atk / dSt.def) * (0.85 + Math.random() * 0.15) * crit));
+  const dSide = aSide === 'me' ? 'foe' : 'me';
+  if (dSide === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dSide }, { log: `${mname(d)} tient bon pour toi !` }); }
+  else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dSide }); }
+  if (crit > 1) out.push({ log: 'Coup critique !' });
+  if (mu > 1) out.push({ log: 'C\'est super efficace !' }); else if (mu < 1) out.push({ log: 'Ce n\'est pas très efficace…' });
+  if (m.drain) { const h = Math.max(1, Math.floor(dmg / 2)); a.hp = Math.min(maxHp(a), a.hp + h); out.push({ hit: aSide, heal: true }, { log: `${mname(a)} récupère ${h} PV.` }); }
+  return out;
+}
+function foeChoice() {
+  const f = B.foe, mv = f.moves;
+  B.ai++;
+  if (B.trainer) { if (B.ai === 1 || B.ai === 3) return mv[1]; return Math.random() < 0.25 ? mv[2] : mv[0]; }
+  const r = Math.random(); return r < 0.3 ? mv[2] : r < 0.45 ? mv[1] : mv[0];
+}
+function fighterHTML(m, side, who) {
+  const pct = Math.round(100 * m.hp / maxHp(m)), cls = pct < 25 ? 'low' : pct < 55 ? 'mid' : '';
+  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp} / ${maxHp(m)} PV</span>${side === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}</div>`;
+  return `<div class="fighter ${side}" id="f-${side}">${side === 'me' ? spr(m.sp, '', true) + meta : meta + spr(m.sp)}</div>`;
+}
+function renderBattle() {
+  if (!B) { go(S.party.length ? 'c12' : 'title'); return; }
+  setChap(B.trainer ? 'Combat à enjeu · Maël' : 'Pokémon sauvage');
+  main.innerHTML = scenery(B.bg) + `<h2>${B.trainer ? 'Combat contre Maël' : 'Rencontre sauvage'}</h2>
+  <div class="arena" id="arena"></div><div class="log" id="log" aria-live="polite"></div><div id="act"></div>`;
+  drawFighters(); $('#log').innerHTML = B.log.map(l => `<p>${esc(l)}</p>`).join(''); scrollLog(); drawActions();
+}
+function drawFighters() { $('#arena').innerHTML = fighterHTML(B.foe, 'foe', B.trainer ? 'MAËL' : 'SAUVAGE') + fighterHTML(me(), 'me', esc(S.name).toUpperCase()); }
+function scrollLog() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
+function drawActions() {
+  const a = $('#act'), dis = B.busy ? 'disabled' : '';
+  if (B.over) { a.innerHTML = `<div class="choices"><button class="choice" type="button" id="bEnd"><span class="k">→</span><span>Continuer</span></button></div>`; $('#bEnd').addEventListener('click', endBattle); $('#bEnd').focus(); return; }
+  if (B.menu === 'bag') {
+    const usable = S.sac.filter(i => ITEMS[i.id].heal || (i.id === 'ball' && !B.trainer));
+    a.innerHTML = `<div class="moves">${usable.map(i => `<button class="btn" type="button" data-it="${i.id}" ${dis}>${ITEMS[i.id].n} ×${i.q}<small>${esc(ITEMS[i.id].d)}</small></button>`).join('') || '<p class="note">Rien d\'utilisable en combat.</p>'}</div><div class="tools"><button class="btn" type="button" id="bBack">Retour</button></div>`;
+    a.querySelectorAll('[data-it]').forEach(b => b.addEventListener('click', () => doItem(b.dataset.it)));
+  } else if (B.menu === 'team') {
+    a.innerHTML = `<div class="party">${S.party.map((m, i) => `<button class="pmon btn" type="button" data-sw="${i}" ${i === S.active || m.hp <= 0 || B.busy ? 'disabled' : ''}>${spr(m.sp)}<span class="info">${esc(mname(m))}<small>Nv ${m.lvl} · ${m.hp}/${maxHp(m)} PV${i === S.active ? ' · au combat' : ''}</small></span></button>`).join('')}</div>${me().hp > 0 ? '<div class="tools"><button class="btn" type="button" id="bBack">Retour</button></div>' : ''}`;
+    a.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => doSwitch(+b.dataset.sw)));
+  } else {
+    a.innerHTML = `<div class="moves">${me().moves.map(n => { const m = MOVES[n]; return `<button class="btn" type="button" data-mv="${esc(n)}" ${dis}>${esc(n)}<small>${m.p ? m.t + ' · puissance ' + m.p : m.fx === 'atk' ? 'Baisse l\'attaque' : 'Baisse la défense'}</small></button>`; }).join('')}</div>
+    <div class="tools"><button class="btn" type="button" id="bBag" ${dis}>Sac</button><button class="btn" type="button" id="bTeam" ${dis || (S.party.length < 2 ? 'disabled' : '')}>Équipe</button>${B.trainer ? '' : `<button class="btn" type="button" id="bRun" ${dis}>Fuir</button>`}</div>`;
+    a.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => doMove(b.dataset.mv)));
+    if ($('#bBag')) $('#bBag').addEventListener('click', () => { B.menu = 'bag'; drawActions(); });
+    if ($('#bTeam')) $('#bTeam').addEventListener('click', () => { B.menu = 'team'; drawActions(); });
+    if ($('#bRun')) $('#bRun').addEventListener('click', doRun);
+  }
+  if ($('#bBack')) $('#bBack').addEventListener('click', () => { B.menu = 'moves'; drawActions(); });
+}
+async function play(steps) {
+  for (const s of steps) {
+    if (s.log) { B.log.push(s.log); const p = document.createElement('p'); p.textContent = s.log; $('#log').appendChild(p); scrollLog(); await sleep(REDUCED ? 120 : 520); }
+    if (s.hit) { drawFighters(); const el = $('#f-' + s.hit); if (el && !s.heal && !REDUCED) { el.classList.add('shake', 'flash'); } await sleep(REDUCED ? 80 : 420); }
+    if (s.redraw) { drawFighters(); }
+  }
+}
+async function turn(mine) {
+  B.busy = true; B.menu = 'moves'; drawActions();
+  await play(mine);
+  if (B.foe.hp <= 0) return win();
+  await play(attack(B.foe, me(), foeChoice(), B.st.foe, B.st.me, 'foe'));
+  if (me().hp <= 0) return faint();
+  B.busy = false; drawActions();
+}
+function doMove(n) { if (B.busy) return; turn(attack(me(), B.foe, n, B.st.me, B.st.foe, 'me')); }
+function doItem(id) {
+  if (B.busy) return;
+  if (id === 'ball') return doCatch();
+  const m = me(), h = ITEMS[id].heal;
+  if (m.hp >= maxHp(m)) { toast(`${mname(m)} a déjà tous ses PV.`, true); return; }
+  useItem(id); m.hp = Math.min(maxHp(m), m.hp + h);
+  turn([{ log: `Tu utilises ${ITEMS[id].n}. ${mname(m)} récupère des PV.` }, { hit: 'me', heal: true }]);
+}
+async function doCatch() {
+  if (S.party.length >= 6) { toast('Ton équipe est complète (6 Pokémon).', true); return; }
+  useItem('ball'); B.busy = true; B.menu = 'moves'; drawActions();
+  const chance = 0.25 + 0.6 * (1 - B.foe.hp / maxHp(B.foe)), ok = Math.random() < chance;
+  const shakes = ok ? 3 : 1 + Math.floor(Math.random() * 2);
+  await play([{ log: 'Tu lances une Poké Ball !' }].concat(Array.from({ length: shakes }, () => ({ log: '… la Ball tremble …' }))));
+  if (ok) { await play([{ log: `Clic ! ${B.foe.sp} est capturé !` }]); B.foe.hp = Math.max(1, B.foe.hp); S.party.push(B.foe); toast(`${B.foe.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
+  await play([{ log: `Oh non ! ${B.foe.sp} s'est libéré.` }]);
+  await play(attack(B.foe, me(), foeChoice(), B.st.foe, B.st.me, 'foe'));
+  if (me().hp <= 0) return faint();
+  B.busy = false; drawActions();
+}
+function doSwitch(i) {
+  const forced = me().hp <= 0;
+  S.active = i; B.st.me = { atk: 1, def: 1 }; B.menu = 'moves';
+  if (forced) { play([{ log: `Vas-y, ${mname(me())} !` }, { redraw: true }]).then(() => { B.busy = false; drawActions(); }); B.busy = true; drawActions(); return; }
+  turn([{ log: `Reviens ! Vas-y, ${mname(me())} !` }, { redraw: true }]);
+}
+async function doRun() {
+  if (B.busy) return;
+  if (Math.random() < 0.75) { B.busy = true; drawActions(); await play([{ log: 'Tu prends la fuite sans demander ton reste.' }]); B.result = 'run'; B.over = true; B.busy = false; return drawActions(); }
+  turn([{ log: 'Impossible de fuir !' }]);
+}
+async function gainXp(amount) {
+  const m = me(); m.xp += amount;
+  await play([{ log: `${mname(m)} gagne ${amount} points d'expérience.` }, { redraw: true }]);
+  while (m.xp >= xpNeed(m.lvl)) {
+    m.xp -= xpNeed(m.lvl); m.lvl++; m.hp = Math.min(maxHp(m), m.hp + 2);
+    await play([{ log: `${mname(m)} monte au niveau ${m.lvl} !` }, { redraw: true }]);
+    const mv = (SPECIES[m.sp].learn || {})[m.lvl];
+    if (mv && !m.moves.includes(mv) && m.moves.length < 4) { m.moves.push(mv); await play([{ log: `${mname(m)} apprend ${mv} !` }]); toast(`${mname(m)} apprend ${mv} !`); }
+  }
+}
+async function win() {
+  await play([{ log: B.trainer ? `${B.foe.sp} est K.O. ! Tu as gagné.` : `${B.foe.sp} sauvage est K.O. !` }]);
+  await gainXp(B.trainer ? 45 : 10 + 3 * B.foe.lvl);
+  B.result = 'win'; B.over = true; B.busy = false; drawActions();
+}
+async function faint() {
+  await play([{ log: `${mname(me())} est K.O.…` }]);
+  if (S.party.some(m => m.hp > 0)) { B.busy = false; B.menu = 'team'; drawActions(); await play([{ log: 'Choisis le Pokémon suivant.' }]); return; }
+  if (B.trainer) { await gainXp(15); await play([{ log: 'Maël a gagné.' }]); }
+  else await play([{ log: 'Tu n\'as plus de Pokémon en état de combattre. Tu te replies en courant…' }]);
+  B.result = 'lose'; B.over = true; B.busy = false; drawActions();
+}
+function endBattle() {
+  const r = B.result, tr = B.trainer; B = null;
+  if (tr) { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); return; }
+  if (r === 'lose') { healAll(); fx({ brume: 1 }); S.res = { html: P('Tu reprends ton souffle derrière un rocher, le temps que ton équipe se remette. Quand tu repars, la brume a avancé.'), go: 'c21' }; go('__res'); return; }
+  go('c21');
+}
+
+/* ================= Sac (hors combat) ================= */
+function renderBag() {
+  const slots = [];
+  for (let i = 0; i < 8; i++) {
+    const it = S.sac[i];
+    slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${ITEMS[it.id].heal && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}</div>` : '<div class="slot empty">vide</div>');
+  }
+  $('#bagBody').innerHTML = (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map((m, i) => `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp}/${maxHp(m)} PV · ${m.moves.join(', ')}</small></span>${S.bagTarget === i ? '<span class="chip">cible</span>' : ''}</div>`).join('')}</div>` : '') +
+  `<p class="note">${S.sac.length} / 8 emplacements · ${S.money} P$</p><div class="bag-grid">${slots.join('')}</div>
+  <p class="note" style="margin-top:14px">Objets clés (ne prennent pas de place)</p>
+  <div class="keys">${S.keys.length ? S.keys.map(k => `<span class="chip">★ ${esc(KEYS[k])}</span>`).join('') : '<span class="note">Aucun pour l\'instant.</span>'}</div>`;
+  $('#bagBody').querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.use, m = S.party.filter(x => x.hp < maxHp(x)).sort((a, c) => a.hp / maxHp(a) - c.hp / maxHp(c))[0];
+    if (!m) { toast('Toute ton équipe a déjà ses PV au maximum.', true); return; }
+    useItem(id); m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`);
+    store.set(AUTO, S); renderBag(); if (S.scene === 'c21') render(false);
+  }));
+}
+$('#btnBag').addEventListener('click', () => { renderBag(); $('#dlgBag').showModal(); });
+
+/* ================= Sauvegardes ================= */
+function openSave() { renderSlots(); $('#dlgSave').showModal(); }
+function renderSlots() {
+  const inBattle = S.scene === 'battle', playing = S.scene !== 'title';
+  $('#slots').innerHTML = [1, 2, 3].map(n => {
+    const d = migrate(store.get(SLOT(n)));
+    return `<div class="saveslot"><div class="meta">Emplacement ${n}<small>${d ? esc(d.name) + ' · ' + esc(sceneLabel(d)) + ' · ' + new Date(d.when || Date.now()).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'Vide'}</small></div>
+    <button class="btn" type="button" data-save="${n}" ${playing && !inBattle ? '' : 'disabled'}>Sauver ici</button>
+    <button class="btn" type="button" data-load="${n}" ${d ? '' : 'disabled'}>Charger</button></div>`;
+  }).join('') + (inBattle ? '<p class="note">Pas de sauvegarde manuelle pendant un combat.</p>' : '');
+  $('#slots').querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => {
+    S.when = Date.now();
+    toast(store.set(SLOT(b.dataset.save), S) ? `Partie sauvée dans l'emplacement ${b.dataset.save}.` : 'Ce navigateur bloque la sauvegarde. Utilise le code ci-dessous.');
+    renderSlots();
+  }));
+  $('#slots').querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
+    const d = migrate(store.get(SLOT(b.dataset.load))); if (!d) return;
+    S = d; B = null; $('#dlgSave').close(); toast('Partie chargée.'); go(S.scene === 'battle' ? 'c21' : S.scene);
+  }));
+  try { $('#code').value = playing && !inBattle ? btoa(unescape(encodeURIComponent(JSON.stringify(S)))) : ''; } catch (e) {}
+}
+$('#btnSave').addEventListener('click', openSave);
+$('#btnCopy').addEventListener('click', () => {
+  const ta = $('#code');
+  if (!ta.value) { toast('Commence une partie (hors combat) pour obtenir un code.', true); return; }
+  const p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(ta.value) : Promise.reject();
+  p.then(() => toast('Code copié.')).catch(() => { ta.select(); toast('Sélectionne le texte et copie-le à la main.', true); });
+});
+$('#btnImport').addEventListener('click', () => {
+  try {
+    const d = migrate(JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))));
+    if (!d || !d.scene) throw 0;
+    S = d; B = null; $('#dlgSave').close(); toast('Partie chargée depuis le code.'); go(S.scene === 'battle' ? 'c21' : S.scene);
+  } catch (e) { toast('Ce code n\'est pas valide. Vérifie qu\'il est copié en entier.', true); }
+});
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+
+/* ================= Carnet de test ================= */
+function renderStats() {
+  const f = Object.keys(S.flags);
+  $('#stats').innerHTML = `<span>Lien <b>${S.lien}</b>/10</span><span>Réputation <b>${S.rep}</b></span><span>Brume <b>${S.brume}</b>/10</span><span>Alerte <b>${S.alerte}</b>/5</span><span>Points Maël <b>${S.mael}</b>/3</span><span>Argent <b>${S.money}</b> P$</span><span style="grid-column:1/-1">Drapeaux : ${f.length ? f.join(', ') : 'aucun'}</span>`;
+}
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ S: S.scene === 'battle' ? Object.assign({}, S, { scene: 'title' }) : S }));
+const start = data => { if (data && data.S) S = migrate(data.S) || fresh(); render(false); };
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+})();
+</script>
+</body>
+</html>
