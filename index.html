@@ -1815,7 +1815,7 @@ function startBattle(o) {
   B.reserve = team ? team.slice(1) : [];
   B.duo = B.foes.length > 1 || !!B.ally;
   fm.forEach(m => dexSeen(m.sp)); if (B.ally) dexSeen(B.ally.m.sp);
-  const first = S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
+  const pref = S.first || 0, first = S.party[pref] && S.party[pref].hp > 0 ? pref : S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
   B.log.push(T ? `${T.name} ${T.name.startsWith('Les ') ? 'envoient' : 'envoie'} ${fm.map(m => m.sp).join(' et ')} !` : `Un ${fm[0].sp} sauvage (Nv ${fm[0].lvl}) surgit ${o.where || 'des herbes'} !`);
   if (T && T.say) { B.log.push(`${T.name} : « ${T.say.start()} »`); if (T.say.send[fm[0].sp]) B.log.push(`${T.name} : « ${T.say.send[fm[0].sp]} »`); }
   if (B.ally) B.log.push(`${B.ally.name} envoie ${B.ally.m.sp} à tes côtés !`);
@@ -2170,6 +2170,7 @@ function renderBag() {
     else if (It2 && It2.candy) act = `<button class="btn primary" type="button" data-heal="${i}">Donner</button>`;
     else if (It2 && It2.revive) act = m.hp <= 0 ? `<button class="btn primary" type="button" data-heal="${i}">Ranimer</button>` : '<span class="note" style="margin:0">En forme</span>';
     else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
+    else if (S.party.length > 1 && S.scene !== 'battle') act = i === (S.first || 0) ? '<span class="chip">⚑ Part en premier</span>' : `<button class="btn" type="button" data-first="${i}">Envoyer en premier</button>`;
     return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span>${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].evo ? `Sur quel Pokémon utiliser ${ITEMS[pending].n} ?` : ITEMS[pending].cure ? `Qui veux-tu soigner avec ${ITEMS[pending].n} ?` : ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
@@ -2195,6 +2196,7 @@ function renderBag() {
     else { m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`); }
     bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene !== 'battle' && S.scene !== 'title') render(false);
   }));
+  $('#bagBody').querySelectorAll('[data-first]').forEach(b => b.addEventListener('click', () => { S.first = +b.dataset.first; store.set(AUTO, S); toast(`${mname(S.party[S.first])} partira en premier au prochain combat.`); renderBag(); }));
   if ($('#healCancel')) $('#healCancel').addEventListener('click', () => { bagUse = null; renderBag(); });
 }
 let bagUse = null;
