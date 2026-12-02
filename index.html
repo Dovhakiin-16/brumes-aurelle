@@ -272,8 +272,8 @@ const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 8;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
 const mname = m => m.nick || m.sp;
-const LIEN_MOTS = ['Méfiant', 'Méfiant', 'Distant', 'Prudent', 'Curieux', 'Amical', 'Complice', 'Complice', 'Inséparable', 'Inséparable', 'Âme sœur'];
-const lienHTML = () => { const n = Math.round(S.lien / 2); return `<span class="lien" title="Lien ${S.lien}/10">Amitié : ${LIEN_MOTS[S.lien]}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
+const LIEN_MOTS = ['Méfiant', 'Prudent', 'Curieux', 'Complice', 'Inséparable', 'Âme sœur'];
+const lienHTML = () => { const n = Math.min(5, Math.floor(S.lien / 2)); return `<span class="lien" title="Lien ${S.lien}/10 · un cœur tous les 2 points">Amitié : ${LIEN_MOTS[n]}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
 
 /* ================= Objets ================= */
 const ITEMS = {
