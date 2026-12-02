@@ -324,7 +324,7 @@ const BASE = {
   'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
   'Herbizarre': [62, 63, 80, 80, 60], 'Reptincel': [64, 58, 80, 65, 80], 'Carabaffe': [63, 80, 65, 80, 58], 'Roucoups': [60, 55, 50, 50, 71], 'Rattatac': [81, 60, 50, 70, 97],
   'Nidorina': [62, 67, 55, 55, 56], 'Nidorino': [72, 57, 55, 55, 65], 'Nosferalto': [80, 70, 65, 75, 90], 'Spectrum': [50, 45, 115, 55, 95], 'Ectoplasma': [65, 60, 130, 75, 110],
-  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [95, 115, 45, 45, 35], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
+  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
 };
 const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
 /* Chaque Pokémon, starter compris, reçoit à sa naissance une variation aléatoire de -10 à +10 sur chaque stat. */
@@ -346,7 +346,7 @@ const stChip = m => m.status ? `<span class="stchip st-${m.status}" title="${STA
 const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre', 'Herbizarre': 'Salamèche', 'Reptincel': 'Carapuce', 'Carabaffe': 'Bulbizarre' };
 const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante'], Roche: ['Feu'] };
 const maxHp = m => 12 + 2 * m.lvl;
-const xpNeed = lvl => lvl * 8;
+const xpNeed = lvl => lvl * 6;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
 const mname = m => m.nick || m.sp;
 const LIEN_MOTS = ['Méfiant', 'Prudent', 'Curieux', 'Complice', 'Inséparable', 'Âme sœur'];
@@ -372,15 +372,16 @@ const ITEMS = {
   pierreeau: { n: 'Pierre Eau', d: 'Rare. Fait évoluer certains Pokémon Eau (Kokiyas, Têtarte).', evo: true }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
-const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', cle: 'Clé du Grand Phare', badge: 'Badge Marée' };
+const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', multiexp: 'Multi Exp', cle: 'Clé du Grand Phare', badge: 'Badge Marée' };
 
 /* ================= État ================= */
 let S;
-const fresh = () => ({ v: 2, scene: 'title', name: '', party: [], lien: 3, rep: 0, brume: 2, alerte: 0, mael: 0, flags: {}, sac: [], keys: [], money: 1000, res: null, chapter: 'Prologue', when: null, visited: ['bruine'], grass: 0, ev: 0, won: null });
+const fresh = () => ({ v: 2, scene: 'title', name: '', party: [], lien: 3, rep: 0, brume: 2, alerte: 0, mael: 0, flags: {}, sac: [], keys: ['multiexp'], money: 1000, res: null, chapter: 'Prologue', when: null, visited: ['bruine'], grass: 0, ev: 0, won: null });
+const KEY_INFO = { multiexp: 'Donné par Marrec : la moitié de l\'expérience va aussi aux Pokémon qui n\'ont pas combattu.' };
 S = fresh();
 function migrate(d) {
   if (!d) return null;
-  if (d.v === 2) return d;
+  if (d.v === 2) { if (d.party && d.party.length && !(d.keys || []).includes('multiexp')) (d.keys = d.keys || []).push('multiexp'); return d; }
   if (d.v === 1) {
     const n = Object.assign(fresh(), d, { v: 2 });
     n.party = d.starter ? [mkMon(d.starter, 5, d.nick)] : [];
@@ -705,9 +706,11 @@ const SC = {
     html: (S.grass ? P(`Les herbes hautes bruissent encore autour de toi. ${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) :
       P(`Odile te regarde partir depuis le seuil. ${pk()} marche à côté de toi. Devant, le sentier longe la mer entre les herbes hautes et les salicornes. La brume flotte au ras de l'eau.`) + P('Ça bouge dans les herbes hautes. Des Pokémon sauvages vivent ici.')),
     choices: [
-      { k: '~', label: `Fouiller les herbes hautes (${3 - S.grass} restantes)`, go: 'battle', if: () => S.grass < 3 && S.party.some(m => m.hp > 0), why: S.grass >= 3 ? 'Tu as fait le tour des herbes hautes.' : 'Toute ton équipe est K.O. : trouve un Centre Pokémon.', run: () => { S.grass++; startBattle({ wild: rollWild() }); } },
+      { k: '~', label: `Fouiller les herbes hautes (${5 - S.grass} restantes)`, go: 'battle', if: () => S.grass < 5 && S.party.some(m => m.hp > 0), why: S.grass >= 5 ? 'Tu as fait le tour des herbes hautes.' : 'Toute ton équipe est K.O. : trouve un Centre Pokémon.', run: () => { S.grass++; startBattle({ wild: rollWild() }); } },
+      S.flags.GAEL ? null : { k: '⚔', label: 'Défier Gaël, un pêcheur qui s\'entraîne sur les rochers', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'gael' }) },
+      S.flags.SOURCE ? null : { k: '♥', label: 'Faire une pause à la source (soigne ton équipe, une fois)', go: 'c21', run: () => { S.flags.SOURCE = true; healAll(); }, res: [P('Une source d\'eau douce coule entre deux rochers. Tes Pokémon boivent, s\'ébrouent, et repartent comme neufs.')] },
       { k: 'd8', label: 'Reprendre le sentier (événement aléatoire)', go: 'event' }
-    ]
+    ].filter(Boolean)
   }),
   c22: () => ({
     chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'sentier', place: 'Sentier des Salicornes · les rochers', title: 'Un appel à l\'aide', sprite: 'Nosferapti',
@@ -836,9 +839,11 @@ const SC = {
     html: (S.fevN ? P(`Tu reprends ta marche entre les pins. ${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) : P('Le sentier serpente entre des pins immenses. Ici, la brume est moins épaisse, mais les bruits sont étranges : des craquements, des rires étouffés, le froissement de quelque chose qui flotte.')) +
       (S.fevN >= 2 ? P('Au loin, une fumée de cheminée monte entre les arbres. Quelqu\'un vit ici.') : ''),
     choices: [
-      { k: '~', label: `Fouiller les fougères (${2 - (S.grass2 || 0)} restantes)`, go: 'battle', if: () => (S.grass2 || 0) < 2 && S.party.some(m => m.hp > 0), why: (S.grass2 || 0) >= 2 ? 'Tu as fait le tour des fougères.' : 'Toute ton équipe est K.O.', run: () => { S.grass2 = (S.grass2 || 0) + 1; startBattle({ wild: rollWildForest(), bg: 'bois', where: 'des fougères' }); } },
+      { k: '~', label: `Fouiller les fougères (${4 - (S.grass2 || 0)} restantes)`, go: 'battle', if: () => (S.grass2 || 0) < 4 && S.party.some(m => m.hp > 0), why: (S.grass2 || 0) >= 4 ? 'Tu as fait le tour des fougères.' : 'Toute ton équipe est K.O.', run: () => { S.grass2 = (S.grass2 || 0) + 1; startBattle({ wild: rollWildForest(), bg: 'bois', where: 'des fougères' }); } },
+      S.flags.LOU ? null : { k: '⚔', label: 'Défier Lou, une campeuse installée près du ruisseau', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'lou' }) },
+      S.flags.RUISSEAU ? null : { k: '♥', label: 'Te reposer au bord du ruisseau (soigne ton équipe, une fois)', go: 'c32', run: () => { S.flags.RUISSEAU = true; healAll(); }, res: [P('Tu t\'assois sur une pierre plate. L\'eau chante, la brume se tient à distance. Quand tu te relèves, ton équipe a repris des forces.')] },
       (S.fevN || 0) < 2 ? { k: '?', label: 'T\'enfoncer dans le bois (événement de forêt)', go: 'fev' } : { k: '→', label: 'Suivre la fumée', go: 'c33' }
-    ]
+    ].filter(Boolean)
   }),
   c33: () => (passeurRumeur(), {
     chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · la cabane du Passeur', title: 'La cabane du Passeur',
@@ -1151,8 +1156,10 @@ Object.assign(SC, {
         { k: 'A', label: 'Passer au Centre Pokémon (soins gratuits)', go: 'c41', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll,
           res: [SAY('Infirmière', '« Avec le phare éteint, les bateaux ne rentrent plus. On n\'a jamais eu autant de blessés. »'), P('Ton équipe est soignée.')] },
         { k: 'B', label: 'Aller voir la Marchande', go: 'c41m' },
+        S.flags.YVON ? null : { k: '⚔', label: 'Défier Yvon, un vieux pêcheur qui s\'ennuie sur le quai', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'yvon' }) },
+        S.flags.CORENTIN_LIBRE && !S.flags.ARENE ? { k: '★', label: 'Accepter le match d\'honneur de Corentin, à l\'arène', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'corentin' }) } : null,
         { k: 'C', label: 'Monter vers le Grand Phare', go: 'c42' }
-      ] }; },
+      ].filter(Boolean) }; },
   c41m: () => { const amie = S.rep >= 4, ferme = S.rep <= -4;
     return {
       chapter: CH4, bg: 'port', time: 'nuit', place: 'Bourg-Lanterne · la boutique de la Marchande', title: 'La Marchande',
@@ -1220,16 +1227,16 @@ Object.assign(SC, {
         P('Un trousseau de clés pend à un clou, près de la porte. Ouvrir tous les cadenas prendra du temps.'),
       choices: [
         { k: 'A', label: 'Libérer tout le monde', go: 'c44', fx: { brume: 1, rep: 2 }, run: () => {
-          f.LIBERE_TOUS = f.YANN_SAUVE = f.PASSAGE = true; if (f.NELL_ENLEVEE) f.NELL_SAUVEE = true; addItem('superbonbon'); if (S.rep >= 6) f.SOULEVEMENT = true;
+          f.LIBERE_TOUS = f.YANN_SAUVE = f.PASSAGE = true; if (f.NELL_ENLEVEE) f.NELL_SAUVEE = true; addItem('superbonbon'); healAll(); if (S.rep >= 6) f.SOULEVEMENT = true;
           S.res = { html: P('Tu ouvres les cadenas un à un. Ça prend une éternité. Dehors, la brume s\'épaissit.') +
-            P('Un vieux pêcheur te glisse un Super Bonbon dans la main : « Je l\'avais caché pour mon Pokémon. Prends-le. »') +
+            P('Un vieux pêcheur te glisse un Super Bonbon dans la main : « Je l\'avais caché pour mon Pokémon. Prends-le. »') + P('Une ancienne infirmière du Centre, prisonnière elle aussi, soigne ton équipe avec ce qu\'elle trouve dans les caisses des Veilleurs.') +
             (f.SOULEVEMENT ? P('Les prisonniers ne s\'enfuient pas. Ils connaissent ton nom, ils savent ce que tu as fait sur la route. Ils remontent vers le port, réveillent leurs voisins, et bientôt tout Bourg-Lanterne est dehors. <b>Les habitants occupent le port.</b>') : P('Les prisonniers s\'enfuient dans la nuit, chacun vers sa maison.')) +
             SAY('Yann', '« Écoute. Dans la Grotte des Murmures, il y a un passage que les Veilleurs ne connaissent pas. Donne ta main. »') + P('Il dessine le chemin au charbon, sur ta paume.'), go: 'c44' };
           return 'res'; } },
         { k: 'B', label: f.NELL_ENLEVEE ? 'Libérer seulement Yann et Nell' : 'Libérer seulement Yann', go: 'c44', run: () => {
-          f.YANN_SAUVE = f.PASSAGE = true; if (f.NELL_ENLEVEE) f.NELL_SAUVEE = true; addItem('superbonbon');
+          f.YANN_SAUVE = f.PASSAGE = true; if (f.NELL_ENLEVEE) f.NELL_SAUVEE = true; addItem('superbonbon'); healAll();
           S.res = { html: P('Tu ouvres un cadenas, deux au plus. Les autres te regardent faire. Personne ne dit rien, et c\'est pire.') +
-            SAY('Yann', '« Tiens. Je l\'ai volé aux Veilleurs, un Super Bonbon. Et écoute : dans la Grotte des Murmures, il y a un passage qu\'ils ne connaissent pas. Donne ta main. »') + P('Il dessine le chemin au charbon, sur ta paume.'), go: 'c44' };
+            SAY('Yann', '« Tiens. Je l\'ai volé aux Veilleurs, un Super Bonbon. Et écoute : dans la Grotte des Murmures, il y a un passage qu\'ils ne connaissent pas. Donne ta main. »') + P('Il dessine le chemin au charbon, sur ta paume.') + P('Pendant que tu ouvres les cadenas, Yann soigne ton équipe avec la trousse des gardes.'), go: 'c44' };
           return 'res'; } }
       ] }; },
   c44: () => ({
@@ -1466,10 +1473,21 @@ function sceneLabel(st) {
    Un combat peut être en 1 contre 1, 1 contre 2 ou en duo (toi + un allié contre deux). */
 let B = null;
 const newSt = () => ({ atk: 1, def: 1, acc: 1 });
+/* Équilibrage : les adversaires se calent sur le niveau de ton équipe (plancher et plafond autour du niveau prévu). */
+const refLvl = () => Math.max(...S.party.map(m => m.lvl));
+function setLvl(m, lvl) { if (lvl === m.lvl) return; m.lvl = lvl; m.hp = maxHp(m); Object.entries(SPECIES[m.sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv) && m.moves.length < 4) m.moves.push(mv); }); }
+function scaleFoes(T, arr) {
+  if (T && T.fixed) return; const ref = refLvl();
+  if (!T) { arr.forEach(m => setLvl(m, Math.min(m.lvl + 4, Math.max(m.lvl, ref - 2 + Math.floor(Math.random() * 2))))); return; }
+  const top = Math.max(...arr.map(m => m.lvl)), off = T.off === undefined ? -2 : T.off;
+  arr.forEach(m => setLvl(m, Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
+}
 function startBattle(o) {
   const T = o.trainer ? TRAINERS[o.trainer] : null;
   const team = T && T.team ? T.team() : null, fm = team ? [team[0]] : T ? [].concat(T.mon()) : [o.wild];
+  scaleFoes(T, team || fm);
   const al = T && T.ally ? T.ally() : null;
+  if (al && !T.fixed) setLvl(al.m, Math.max(al.m.lvl, refLvl() - 1));
   S.bret = S.scene;
   B = { trainer: T, foes: fm.map((m, i) => ({ id: 'f' + i, m, st: newSt(), ai: 0 })), ally: al ? { id: 'al', m: al.m, name: al.name, who: al.who, loyal: al.loyal, st: newSt() } : null,
     st: { me: newSt() }, log: [], busy: false, over: false, endured: false, menu: 'moves', target: 0, bg: T ? T.bg : (o.bg || 'sentier'), ret: o.ret || S.scene };
@@ -1494,7 +1512,7 @@ const TRAINERS = {
     ally: () => S.mael >= 1 ? { name: 'Maël', who: 'MAËL', m: mkMon(rivalPk(), 6), loyal: S.mael >= 2 ? 1 : 0.8 } : null,
     end: r => { S.flags.CAMP_GAGNE = r === 'win'; S.flags.CAMP_DUO = S.mael >= 1; if (r !== 'win') halfHp(); fx({ alerte: 1 }); go('c25b'); } },
   mael: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël', title: 'Combat contre Maël', bg: 'labo', xp: 45, loseXp: 0,
-    mon: () => mkMon(rivalPk(), 4), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
+    fixed: true, mon: () => mkMon(rivalPk(), 4), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
   veilleur: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Combat · Patrouille grise', title: 'Combat contre un Veilleur', bg: 'sentier', xp: 30, loseXp: 0,
     team: () => [mkMon('Nosferapti', 5), mkMon('Rattata', 4)], end: r => {
       if (r === 'win') { fx({ alerte: 1 }); S.res = { html: P('Le Nosferapti s\'écrase dans les herbes. Les deux Veilleurs le rappellent et reculent en jurant.') + SAY('Veilleur', '« On se reverra, gamin. Et la prochaine fois, on sera plus nombreux. »') + P('Ils se souviendront de ton visage.'), go: 'c22' }; }
@@ -1513,13 +1531,25 @@ const TRAINERS = {
           P('Sur la jetée, Corentin la serre contre lui, puis se tourne vers toi.') + SAY('Corentin', '« La Clé du Grand Phare, mon Badge Marée, et une Pierre Eau. Tu les as bien gagnés. La porte est ouverte. »'), go: 'c43' }; go('__res'); return; }
       halfHp(); S.flags.CORENTIN_TENTE = true; fx({ alerte: 2 });
       S.res = { html: P('Le geôlier te jette dehors. Tu entends Annaïg crier derrière la porte, puis plus rien. Toute la jetée a vu la bagarre.'), go: 'c42' }; go('__res'); } },
-  brask: { name: 'Brask', who: 'BRASK', chap: 'Combat à enjeu · Brask', title: 'Combat contre Brask', bg: 'phare', xp: 60, loseXp: 10,
-    team: () => [mkMon('Gravalanch', 10), mkMon('Nosferalto', 10)], end: r => {
+  brask: { name: 'Brask', who: 'BRASK', chap: 'Combat à enjeu · Brask', title: 'Combat contre Brask', bg: 'phare', xp: 60, loseXp: 10, off: -2,
+    team: () => [mkMon('Gravalanch', 8), mkMon('Nosferalto', 10)], end: r => {
       if (r === 'win') { go('c44b'); return; }
       halfHp(); if (!S.flags.CAGE) { S.alerte = 4; go('c44'); return; } S.flags.BRASK_AIDE = true; go('c44b'); } },
-  mael2: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël en gris', title: 'Combat contre Maël', bg: 'phare', xp: 60, loseXp: 10,
+  mael2: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël en gris', title: 'Combat contre Maël', bg: 'phare', xp: 60, loseXp: 10, off: -2,
     team: () => [mkMon('Roucoups', 9), mkMon(EVO[rivalPk()].to, 11)], end: r => { S.flags.MAEL_VEILLEUR = true; if (r !== 'win') halfHp();
       S.res = { html: (r === 'win' ? P('Maël rappelle son Pokémon, les mâchoires serrées.') : P('Tu t\'effondres contre la rambarde. Maël ne t\'achève pas.')) + SAY('Maël', '« Ça ne change rien. Elle m\'attend au Pic. »') + P('Il disparaît par l\'escalier de service.'), go: 'c46' }; go('__res'); } },
+  gael: { name: 'Gaël', who: 'PÊCHEUR GAËL', chap: 'Combat facultatif · Les rochers', title: 'Combat contre Gaël', bg: 'sentier', xp: 30, loseXp: 8,
+    team: () => [mkMon('Kokiyas', 5), mkMon('Krabby', 5)], end: r => { S.flags.GAEL = true; if (r === 'win') { S.money += 150; toast('+150 P$'); } else halfHp();
+      S.res = { html: r === 'win' ? SAY('Gaël', '« Bien joué ! Tiens, pour ta route. Et méfie-toi de la grève quand la cloche sonne. »') : SAY('Gaël', '« Pas mal, pour un début. Repose-toi un peu avant de repartir. »'), go: 'c21' }; go('__res'); } },
+  lou: { name: 'Lou', who: 'CAMPEUSE LOU', chap: 'Combat facultatif · Le ruisseau', title: 'Combat contre Lou', bg: 'bois', xp: 40, loseXp: 10,
+    team: () => [mkMon('Miaouss', 7), mkMon('Nidorina', 8)], end: r => { S.flags.LOU = true; if (r === 'win') { S.money += 200; toast('+200 P$'); } else halfHp();
+      S.res = { html: r === 'win' ? SAY('Lou', '« Ouah. Tu vas au phare, c\'est ça ? Alors tu en auras besoin. » Elle te donne 200 P$.') : SAY('Lou', '« Le bois rend les gens prudents. Tu apprendras. »'), go: 'c32' }; go('__res'); } },
+  yvon: { name: 'Yvon', who: 'PÊCHEUR YVON', chap: 'Combat facultatif · Le quai', title: 'Combat contre Yvon', bg: 'port', xp: 50, loseXp: 10,
+    team: () => [mkMon('Têtarte', 9), mkMon('Krabby', 9)], end: r => { S.flags.YVON = true; if (r === 'win') { S.money += 250; toast('+250 P$'); } else halfHp();
+      S.res = { html: r === 'win' ? SAY('Yvon', '« Ça faisait des semaines que je n\'avais pas eu un vrai combat. Merci, petit. »') : SAY('Yvon', '« Hé hé. Le vieil Yvon a encore de beaux restes. »'), go: 'c41' }; go('__res'); } },
+  corentin: { name: 'Corentin', who: 'CHAMPION CORENTIN', chap: 'Match d\'honneur · Arène de Bourg-Lanterne', title: 'Combat contre Corentin', bg: 'port', xp: 70, loseXp: 15, off: -1,
+    team: () => [mkMon('Stari', 10), mkMon('Staross', 11)], end: r => { S.flags.ARENE = true; if (r === 'win') { S.money += 400; toast('+400 P$'); } else halfHp();
+      S.res = { html: r === 'win' ? SAY('Corentin', '« Je n\'avais pas perdu depuis deux ans. Ma sœur avait raison sur toi. »') + P('Il te remet 400 P$, le prix de l\'arène.') : SAY('Corentin', '« Tu as du cran. Reviens me voir quand tout ça sera fini. »'), go: 'c41' }; go('__res'); } },
   fantos: { name: 'La nuée', who: 'FANTOMINUS', chap: 'Combat à enjeu · L\'assaut des Fantominus', title: 'L\'assaut des Fantominus', bg: 'bois', xp: 50, loseXp: 0,
     mon: () => S.flags.NELL_ENLEVEE ? [mkMon('Fantominus', 6)] : [mkMon('Fantominus', 6), mkMon('Fantominus', 5)],
     ally: () => S.flags.NELL_SUIT && !S.flags.NELL_ENLEVEE ? { name: 'Nell', who: 'NELL', m: mkMon('Têtarte', 6), loyal: 1 } : null,
@@ -1537,9 +1567,9 @@ function attack(aU, dU, mvName) {
   const tired = a.hp < maxHp(a) * 0.25, acc = (m.a || 100) * (aSt.acc || 1) - (tired ? 10 : 0) + (aU.id === 'me' && a === lead() && S.lien >= 6 ? 5 : 0), r = Math.random() * 100;
   if (r >= acc) { out[0] = { log: tired && r < acc + 10 ? `${mname(a)} est trop épuisé… son attaque échoue.` : `${mname(a)} utilise ${mvName}… mais rate sa cible !` }; return out; }
   if (m.fx === 'slp') { if (d.status) out.push({ log: 'Mais cela échoue…' }); else { d.status = 'slp'; d.sleep = 1 + Math.floor(Math.random() * 3); out.push({ log: `${mname(d)} s'endort !` }, { redraw: true }); } return out; }
-  if (m.fx === 'acc') { dSt.acc = Math.max(0.6, (dSt.acc || 1) * 0.85); out.push({ log: `La précision de ${mname(d)} baisse.` }); return out; }
-  if (m.fx === 'atk') { dSt.atk = Math.max(0.5, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
-  if (m.fx === 'def') { dSt.def = Math.max(0.5, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
+  if (m.fx === 'acc') { dSt.acc = Math.max(0.7, (dSt.acc || 1) * 0.85); out.push({ log: `La précision de ${mname(d)} baisse.` }); return out; }
+  if (m.fx === 'atk') { dSt.atk = Math.max(0.67, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
+  if (m.fx === 'def') { dSt.def = Math.max(0.67, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
   /* Les attaques Normal ne touchent pas les Pokémon Spectre. */
   if (m.t === 'Normal' && SPECIES[d.sp].type === 'Spectre') { out.push({ log: `Ça n'affecte pas ${mname(d)}… L'attaque passe à travers lui.` }); return out; }
   const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = m.t === 'Normal' || m.t === 'Poison' || m.t === 'Spectre' ? 1 : mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
@@ -1592,7 +1622,7 @@ function drawFighters() {
   $('#arena').innerHTML = B.duo ? `<div class="duo">${foes}</div><div class="duo">${mine}</div>` : foes + mine;
 }
 function scrollLog() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
-function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : 'Baisse la défense'; }
+function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : m.fx === 'slp' ? 'Endort l\'adversaire · précision ' + (m.a || 100) + ' %' : 'Baisse la défense'; }
 function drawActions() {
   const a = $('#act'), dis = B.busy ? 'disabled' : '';
   if (B.over) { a.innerHTML = `<div class="choices"><button class="choice" type="button" id="bEnd"><span class="k">→</span><span>Continuer</span></button></div>`; $('#bEnd').addEventListener('click', endBattle); $('#bEnd').focus(); return; }
@@ -1705,8 +1735,14 @@ async function doRun() {
   turn([{ log: 'Impossible de fuir !' }]);
 }
 async function gainXp(amount) {
-  const m = me(); m.xp += amount;
-  await play([{ log: `${mname(m)} gagne ${amount} points d'expérience.` }, { redraw: true }]);
+  amount = Math.round(amount * 1.25);
+  await addXp(me(), amount, true);
+  const rest = S.party.filter(x => x !== me() && x.hp > 0), half = Math.max(1, Math.round(amount / 2));
+  if (rest.length) { await play([{ log: `Multi Exp : le reste de l'équipe reçoit ${half} points.` }]); for (const x of rest) await addXp(x, half, false); }
+}
+async function addXp(m, amount, say) {
+  m.xp += amount;
+  if (say) await play([{ log: `${mname(m)} gagne ${amount} points d'expérience.` }, { redraw: true }]);
   while (m.xp >= xpNeed(m.lvl)) {
     m.xp -= xpNeed(m.lvl); m.lvl++; m.hp = Math.min(maxHp(m), m.hp + 2);
     await play([{ log: `${mname(m)} monte au niveau ${m.lvl} !` }, { redraw: true }]);
