@@ -131,6 +131,16 @@ textarea { font-family: var(--pixel); font-size: 12px; min-height: 90px; resize:
 .duo .fighter, .duo .fighter.me { grid-template-columns: 1fr; padding: 8px; }
 .duo .fighter b { font-size: 16px; }
 .fighter.down { opacity: .45; }
+.say .pt { width: 30px; height: 30px; image-rendering: pixelated; vertical-align: middle; margin-right: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--deep); }
+.carnet-h { font-size: 15px; margin: 16px 0 6px; }
+.carnet { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .carnet li { color: var(--muted); } .carnet li.ok { color: var(--ink); } .carnet small { display: block; color: var(--muted); font-size: 12px; margin-left: 18px; }
+.dex { margin-top: 14px; } .dexgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.dexcell { border: 1px solid var(--line); border-radius: 4px; padding: 6px 4px; text-align: center; background: var(--deep); } .dexcell .sprite { width: 40px; height: 40px; } .dexcell small { display: block; font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
+.dexcell.got small { color: var(--lamp); } .dexcell.unk .sprite { filter: brightness(0) opacity(.5); }
+.typefx { animation: typefx .5s ease-out; } @keyframes typefx { 0% { box-shadow: 0 0 0 0 var(--fxc); } 40% { box-shadow: 0 0 22px 4px var(--fxc); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.enter .scenery { animation: scenein .6s ease both; } .enter h2, .enter .place { animation: rise .5s ease both; }
+@keyframes scenein { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } } @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .typefx, .enter .scenery, .enter h2, .enter .place { animation: none; } }
 .stchip { font-family: var(--pixel); font-size: 9px; padding: 1px 5px; border-radius: 3px; margin-left: 6px; vertical-align: middle; color: #10161a; }
 .st-psn { background: #b98ad6; } .st-brl { background: var(--ember); } .st-par { background: var(--lamp); } .st-slp { background: var(--fog); }
 .evo-anim { display: flex; justify-content: center; margin: 6px 0 10px; } .evo-anim .sprite { animation: evoglow 1.1s ease-in-out infinite alternate; }
@@ -203,6 +213,10 @@ dialog::backdrop { background: rgba(5,9,11,.7); }
   <div class="panel-h"><h2 id="mapTitle">Péninsule d'Aurelle</h2><button class="btn" type="button" data-close>Fermer</button></div>
   <div class="map" id="mapBody"></div>
 </dialog>
+<dialog id="dlgCarnet" aria-labelledby="carnetTitle">
+  <div class="panel-h"><h2 id="carnetTitle">Carnet des fins</h2><button class="btn" type="button" data-close>Fermer</button></div>
+  <div id="carnetBody"></div>
+</dialog>
 <dialog id="dlgSave" aria-labelledby="saveTitle">
   <div class="panel-h"><h2 id="saveTitle">Sauvegardes</h2><button class="btn" type="button" data-close>Fermer</button></div>
   <p class="note">La partie se sauvegarde toute seule à chaque scène dans ce navigateur.</p>
@@ -225,9 +239,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AUTO = 'aurelle.auto', SLOT = n => 'aurelle.slot' + n;
+const MEM = {};
 const store = {
-  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return MEM[k] ? JSON.parse(MEM[k]) : null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { MEM[k] = JSON.stringify(v); return false; } }
 };
 
 /* ================= Sprites pixel ================= */
@@ -439,6 +454,16 @@ function note(f, g, dur, type) {
   o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn); gn.connect(SND.master); gn.connect(SND.echo); o.start(t); o.stop(t + dur + 0.1);
 }
+const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6' };
+/* Petits sons de combat (seulement si le son est activé) */
+function sfx(kind) {
+  if (!SND.on || !SND.ctx) return;
+  try {
+    const seq = { hit: [[150, .07, .14, 'square']], super: [[220, .06, .12, 'sawtooth'], [330, .05, .16, 'sawtooth']], ko: [[330, .05, .25, 'triangle'], [220, .05, .3, 'triangle'], [130, .05, .45, 'triangle']],
+      heal: [[523, .04, .2, 'sine'], [659, .04, .2, 'sine'], [784, .04, .3, 'sine']], ball: [[880, .03, .08, 'square']], evo: [[523, .04, .25, 'triangle'], [659, .04, .25, 'triangle'], [784, .04, .25, 'triangle'], [1046, .05, .5, 'triangle']] }[kind] || [];
+    seq.forEach(([f, g, d, t], i) => setTimeout(() => SND.on && note(f, g, d, t), i * 110));
+  } catch (e) {}
+}
 function bell() { if (!SND.on) return; note(523.25, 0.06, 3, 'sine'); note(1046.5, 0.025, 2.2, 'sine'); setTimeout(() => SND.on && note(523.25, 0.05, 3, 'sine'), 900); }
 $('#btnSound').addEventListener('click', () => {
   try {
@@ -488,7 +513,8 @@ SCENERY.camp = () => `<rect width="720" height="170" fill="#0c1218"/><rect y="96
     <circle cx="360" cy="140" r="110" fill="var(--ember)" opacity=".08"/><path d="M335 150 L385 150" stroke="var(--wood)" stroke-width="7"/><path d="M342 150 Q352 112 362 132 Q370 104 380 150 Z" fill="var(--ember)"/><path d="M352 150 Q360 128 366 140 Q372 126 374 150 Z" fill="var(--lamp)"/>
     <path d="M250 150 l12 -46 l14 0 l12 46 Z" fill="#1d2a33"/><circle cx="269" cy="96" r="9" fill="#1d2a33"/><path d="M440 150 l12 -46 l14 0 l12 46 Z" fill="#1d2a33"/><circle cx="459" cy="96" r="9" fill="#1d2a33"/>
     <path d="M520 150 l8 -30 l12 0 l8 30 Z" fill="#3a2a22"/><circle cx="534" cy="114" r="7" fill="#3a2a22"/>${fogBand(90, .5)}`;
-const scenery = k => `<div class="scenery" aria-hidden="true"><svg viewBox="0 0 720 170" preserveAspectRatio="xMidYMid slice">${SCENERY[k]()}</svg></div>`;
+const TIMES = { nuit: ['#0a1030', .45], aube: ['#f0a060', .16], soir: ['#e0733f', .2] };
+const scenery = (k, time) => `<div class="scenery" aria-hidden="true"><svg viewBox="0 0 720 170" preserveAspectRatio="xMidYMid slice">${SCENERY[k]()}${TIMES[time] ? `<rect width="720" height="170" fill="${TIMES[time][0]}" opacity="${TIMES[time][1]}"/>` : ''}</svg></div>`;
 
 /* ================= Carte ================= */
 const NODES = [
@@ -496,23 +522,62 @@ const NODES = [
   { id: 'ferlune', n: 'Bois de Ferlune', x: 176, y: 96 }, { id: 'bourg', n: 'Bourg-Lanterne', x: 250, y: 150 },
   { id: 'grotte', n: 'Grotte des Murmures', x: 282, y: 92 }, { id: 'pic', n: 'Pic Givrin', x: 316, y: 44 }
 ];
+const DEXZONES = [
+  { n: 'Ton starter', node: 'bruine', sp: ['Bulbizarre', 'Salamèche', 'Carapuce'] },
+  { n: 'Sentier des Salicornes', node: 'sentier', sp: ['Roucool', 'Rattata', 'Nidoran♀', 'Nidoran♂', 'Kokiyas', 'Krabby', 'Miaouss', 'Caninos', 'Nosferapti'] },
+  { n: 'Bois de Ferlune', node: 'ferlune', sp: ['Rattata', 'Roucool', 'Nidoran♀', 'Nidoran♂', 'Miaouss', 'Fantominus', 'Têtarte'] },
+  { n: 'Évolutions', node: 'bruine', sp: ['Herbizarre', 'Reptincel', 'Carabaffe', 'Roucoups', 'Rattatac', 'Nidorina', 'Nidorino', 'Nosferalto', 'Spectrum', 'Ectoplasma', 'Crustabri', 'Tartard', 'Arcanin'] }
+];
+function dexHTML() {
+  const d = S.dex || { seen: {}, caught: {} }, caught = sp => d.caught[sp] || S.party.some(m => m.sp === sp), seen = sp => d.seen[sp] || caught(sp);
+  const all = [...new Set(DEXZONES.flatMap(z => z.sp))];
+  return `<div class="dex"><h3 class="carnet-h">Pokédex · ${all.filter(seen).length} vus · ${all.filter(caught).length} capturés</h3>` +
+    DEXZONES.filter(z => S.visited.includes(z.node)).map(z => `<p class="note" style="margin:10px 0 6px">${z.n} · ${z.sp.filter(caught).length}/${z.sp.length}</p><div class="dexgrid">${z.sp.map(sp => seen(sp)
+      ? `<div class="dexcell ${caught(sp) ? 'got' : ''}" title="${esc(sp)}">${spr(sp)}<small>${esc(sp)}${caught(sp) ? ' ●' : ''}</small></div>`
+      : `<div class="dexcell unk" title="Inconnu">${spr(sp)}<small>???</small></div>`).join('')}</div>`).join('') + '</div>';
+}
 const SCENE_NODE = id => (['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin', 'suite'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
 function renderMap() {
   const cur = SCENE_NODE(S.scene === '__res' ? (S.res && S.res.go) || 'p1' : S.scene);
   const path = NODES.map((n, i) => (i ? 'L' : 'M') + n.x + ' ' + n.y).join(' ');
+  const dexH = dexHTML();
   $('#mapBody').innerHTML = `<p class="note">Les lieux s'allument quand tu les découvres.</p><svg viewBox="0 0 360 230" role="img" aria-label="Carte de la péninsule d'Aurelle">
     <rect width="360" height="230" fill="var(--sea-deep)"/>
     <path d="M10 230 L18 170 Q40 150 70 152 Q110 120 140 84 Q170 60 210 66 Q250 40 290 20 Q330 10 352 30 L350 100 Q330 140 300 168 Q270 200 220 196 Q170 210 120 230 Z" fill="#243a2c" stroke="var(--fog)" stroke-opacity=".3"/>
     <path d="M296 54 L316 26 L338 58 Z" fill="var(--rock)"/><path d="M310 34 L316 26 L322 35 Z" fill="var(--fog)"/>
     <path d="${path}" fill="none" stroke="var(--fog)" stroke-opacity=".4" stroke-dasharray="4 4"/>
     ${NODES.map(n => { const seen = S.visited.includes(n.id), here = n.id === cur; return `<g>${here ? `<circle class="pulse" cx="${n.x}" cy="${n.y}" r="11" fill="var(--lamp)" opacity=".4"/>` : ''}<circle cx="${n.x}" cy="${n.y}" r="5" fill="${seen ? 'var(--lamp)' : 'var(--rock)'}" stroke="var(--night)" stroke-width="2"/><text x="${n.x + (n.x > 260 ? -9 : 9)}" y="${n.y - 8}" text-anchor="${n.x > 260 ? 'end' : 'start'}" font-family="Silkscreen, monospace" font-size="9" fill="${seen ? 'var(--ink)' : 'var(--muted)'}">${seen ? esc(n.n) : '???'}</text></g>`; }).join('')}
-  </svg>`;
+  </svg>${dexH}`;
 }
 $('#btnMap').addEventListener('click', () => { renderMap(); $('#dlgMap').showModal(); });
 
 /* ================= Texte ================= */
 const P = s => `<p>${s}</p>`;
-const SAY = (who, s) => `<p class="say ${who.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}"><span class="who">${esc(who)}</span>${s}</p>`;
+/* Portraits pixel des personnages (12×12) */
+const FACE = {
+  court: ['...HHHHHH...', '..HHHHHHHH..', '.HHHHHHHHHH.', '.HHssssssHH.', '.HssssssssH.', '.HskssssksH.', '..ssssssss..', '..sssmmsss..', '...ssssss...', '..CCCCCCCC..', '.CCCCCCCCCC.', 'CCCCCCCCCCCC'],
+  long: ['...HHHHHH...', '..HHHHHHHH..', '.HHHHHHHHHH.', '.HHssssssHH.', '.HssssssssH.', '.HskssssksH.', '.HssssssssH.', '.HsssmmsssH.', '.HHssssssHH.', '.HCCCCCCCCH.', '.CCCCCCCCCC.', 'CCCCCCCCCCCC'],
+  barbe: ['....HHHH....', '..HHHHHHHH..', '.HHssssssHH.', '.HssssssssH.', '.HssssssssH.', '.HskssssksH.', '..ssssssss..', '..sWWmmWWs..', '...WWWWWW...', '..CCWWWWCC..', '.CCCCCCCCCC.', 'CCCCCCCCCCCC'],
+  capuche: ['...HHHHHH...', '..HHHHHHHH..', '.HHHHHHHHHH.', '.HHssssssHH.', 'HHssssssssHH', 'HHskssssksHH', 'HHssssssssHH', 'HHHssssssHHH', 'HHHHssssHHHH', '.HHHHHHHHHH.', '.CCCCCCCCCC.', 'CCCCCCCCCCCC']
+};
+const PEOPLE = {
+  odile: ['long', { H: '#dcdcdc', s: '#e8c4a0', C: '#7a3b4a' }], mael: ['court', { H: '#5a3a22', s: '#d9a77a', C: '#e0733f' }], nell: ['long', { H: '#c4612e', s: '#f0c8a0', C: '#79c08a' }],
+  marrec: ['court', { H: '#4a4a4a', s: '#e0b890', C: '#e9e4dc' }], loic: ['court', { H: '#e8c060', s: '#e8b890', C: '#3b63b0' }], passeur: ['barbe', { H: '#cfcfcf', W: '#ececec', s: '#d9b08a', C: '#5a4a38' }],
+  armand: ['barbe', { H: '#cfcfcf', W: '#ececec', s: '#d9b08a', C: '#5a4a38' }], veilleur: ['capuche', { H: '#6b7280', s: '#2a2f36', k: '#e9d36b', m: '#2a2f36', C: '#4b5260' }],
+  marchande: ['long', { H: '#3a2a20', s: '#d9a77a', C: '#8a6fc0' }], aubergiste: ['barbe', { H: '#8a5a30', W: '#8a5a30', s: '#e0b890', C: '#a8683a' }], ramasseuse: ['long', { H: '#7a6a5a', s: '#d9a77a', C: '#26392a' }],
+  pecheur: ['barbe', { H: '#9a9a9a', W: '#bdbdbd', s: '#d0a070', C: '#e9c23b' }], colporteur: ['court', { H: '#2a2a2a', s: '#c99a70', C: '#6b5a3e' }], infirmiere: ['long', { H: '#e07aa0', s: '#f0c8a0', C: '#f2f2f2' }],
+  bucheron: ['barbe', { H: '#6a3a1a', W: '#6a3a1a', s: '#d9a07a', C: '#a03a2a' }], moi: ['court', { H: '#2e2a26', s: '#e0b890', C: '#4a7fd0' }]
+};
+const faceCache = {};
+function faceURL(key) {
+  if (faceCache[key] !== undefined) return faceCache[key];
+  const [t, pal] = PEOPLE[key], P2 = Object.assign({ k: '#1a2226', m: '#a0504d', W: '#ececec' }, pal), c = document.createElement('canvas'); c.width = 12; c.height = 12;
+  const x = c.getContext('2d'); FACE[t].forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch !== '.' && P2[ch]) { x.fillStyle = P2[ch]; x.fillRect(xx, yy, 1, 1); } }));
+  try { faceCache[key] = c.toDataURL(); } catch (e) { faceCache[key] = ''; }
+  return faceCache[key];
+}
+const SAY = (who, s) => { const key = who.toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''), pk2 = PEOPLE[key] ? key : (S && who === S.name ? 'moi' : null), url = pk2 ? faceURL(pk2) : '';
+  return `<p class="say ${key}">${url ? `<img class="pt" alt="" src="${url}">` : ''}<span class="who">${esc(who)}</span>${s}</p>`; };
 let typing = null;
 function typeIn(box, done) {
   if (REDUCED) { done(); return; }
@@ -685,13 +750,13 @@ const SC = {
     choices: [
       { k: 'A', label: 'Le soigner (Baie Oran ou Potion)', go: 'c25', if: () => hasItem('baie') || hasItem('potion'), why: 'Il te faudrait une Baie Oran ou une Potion', run: () => { useItem(hasItem('baie') ? 'baie' : 'potion'); fx({ rep: 1 }); addItem('baie'); S.flags.KRABBY_SOIGNE = true; },
         res: [P('Tu remets le Krabby sur ses pattes et soignes sa pince. Il claque deux fois des pinces, puis file vers la mer.'), SAY('Ramasseuse', '« C\'est bien, ça. Tiens, une baie pour la route. Au bourg, ça se saura. »')] },
-      { k: 'B', label: 'Le capturer pendant qu\'il est sans défense', go: 'c25', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball et une place dans l\'équipe', run: () => { useItem('ball'); const k = mkMon('Krabby', 5); k.hp = Math.floor(maxHp(k) / 3); S.party.push(k); toast('Krabby rejoint ton équipe.'); fx({ rep: -1 }); },
+      { k: 'B', label: 'Le capturer pendant qu\'il est sans défense', go: 'c25', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball et une place dans l\'équipe', run: () => { useItem('ball'); const k = mkMon('Krabby', 5); k.hp = Math.floor(maxHp(k) / 3); S.party.push(k); dexCatch('Krabby'); toast('Krabby rejoint ton équipe.'); fx({ rep: -1 }); },
         res: [P('Clic. Krabby est à toi, blessé mais à toi.'), SAY('Ramasseuse', '« Capturer une bête blessée… Belle mentalité. »')] },
       { k: 'C', label: 'Le laisser là et continuer', go: 'c25' }
     ]
   }),
   c25: () => ({
-    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', place: 'Une crique, à la nuit tombée', title: 'Le feu de camp',
+    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', time: 'nuit', place: 'Une crique, à la nuit tombée', title: 'Le feu de camp',
     html: P('Le soir tombe. En contrebas, un feu de camp. Tu reconnais la silhouette de Maël, assis sur un rocher. En face de lui, deux Veilleurs masqués.') +
       SAY('Veilleur', '« Ton père a perdu son bateau. Nous, on peut lui en racheter un. Il suffit de nous rendre quelques services, petit. »') + P('Maël fixe le feu. Il hésite.'),
     choices: [
@@ -703,7 +768,7 @@ const SC = {
     ]
   }),
   c25b: () => ({
-    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', place: 'Une crique, à la nuit tombée', title: 'Maël',
+    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', time: 'nuit', place: 'Une crique, à la nuit tombée', title: 'Maël',
     html: (S.flags.CAMP_GAGNE ? P(S.flags.CAMP_DUO ? 'Côte à côte, Maël et toi avez tenu. Les Veilleurs rappellent leurs Pokémon et disparaissent dans la nuit en jurant.' : 'Les Veilleurs rappellent leurs Pokémon et disparaissent dans la nuit en jurant.') : P(`${pk()} tombe. Maël se lève d\'un bond et envoie ${rivalPk()} dans la mêlée. Les Veilleurs, à deux contre deux, préfèrent s\'éclipser.`)) +
       P('Maël se rassoit près du feu, les mains tendues vers les flammes.') + SAY('Maël', '« J\'allais pas accepter. Enfin… je crois pas. »'),
     choices: [
@@ -712,7 +777,7 @@ const SC = {
     ]
   }),
   c26: () => ({
-    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', place: 'Une crique, à l\'aube', title: 'Nell te rattrape',
+    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', time: 'aube', place: 'Une crique, à l\'aube', title: 'Nell te rattrape',
     html: P('À l\'aube, des pas précipités sur les galets. Nell, essoufflée, son Têtarte dans les bras.') + SAY('Nell', '« J\'ai suivi le sentier toute la nuit. Je veux venir chercher Yann avec toi ! »'),
     choices: [
       { k: 'A', label: 'L\'emmener', go: 'c27', flag: 'NELL_SUIT', res: [P('Nell pousse un cri de joie. Son Têtarte gonfle le ventre, très sérieux.'), P('Tu as l\'impression d\'avoir pris une décision qui pèsera lourd.')] },
@@ -720,12 +785,12 @@ const SC = {
     ]
   }),
   c27: () => (bouche(), {
-    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'centre', place: 'Ferlune-l\'Orée · l\'auberge du hameau', title: 'On parle de toi',
+    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'centre', time: 'soir', place: 'Ferlune-l\'Orée · l\'auberge du hameau', title: 'On parle de toi',
     html: P('Ferlune-l\'Orée, le dernier hameau avant le bois. Au loin, on devine la silhouette éteinte du Grand Phare de Bourg-Lanterne. Devant l\'auberge, les gens se taisent quand tu passes, puis chuchotent.') + rumeursBourg() + aubergeTxt(),
     choices: auberge()
   }),
   c31: () => ({
-    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · l\'orée', title: 'L\'orée dans la brume',
+    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', time: 'aube', place: 'Bois de Ferlune · l\'orée', title: 'L\'orée dans la brume',
     html: P('Au bout du hameau commence le Bois de Ferlune. La brume grise y est si épaisse que tu ne vois plus tes pieds.') + P(`Des voix appellent ton prénom. « ${esc(S.name)}… ${esc(S.name)}… » Elles viennent de partout à la fois.`) + P(`${pk()} se colle contre ta jambe.`),
     choices: [
       { k: 'A', label: starter() === 'Salamèche' ? 'Avancer à la lueur de la flamme de Salamèche' : 'Allumer la Lanterne et avancer', go: 'c32', if: () => starter() === 'Salamèche' || hasItem('lanterne'), why: 'Il te faudrait une lumière (la Lanterne, ou un Salamèche)',
@@ -775,7 +840,7 @@ const SC = {
   c34: () => {
     const nell = S.flags.NELL_SUIT && !S.flags.NELL_ENLEVEE;
     return {
-      chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · le chemin du retour', title: 'L\'assaut des Fantominus', sprite: 'Fantominus',
+      chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', time: 'soir', place: 'Bois de Ferlune · le chemin du retour', title: 'L\'assaut des Fantominus', sprite: 'Fantominus',
       html: P('Tu as à peine quitté la cabane que la brume se met à rire. Des dizaines d\'yeux violets s\'allument entre les arbres, et une nuée de Fantominus fond sur vous.') +
         (nell ? P(`Deux d'entre eux foncent droit sur Nell. Deux autres sur ${pk()}. Tu n'as le temps de protéger qu'un seul des deux.`) : P(`Deux Fantominus se détachent de la nuée et foncent sur ${pk()}.`)),
       choices: nell ? [
@@ -814,7 +879,7 @@ const SC = {
         { k: 'A', label: 'Le laisser évoluer', go: S.evoRet, run: () => { const from = m.sp; m.sp = to; dexCatch(to); S.res = { html: `<div class="evo-show">${spr(from)}<span>→</span>${spr(to, 'big')}</div>` + P(`Félicitations ! ${nm} a évolué en <b>${to}</b> !`), go: S.evoRet }; return 'res'; } },
         { k: 'B', label: 'L\'en empêcher', go: S.evoRet, run: () => { m.evoNo = m.lvl; S.res = { html: P(`${nm} cesse de briller. Il reste un ${m.sp}… pour l'instant. Il essaiera de nouveau au prochain niveau.`), go: S.evoRet }; return 'res'; } }
       ] }; },
-  fatal: () => { const F = FATAL[S.fatal] || FATAL.maree;
+  fatal: () => { const F = FATAL[S.fatal] || FATAL.maree; carnetMark('fatal', S.fatal || 'maree');
     return {
       chapter: 'Fatalité', bg: F.bg, place: F.place, title: F.title,
       html: F.html + P('<b>Fatalité.</b> L\'aventure s\'arrête ici.'),
@@ -853,7 +918,7 @@ const EV = {
   3: () => ({ title: 'Le Kokiyas échoué', sprite: 'Kokiyas', html: P('Un Kokiyas est coincé entre deux rochers, loin de l\'eau. Il se referme dès que tu approches.'),
     choices: [
       { k: 'A', label: 'Le remettre à la mer', go: 'c22', fx: { lien: 1 }, res: [P(`${pk()} t'aide à le pousser jusqu'aux vagues. Kokiyas disparaît dans l'écume.`)] },
-      { k: 'B', label: 'Le capturer (il est trop faible pour se défendre)', go: 'c22', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball', run: () => { useItem('ball'); S.party.push(mkMon('Kokiyas', 4)); toast('Kokiyas rejoint ton équipe.'); }, res: [P('La Poké Ball tremble une fois, deux fois… clic. Kokiyas est à toi.')] }
+      { k: 'B', label: 'Le capturer (il est trop faible pour se défendre)', go: 'c22', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball', run: () => { useItem('ball'); S.party.push(mkMon('Kokiyas', 4)); dexCatch('Kokiyas'); toast('Kokiyas rejoint ton équipe.'); }, res: [P('La Poké Ball tremble une fois, deux fois… clic. Kokiyas est à toi.')] }
     ] }),
   4: () => ({ title: 'Le pêcheur en panne', html: P('Un vieux pêcheur s\'escrime à pousser sa barque échouée vers l\'eau.'),
     choices: [
@@ -1024,6 +1089,7 @@ function summary() {
 const main = $('#main');
 function go(id) {
   if (id === '__new') { S = fresh(); id = 'name'; }
+  if (id === 'c21') carnetMark('chap', 1); if (id === 'c31') carnetMark('chap', 2); if (id === 'fin') carnetMark('chap', 3);
   if (S.party.length && !['battle', 'evo', '__res', 'title', 'name', 'nick', 'fatal'].includes(id)) {
     S.evoPend = S.party.map((m, i) => evoReady(m) ? i : -1).filter(i => i >= 0);
     if (S.evoPend.length) { S.evoRet = id; id = 'evo'; }
@@ -1079,7 +1145,9 @@ function render(animate) {
   if (animate && sc.enter) sc.enter();
   setChap(sc.chapter);
   if (animate && sc.sound === 'bell') bell();
-  let h = scenery(sc.bg) + `<div class="place">${esc(sc.place)}</div><h2>${esc(sc.title)}</h2>${sc.sprite ? spr(sc.sprite, 'big') : ''}<div class="story">${sc.html}</div><span class="skip">Toucher pour passer</span>`;
+  if (animate && !REDUCED) { main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
+  if (animate && id === 'evo') sfx('evo');
+  let h = scenery(sc.bg, sc.time) + `<div class="place">${esc(sc.place)}</div><h2>${esc(sc.title)}</h2>${sc.sprite ? spr(sc.sprite, 'big') : ''}<div class="story">${sc.html}</div><span class="skip">Toucher pour passer</span>`;
   if (sc.starters) {
     h += '<div class="starters" data-after>' + Object.keys(SPECIES).slice(0, 3).map(n => `<button class="choice starter" type="button" data-pk="${n}">${spr(n)}<b>${n}</b><span class="tag t-${SPECIES[n].type}">${SPECIES[n].type}</span><span>${SPECIES[n].talent}</span></button>`).join('') + '</div>';
     main.innerHTML = h;
@@ -1094,6 +1162,23 @@ function render(animate) {
   if (animate) showAfterType(); else { const s = main.querySelector('.skip'); if (s) s.remove(); }
 }
 
+/* ================= Carnet des fins (gardé d'une partie à l'autre) ================= */
+const CARNET = 'aurelle.carnet';
+const FINS = [['aube', 'L\'Aube claire', 'La bonne fin'], ['brouillard', 'Le Brouillard demeure', 'La fin neutre'], ['gardien', 'Gardien du Souffle', 'La fin secrète']];
+const FATALS = [['F1', 'brume', 'Perdu dans la Brume', 'Chapitre 3', 'Tu as suivi les voix. On dit qu\'une voix de plus appelle les marcheurs dans le Bois de Ferlune.'],
+  ['F2', 'maree', 'La Marée', 'Chapitre 2', 'La mer a repris la grève. Des jours plus tard, une Poké Ball s\'est échouée à Bruine-sur-Mer.'],
+  ['F3', 'pacte', 'Le Pacte Gris', 'Chapitres 4 et 5', ''], ['F4', 'cales', 'Dans les cales', 'Chapitre 4', ''], ['F5', 'froid', 'Seul dans le froid', 'Chapitre 5', ''], ['F6', 'givre', 'Givre éternel', 'Chapitre 5', '']];
+const CHAPS = ['Prologue et chapitre 1', 'Chapitre 2 · Le Sentier des Salicornes', 'Chapitre 3 · Le Bois de Ferlune', 'Chapitre 4 · Bourg-Lanterne', 'Chapitre 5 · Le Pic Givrin'];
+const carnet = () => Object.assign({ fins: {}, fatal: {}, chap: {} }, store.get(CARNET) || {});
+function carnetMark(kind, key) { const c = carnet(); if (c[kind][key]) return; c[kind][key] = true; store.set(CARNET, c); }
+function carnetCount() { const c = carnet(); return `${Object.keys(c.fins).length} fin${Object.keys(c.fins).length > 1 ? 's' : ''} sur 3 · ${Object.keys(c.fatal).length} fatalité${Object.keys(c.fatal).length > 1 ? 's' : ''} sur 6`; }
+function renderCarnet() {
+  const c = carnet();
+  $('#carnetBody').innerHTML = `<p class="note">Ce carnet se remplit d'une partie à l'autre. ${carnetCount()}.</p>
+  <h3 class="carnet-h">Chapitres terminés</h3><ul class="carnet">${CHAPS.map((n, i) => `<li class="${c.chap[i + 1] ? 'ok' : ''}">${c.chap[i + 1] ? '✓' : '○'} ${n}${i >= 3 ? ' <small>(à venir)</small>' : ''}</li>`).join('')}</ul>
+  <h3 class="carnet-h">Les trois fins</h3><ul class="carnet">${FINS.map(([k, n, d]) => `<li class="${c.fins[k] ? 'ok' : ''}">${c.fins[k] ? `★ <b>${n}</b> · ${d}` : `☆ ??? · ${d} <small>(chapitre 5, à venir)</small>`}</li>`).join('')}</ul>
+  <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}${['F1', 'F2'].includes(code) ? '' : ' (à venir)'}</small>`}</li>`).join('')}</ul>`;
+}
 function renderTitle() {
   setChap('Prototype · prologue et chapitres 1 à 3');
   const auto = migrate(store.get(AUTO));
@@ -1103,9 +1188,11 @@ function renderTitle() {
     ${auto && auto.scene !== 'title' ? `<button class="choice" type="button" id="tContinue"><span class="k">▶</span><span>Continuer la partie</span><span class="why">${esc(auto.name || '')} · ${esc(sceneLabel(auto))}</span></button>` : ''}
     <button class="choice" type="button" id="tNew"><span class="k">+</span><span>Nouvelle partie</span></button>
     <button class="choice" type="button" id="tLoad"><span class="k">⇪</span><span>Charger une sauvegarde ou un code</span></button>
+    <button class="choice" type="button" id="tCarnet"><span class="k">★</span><span>Carnet des fins</span><span class="why">${carnetCount()}</span></button>
   </div><p class="note">Astuce : active le son dans la barre du haut pour l'ambiance.</p>`;
   if ($('#tContinue')) $('#tContinue').addEventListener('click', () => { S = auto; render(false); });
   $('#tNew').addEventListener('click', () => go('__new'));
+  $('#tCarnet').addEventListener('click', () => { renderCarnet(); $('#dlgCarnet').showModal(); });
   $('#tLoad').addEventListener('click', openSave);
 }
 function renderName() {
@@ -1164,11 +1251,12 @@ let B = null;
 const newSt = () => ({ atk: 1, def: 1, acc: 1 });
 function startBattle(o) {
   const T = o.trainer ? TRAINERS[o.trainer] : null;
-  const fm = T ? [].concat(T.mon()) : [o.wild];
+  const team = T && T.team ? T.team() : null, fm = team ? [team[0]] : T ? [].concat(T.mon()) : [o.wild];
   const al = T && T.ally ? T.ally() : null;
   S.bret = S.scene;
   B = { trainer: T, foes: fm.map((m, i) => ({ id: 'f' + i, m, st: newSt(), ai: 0 })), ally: al ? { id: 'al', m: al.m, name: al.name, who: al.who, loyal: al.loyal, st: newSt() } : null,
     st: { me: newSt() }, log: [], busy: false, over: false, endured: false, menu: 'moves', target: 0, bg: T ? T.bg : (o.bg || 'sentier'), ret: o.ret || S.scene };
+  B.reserve = team ? team.slice(1) : [];
   B.duo = B.foes.length > 1 || !!B.ally;
   fm.forEach(m => dexSeen(m.sp)); if (B.ally) dexSeen(B.ally.m.sp);
   const first = S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
@@ -1191,7 +1279,7 @@ const TRAINERS = {
   mael: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël', title: 'Combat contre Maël', bg: 'labo', xp: 45, loseXp: 0,
     mon: () => mkMon(rivalPk(), 4), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
   veilleur: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Combat · Patrouille grise', title: 'Combat contre un Veilleur', bg: 'sentier', xp: 30, loseXp: 0,
-    mon: () => mkMon('Nosferapti', 5), end: r => {
+    team: () => [mkMon('Nosferapti', 5), mkMon('Rattata', 4)], end: r => {
       if (r === 'win') { fx({ alerte: 1 }); S.res = { html: P('Le Nosferapti s\'écrase dans les herbes. Les deux Veilleurs le rappellent et reculent en jurant.') + SAY('Veilleur', '« On se reverra, gamin. Et la prochaine fois, on sera plus nombreux. »') + P('Ils se souviendront de ton visage.'), go: 'c22' }; }
       else { halfHp(); fx({ alerte: 1, brume: 1 }); S.res = { html: P('Tu te réveilles dans le fossé, la tête qui tourne. Les Veilleurs sont partis en fouillant ton sac, sans rien prendre. Ils cherchaient quelque chose de précis.') + P('Ton équipe s\'est un peu remise pendant que tu étais sonné. La brume, elle, a avancé.'), go: 'c22' }; }
       go('__res');
@@ -1222,7 +1310,7 @@ function attack(aU, dU, mvName) {
   const phy = m.c === 'phy', sr = clamp((stat(a, phy ? 0 : 2) + 50) / (stat(d, phy ? 1 : 3) + 50), 0.7, 1.4);
   let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * sr * (aSt.atk / dSt.def) * (phy && a.status === 'brl' ? 0.5 : 1) * (0.85 + Math.random() * 0.15) * crit));
   if (dU.id === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dU.id }, { log: `${mname(d)} tient bon pour toi !` }); }
-  else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dU.id }); }
+  else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dU.id, t: m.t, crit: crit > 1, sup: mu > 1 }); }
   if (crit > 1) out.push({ log: 'Coup critique !' });
   if (mu > 1) out.push({ log: 'C\'est super efficace !' }); else if (mu < 1) out.push({ log: 'Ce n\'est pas très efficace…' });
   if (m.st && d.hp > 0 && !d.status && Math.random() < m.st.p && !(m.st.s === 'psn' && SPECIES[d.sp].type === 'Poison') && !(m.st.s === 'brl' && SPECIES[d.sp].type === 'Feu')) { d.status = m.st.s; out.push({ log: `${mname(d)} est ${STATUS[m.st.s].n} !` }, { redraw: true }); }
@@ -1263,7 +1351,7 @@ function renderBattle() {
   drawFighters(); $('#log').innerHTML = B.log.map(l => `<p>${esc(l)}</p>`).join(''); scrollLog(); drawActions();
 }
 function drawFighters() {
-  const fw = B.trainer ? B.trainer.who : 'SAUVAGE';
+  const fw = (B.trainer ? B.trainer.who : 'SAUVAGE') + (B.trainer && B.trainer.team ? ' ' + '●'.repeat(B.reserve.length + 1) : '');
   const foes = B.foes.map(u => fighterHTML(u, fw)).join(''), mine = fighterHTML(unit('me'), esc(S.name).toUpperCase()) + (B.ally ? fighterHTML(B.ally, B.ally.who) : '');
   $('#arena').innerHTML = B.duo ? `<div class="duo">${foes}</div><div class="duo">${mine}</div>` : foes + mine;
 }
@@ -1294,13 +1382,20 @@ function drawActions() {
 }
 async function play(steps) {
   for (const s of steps) {
-    if (s.log) { B.log.push(s.log); const p = document.createElement('p'); p.textContent = s.log; $('#log').appendChild(p); scrollLog(); await sleep(REDUCED ? 120 : 520); }
-    if (s.hit) { drawFighters(); const el = $('#f-' + s.hit); if (el && !s.heal && !REDUCED) { el.classList.add('shake', 'flash'); } await sleep(REDUCED ? 80 : 420); }
+    if (s.log) { B.log.push(s.log); const p = document.createElement('p'); p.textContent = s.log; $('#log').appendChild(p); scrollLog(); if (/K\.O\./.test(s.log)) sfx('ko'); else if (/tremble/.test(s.log)) sfx('ball'); else if (/capturé/.test(s.log)) sfx('evo'); await sleep(REDUCED ? 120 : 520); }
+    if (s.hit) { drawFighters(); const el = $('#f-' + s.hit); sfx(s.heal ? 'heal' : s.crit || s.sup ? 'super' : 'hit');
+      if (el && !s.heal && !REDUCED) { el.classList.add('shake', 'flash'); if (s.t) { el.style.setProperty('--fxc', TYPECOL[s.t] || '#ffffff'); el.classList.add('typefx'); } } await sleep(REDUCED ? 80 : 420); }
     if (s.redraw) { drawFighters(); }
   }
 }
 /* Fin de combat ? Tous les adversaires K.O. = victoire ; ton Pokémon K.O. = changement ou défaite. */
 async function check() {
+  if (!foeAlive().length && B.reserve && B.reserve.length) {
+    const nx = B.reserve.shift(); await gainXp(15);
+    B.foes[0] = { id: 'f0', m: nx, st: newSt(), ai: 0 }; B.target = 0; dexSeen(nx.sp);
+    await play([{ log: `${B.trainer.name} envoie ${nx.sp} !` }, { redraw: true }]);
+    B.busy = false; B.menu = 'moves'; drawActions(); return true;
+  }
   if (!foeAlive().length) { await win(); return true; }
   if (me().hp <= 0) { await faint(); return true; }
   return false;
