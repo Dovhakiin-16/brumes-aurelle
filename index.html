@@ -309,6 +309,8 @@ const ITEMS = {
   baie: { n: 'Baie Oran', d: 'Soigne 10 PV.', heal: 10 },
   repousse: { n: 'Repousse', d: 'Évite les Pokémon sauvages un moment.' },
   superpotion: { n: 'Super Potion', d: 'Soigne 50 PV.', heal: 50 },
+  rappel: { n: 'Rappel', d: 'Ranime un Pokémon K.O. avec la moitié de ses PV (hors combat).', revive: true },
+  superbonbon: { n: 'Super Bonbon', d: 'Fait monter un Pokémon d\'un niveau (hors combat).', candy: true },
   pierreeau: { n: 'Pierre Eau', d: 'Rare. Fera évoluer certains Pokémon Eau (dans une prochaine version).' }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
@@ -588,7 +590,7 @@ const SC = {
       { k: 'A', label: 'Foncer l\'aider', go: 'battle', if: alive, why: 'Toute ton équipe est K.O.', run: () => { startBattle({ trainer: 'nuee' }); } },
       { k: 'B', label: '« Je t\'aide si tu me paies. 200 P$, tout de suite. »', go: 'battle', if: alive, why: 'Toute ton équipe est K.O.', run: () => { S.flags.RACKET_LOIC = true; S.money += 200; toast('+200 P$'); fx({ rep: -2 }); startBattle({ trainer: 'nuee' }); } },
       { k: 'C', label: 'Agiter ta Lanterne à huile pour les chasser', go: 'c23', if: () => hasItem('lanterne'), why: 'Il te faudrait la Lanterne', fx: { rep: 1 }, flag: 'LOIC_SAUVE',
-        res: [P('Tu allumes la Lanterne et la balances à bout de bras. Les Nosferapti, aveuglés, se dispersent dans la brume en piaillant.'), SAY('Loïc', '« Merci… Je m\'appelle Loïc. Je dirai à tout le monde ce que tu as fait ! »')] },
+        res: [P('Tu allumes la Lanterne et la balances à bout de bras. Les Nosferapti, aveuglés, se dispersent dans la brume en piaillant.'), SAY('Loïc', '« Merci… Je m\'appelle Loïc. Je dirai à tout le monde ce que tu as fait ! Tiens, mon capitaine m\'avait donné ça. »')], run: () => { addItem('superbonbon'); } },
       { k: 'D', label: 'Passer ton chemin. Ce n\'est pas ton problème.', go: 'c23', flag: 'ABANDON_LOIC',
         res: [P('Tu presses le pas. Les cris s\'éloignent derrière toi, puis se taisent. Tu ne sauras pas comment ça s\'est fini.'), P(`${pk()} se retourne plusieurs fois vers les rochers.`)] }
     ]
@@ -599,7 +601,7 @@ const SC = {
       (S.flags.RACKET_LOIC ? SAY('Loïc', '« Tu as eu ton argent. J\'espère qu\'il te portera chance. »') + P('Il s\'en va sans te regarder.') : SAY('Loïc', '« Merci… Tiens, c\'est tout ce que j\'ai. »') + P('Il te tend deux Poké Balls un peu cabossées.')),
     choices: S.flags.RACKET_LOIC ? [{ k: '→', label: 'Continuer vers la grève', go: 'c23' }] : [
       { k: 'A', label: 'Accepter les Poké Balls', go: 'c23', run: () => { addItem('ball', 2); } },
-      { k: 'B', label: '« Garde-les. Je ne l\'ai pas fait pour être payé. »', go: 'c23', fx: { rep: 1 }, flag: 'LOIC_AMI', res: [P('Loïc ouvre de grands yeux. Puis il sourit pour la première fois.'), SAY('Loïc', '« Au bourg, tout le monde va le savoir ! »')] },
+      { k: 'B', label: '« Garde-les. Je ne l\'ai pas fait pour être payé. »', go: 'c23', fx: { rep: 1 }, flag: 'LOIC_AMI', run: () => { addItem('superbonbon'); }, res: [P('Loïc ouvre de grands yeux. Puis il sourit pour la première fois.'), SAY('Loïc', '« Alors prends au moins ça. Mon capitaine me l\'avait donné pour les grandes occasions. Au bourg, tout le monde va savoir ce que tu as fait ! »')] },
       { k: 'C', label: '« Deux Poké Balls ? C\'est tout ? Vide tes poches. »', go: 'c23', run: () => { const g = 50 + 10 * Math.floor(Math.random() * 11); S.money += g; S.flags.RACKET_LOIC = true; toast(`+${g} P$`); fx({ rep: -2 }); S.res = { html: P(`Loïc te regarde sans comprendre. Puis il vide ses poches en tremblant : ${g} P$ et les deux Poké Balls.`) + P('Il part en courant. Il connaît beaucoup de monde, au bourg.'), go: 'c23' }; addItem('ball', 2); return 'res'; } }
     ]
   }),
@@ -609,7 +611,7 @@ const SC = {
       html: P('Avant la grève, quelques cabanes de pêcheurs se serrent autour d\'une criée. Entre deux caisses de poissons, une marchande vend du matériel de dresseur.') + rumeurCriee() +
         (ferme ? SAY('Marchande', '« Toi ? Dehors. Je ne vends rien aux gens de ton espèce. »') + P('Le volet claque. Il te reste le colporteur des routes : lui ne pose pas de questions.') : P(`${repNote()} Tu as <b>${S.money} P$</b>.`)),
       choices: ferme ? [{ k: '→', label: 'Partir vers la grève', go: 'c24' }] : [
-        buy('A', 'potion', 150), buy('B', 'ball', 200), buy('C', 'superpotion', 350, refus), buy('D', 'repousse', 250),
+        buy('A', 'potion', 150), buy('B', 'ball', 200), buy('C', 'superpotion', 350, refus), buy('D', 'repousse', 250), buy('R', 'rappel', 500, refus, 'c23', 'RAPPEL_CH2'),
         { k: 'E', label: 'Chiper une Poké Ball dans une caisse (ça semble jouable)', go: 'c23', if: () => !vu, why: 'Elle te surveille de trop près, maintenant', run: () => vol({ p: 0.6, flag: 'VOL_CRIEE', go: 'c23', amende: 250, loot: () => addItem('ball'),
           ok: 'Pendant qu\'elle pèse une sole, ta main se referme sur une Poké Ball. Personne n\'a rien vu.', pris: '« Repose ça. » La marchande ne lève même pas les yeux. Deux pêcheurs se sont déjà levés.' }) },
         { k: '→', label: 'Partir vers la grève', go: 'c24' }
@@ -847,8 +849,8 @@ function rollWild() {
   for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 3 + Math.floor(Math.random() * 3)); }
   return mkMon('Roucool', 3);
 }
-const buy = (k, id, base, refus) => { const p = prix(base);
-  return { k, label: `${ITEMS[id].n} : ${p} P$${p !== base ? ` (prix normal ${base})` : ''}`, go: 'c23', if: () => !refus && S.money >= p && (hasItem(id) || S.sac.length < 8), why: refus || (S.money < p ? 'Pas assez d\'argent' : 'Ton sac est plein'), run: () => { S.money -= p; addItem(id); } }; };
+const buy = (k, id, base, refus, dest = 'c23', stock) => { const p = prix(base), vendu = stock && S.flags[stock];
+  return { k, label: `${ITEMS[id].n} : ${p} P$${p !== base ? ` (prix normal ${base})` : ''}${stock ? (vendu ? ' · épuisé' : ' · 1 seul en stock') : ''}`, go: dest, if: () => !refus && !vendu && S.money >= p && (hasItem(id) || S.sac.length < 8), why: refus || (vendu ? 'Il n\'y en avait qu\'un, et tu l\'as acheté' : S.money < p ? 'Pas assez d\'argent' : 'Ton sac est plein'), run: () => { S.money -= p; addItem(id); if (stock) S.flags[stock] = true; } }; };
 function rumeurCriee() {
   const f = S.flags;
   if (f.RACKET_LOIC) return SAY('Marchande', '« C\'est toi qui as fait payer le petit Loïc pour le sauver ? Il est passé ici en pleurant. »');
@@ -887,9 +889,13 @@ function rumeursBourg() {
   return h || P('Personne ne te connaît encore ici. C\'est peut-être mieux comme ça.');
 }
 function aubergeTxt() {
-  return P(`Ta réputation ici : <b>${repMot()}</b>.`) + (S.rep >= 3 ? SAY('Aubergiste', '« On m\'a dit du bien de toi. La chambre est offerte, ce soir. »') : S.rep <= -3 ? SAY('Aubergiste', '« Pas de chambre pour les gens comme toi. Va dormir ailleurs. »') : SAY('Aubergiste', `« Une chambre, c'est ${prix(200)} P$. Les Pokémon dorment au chaud avec toi. »`));
+  return P(`Ta réputation ici : <b>${repMot()}</b>.`) + (S.rep >= 3 ? SAY('Aubergiste', '« On m\'a dit du bien de toi. La chambre est offerte, ce soir. »') : S.rep <= -3 ? SAY('Aubergiste', '« Pas de chambre pour les gens comme toi. Va dormir ailleurs. »') : SAY('Aubergiste', `« Une chambre, c'est ${prix(200)} P$. Les Pokémon dorment au chaud avec toi. »`)) + (S.rep > -3 ? SAY('Aubergiste', '« Et si tu vas dans le bois, j\'ai un Rappel sous le comptoir. Un seul. »') : '');
 }
 function auberge() {
+  const rap = S.rep <= -3 ? [] : [buy('R', 'rappel', 500, S.rep <= -6 ? 'L\'aubergiste refuse de te vendre ça (réputation)' : null, 'c27', 'RAPPEL_CH3')];
+  return aubergeNuit().concat(rap);
+}
+function aubergeNuit() {
   const nuit = { html: P('Tu dors d\'un sommeil sans rêves. Au matin, ton équipe est en pleine forme.'), go: 'c31' };
   if (S.rep >= 3) return [{ k: 'A', label: 'Accepter la chambre offerte', go: 'c31', run: () => { healAll(); S.res = nuit; return 'res'; } }];
   if (S.rep <= -3) return [{ k: 'A', label: 'Dormir sous le porche de la grange', go: 'c31', run: () => { halfHp(); fx({ brume: 1 }); S.res = { html: P('Sous le porche de la grange, le froid et l\'humidité te réveillent toutes les heures. Au matin, ton équipe n\'a récupéré qu\'à moitié, et la brume a gagné du terrain.'), go: 'c31' }; return 'res'; } }];
@@ -900,9 +906,9 @@ function auberge() {
   ];
 }
 function soignerLamantine() {
-  S.flags.LAMANTINE_SOIGNE = true; fx({ rep: 1 }); addKey('journal');
+  S.flags.LAMANTINE_SOIGNE = true; fx({ rep: 1 }); addKey('journal'); addItem('superbonbon');
   S.res = { html: P('Les griffures violettes pâlissent, puis s\'effacent. Lamantine pousse un long cri de soulagement et frotte sa tête contre le vieil homme.') +
-    SAY('Passeur', '« Merci. Tiens, j\'ai trouvé ce carnet dans ma cabane. Je ne sais pas qui l\'a écrit, mais il parle du phare. Il te servira plus qu\'à moi. »') + P('Sur la couverture, d\'une écriture soignée : <i>Journal du gardien</i>.'), go: 'c33' };
+    SAY('Passeur', '« Merci. Tiens, j\'ai trouvé ce carnet dans ma cabane. Je ne sais pas qui l\'a écrit, mais il parle du phare. Il te servira plus qu\'à moi. »') + P('Sur la couverture, d\'une écriture soignée : <i>Journal du gardien</i>.') + SAY('Passeur', '« Et un Super Bonbon, pour ton compagnon. Lamantine n\'en mange plus. »'), go: 'c33' };
   return 'res';
 }
 function passeurRumeur() { if (S.flags.ABANDON_BUCHERON && !S.flags.BUCHERON_RUMEUR) { S.flags.BUCHERON_RUMEUR = true; fx({ rep: -1 }); } }
@@ -1336,31 +1342,45 @@ function endBattle() {
 }
 
 /* ================= Sac (hors combat) ================= */
+function levelUp(m) {
+  m.lvl++; if (m.hp > 0) m.hp = Math.min(maxHp(m), m.hp + 2);
+  toast(`${mname(m)} monte au niveau ${m.lvl} !`);
+  const mv = (SPECIES[m.sp].learn || {})[m.lvl];
+  if (mv && !m.moves.includes(mv) && m.moves.length < 4) { m.moves.push(mv); toast(`${mname(m)} apprend ${mv} !`); }
+}
 function renderBag() {
   const slots = [];
   for (let i = 0; i < 8; i++) {
     const it = S.sac[i];
-    slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${ITEMS[it.id].heal && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}</div>` : '<div class="slot empty">vide</div>');
+    slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${(ITEMS[it.id].heal || ITEMS[it.id].revive || ITEMS[it.id].candy) && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}</div>` : '<div class="slot empty">vide</div>');
   }
   const pending = bagUse && hasItem(bagUse) ? bagUse : null;
   const row = (m, i) => {
     let act = '';
-    if (pending) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
+    const It2 = pending && ITEMS[pending];
+    if (It2 && It2.candy) act = `<button class="btn primary" type="button" data-heal="${i}">Donner</button>`;
+    else if (It2 && It2.revive) act = m.hp <= 0 ? `<button class="btn primary" type="button" data-heal="${i}">Ranimer</button>` : '<span class="note" style="margin:0">En forme</span>';
+    else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
     return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
   };
-  $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit aller au Centre Pokémon.</p>` : '') +
+  $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
   (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
   `<p class="note">${S.sac.length} / 8 emplacements · ${S.money} P$${repHTML()}</p><div class="bag-grid">${slots.join('')}</div>
   <p class="note" style="margin-top:14px">Objets clés (ne prennent pas de place)</p>
   <div class="keys">${S.keys.length ? S.keys.map(k => `<span class="chip">★ ${esc(KEYS[k])}</span>`).join('') : '<span class="note">Aucun pour l\'instant.</span>'}</div>`;
   $('#bagBody').querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
-    if (!S.party.some(x => x.hp > 0 && x.hp < maxHp(x))) { toast('Aucun Pokémon à soigner (PV au max ou K.O.).', true); return; }
+    const It = ITEMS[b.dataset.use];
+    if (It.revive && !S.party.some(x => x.hp <= 0)) { toast('Aucun Pokémon K.O. à ranimer.', true); return; }
+    if (It.heal && !S.party.some(x => x.hp > 0 && x.hp < maxHp(x))) { toast('Aucun Pokémon à soigner (PV au max ou K.O.).', true); return; }
     bagUse = b.dataset.use; renderBag();
   }));
   $('#bagBody').querySelectorAll('[data-heal]').forEach(b => b.addEventListener('click', () => {
     const m = S.party[+b.dataset.heal], id = bagUse;
-    useItem(id); m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`);
-    bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene === 'c21') render(false);
+    useItem(id);
+    if (ITEMS[id].candy) levelUp(m);
+    else if (ITEMS[id].revive) { m.hp = Math.max(1, Math.floor(maxHp(m) / 2)); toast(`${mname(m)} se relève ! (${m.hp}/${maxHp(m)} PV)`); }
+    else { m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`); }
+    bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene !== 'battle' && S.scene !== 'title') render(false);
   }));
   if ($('#healCancel')) $('#healCancel').addEventListener('click', () => { bagUse = null; renderBag(); });
 }
