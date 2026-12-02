@@ -248,11 +248,11 @@ const spr = (sp, cls = '', flip = false) => `<img class="sprite ${cls}" alt="${e
 
 /* ================= Pokémon et attaques ================= */
 const MOVES = {
-  'Charge': { p: 40, t: 'Normal', a: 95 }, 'Griffe': { p: 40, t: 'Normal', a: 95 }, 'Morsure': { p: 55, t: 'Normal', a: 85 }, 'Tornade': { p: 40, t: 'Normal', a: 95 },
+  'Charge': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Griffe': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Morsure': { c: 'phy', p: 55, t: 'Normal', a: 85 }, 'Tornade': { c: 'spe', p: 40, t: 'Normal', a: 95 },
   'Rugissement': { fx: 'atk' }, 'Mimi-Queue': { fx: 'def' }, 'Jet de Sable': { fx: 'acc' }, 'Groz\'Yeux': { fx: 'def' },
-  'Fouet Lianes': { p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { p: 40, t: 'Plante', drain: true, a: 90 },
-  'Flammèche': { p: 40, t: 'Feu', a: 90 }, 'Crocs Feu': { p: 55, t: 'Feu', a: 85 },
-  'Pistolet à O': { p: 40, t: 'Eau', a: 90 }, 'Écume': { p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { p: 35, t: 'Poison', a: 95 }
+  'Fouet Lianes': { c: 'phy', p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { c: 'spe', p: 40, t: 'Plante', drain: true, a: 90 },
+  'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90 }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85 },
+  'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95 }
 };
 const SPECIES = {
   'Bulbizarre': { type: 'Plante', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine' }, spr: { t: 'bulbi' } },
@@ -268,11 +268,23 @@ const SPECIES = {
   'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } },
   'Nosferapti': { type: 'Poison', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#5b6fb0', c: '#b98ad6', y: '#5b6fb0' } } }
 };
+/* Stats de base : Attaque, Défense, Atq. Spé., Déf. Spé., Vitesse (inspirées des jeux) */
+const BASE = {
+  'Bulbizarre': [49, 49, 65, 65, 45], 'Salamèche': [52, 43, 60, 50, 65], 'Carapuce': [48, 65, 50, 64, 43],
+  'Roucool': [45, 40, 35, 35, 56], 'Rattata': [56, 35, 25, 35, 72], 'Nidoran♀': [47, 52, 40, 40, 41], 'Nidoran♂': [57, 40, 40, 40, 50],
+  'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55]
+};
+const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
+/* Chaque Pokémon, starter compris, reçoit à sa naissance une variation aléatoire de -10 à +10 sur chaque stat. */
+const rollIv = () => Array.from({ length: 5 }, () => Math.floor(Math.random() * 21) - 10);
+const stat = (m, i) => { if (!m.iv) m.iv = rollIv(); return Math.round(Math.max(10, (BASE[m.sp] || [50, 50, 50, 50, 50])[i] + m.iv[i]) * (0.8 + 0.04 * m.lvl)); };
+const profil = m => { const a = stat(m, 0), c = stat(m, 2); return a > c + 4 ? 'plutôt physique' : c > a + 4 ? 'plutôt spécial' : 'polyvalent'; };
+const statsHTML = m => `<span class="lien stats">${STATN.map((n, i) => `${n.replace(' ', '&nbsp;')}&nbsp;${stat(m, i)}`).join(' · ')} · <b>${profil(m)}</b></span>`;
 const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre' };
 const BEATS = { Plante: 'Eau', Eau: 'Feu', Feu: 'Plante' };
 const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 8;
-function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
+function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
 const mname = m => m.nick || m.sp;
 const LIEN_MOTS = ['Méfiant', 'Prudent', 'Curieux', 'Complice', 'Inséparable', 'Âme sœur'];
 const lienHTML = () => { const n = Math.min(5, Math.floor(S.lien / 2)); return `<span class="lien" title="Lien ${S.lien}/10 · un cœur tous les 2 points">Amitié : ${LIEN_MOTS[n]}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
@@ -958,7 +970,7 @@ const TRAINERS = {
   camp: { name: 'Les Veilleurs', who: 'VEILLEURS', chap: 'Combat · Le feu de camp', title: 'Combat contre deux Veilleurs', bg: 'camp', xp: 40, loseXp: 0,
     mon: () => mkMon('Nosferapti', 6), end: r => { S.flags.CAMP_GAGNE = r === 'win'; if (r !== 'win') halfHp(); fx({ alerte: 1 }); go('c25b'); } },
   mael: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël', title: 'Combat contre Maël', bg: 'labo', xp: 45, loseXp: 0,
-    mon: () => mkMon(rivalPk(), 5), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
+    mon: () => mkMon(rivalPk(), 4), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
   veilleur: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Combat · Patrouille grise', title: 'Combat contre un Veilleur', bg: 'sentier', xp: 30, loseXp: 0,
     mon: () => mkMon('Nosferapti', 5), end: r => {
       if (r === 'win') { fx({ alerte: 1 }); S.res = { html: P('Le Nosferapti s\'écrase dans les herbes. Les deux Veilleurs le rappellent et reculent en jurant.') + SAY('Veilleur', '« On se reverra, gamin. Et la prochaine fois, on sera plus nombreux. »') + P('Ils se souviendront de ton visage.'), go: 'c22' }; }
@@ -979,7 +991,8 @@ function attack(a, d, mvName, aSt, dSt, aSide) {
   if (m.fx === 'atk') { dSt.atk = Math.max(0.5, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'def') { dSt.def = Math.max(0.5, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
   const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = m.t === 'Normal' || m.t === 'Poison' ? 1 : mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
-  let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * (aSt.atk / dSt.def) * (0.85 + Math.random() * 0.15) * crit));
+  const phy = m.c === 'phy', sr = clamp((stat(a, phy ? 0 : 2) + 50) / (stat(d, phy ? 1 : 3) + 50), 0.7, 1.4);
+  let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * sr * (aSt.atk / dSt.def) * (0.85 + Math.random() * 0.15) * crit));
   const dSide = aSide === 'me' ? 'foe' : 'me';
   if (dSide === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dSide }, { log: `${mname(d)} tient bon pour toi !` }); }
   else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dSide }); }
@@ -1019,7 +1032,7 @@ function drawActions() {
     a.innerHTML = `<div class="party">${S.party.map((m, i) => `<button class="pmon btn" type="button" data-sw="${i}" ${i === S.active || m.hp <= 0 || B.busy ? 'disabled' : ''}>${spr(m.sp)}<span class="info">${esc(mname(m))}<small>Nv ${m.lvl} · ${m.hp}/${maxHp(m)} PV${i === S.active ? ' · au combat' : ''}</small></span></button>`).join('')}</div>${me().hp > 0 ? '<div class="tools"><button class="btn" type="button" id="bBack">Retour</button></div>' : ''}`;
     a.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => doSwitch(+b.dataset.sw)));
   } else {
-    a.innerHTML = `<div class="moves">${me().moves.map(n => { const m = MOVES[n]; return `<button class="btn" type="button" data-mv="${esc(n)}" ${dis}>${esc(n)}<small>${m.p ? m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : 'Baisse la défense'}</small></button>`; }).join('')}</div>
+    a.innerHTML = `<div class="moves">${me().moves.map(n => { const m = MOVES[n]; return `<button class="btn" type="button" data-mv="${esc(n)}" ${dis}>${esc(n)}<small>${m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : 'Baisse la défense'}</small></button>`; }).join('')}</div>
     <div class="tools"><button class="btn" type="button" id="bBag" ${dis}>Sac</button><button class="btn" type="button" id="bTeam" ${dis || (S.party.length < 2 ? 'disabled' : '')}>Équipe</button>${B.trainer ? '' : `<button class="btn" type="button" id="bRun" ${dis}>Fuir</button>`}</div>`;
     a.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => doMove(b.dataset.mv)));
     if ($('#bBag')) $('#bBag').addEventListener('click', () => { B.menu = 'bag'; drawActions(); });
@@ -1043,7 +1056,18 @@ async function turn(mine) {
   if (me().hp <= 0) return faint();
   B.busy = false; drawActions();
 }
-function doMove(n) { if (B.busy) return; turn(attack(me(), B.foe, n, B.st.me, B.st.foe, 'me')); }
+async function doMove(n) {
+  if (B.busy) return;
+  const sm = stat(me(), 4), sf = stat(B.foe, 4);
+  if (sm > sf || (sm === sf && Math.random() < 0.5)) return turn(attack(me(), B.foe, n, B.st.me, B.st.foe, 'me'));
+  /* L'adversaire est plus rapide : il frappe d'abord. */
+  B.busy = true; B.menu = 'moves'; drawActions();
+  await play(attack(B.foe, me(), foeChoice(), B.st.foe, B.st.me, 'foe'));
+  if (me().hp <= 0) return faint();
+  await play(attack(me(), B.foe, n, B.st.me, B.st.foe, 'me'));
+  if (B.foe.hp <= 0) return win();
+  B.busy = false; drawActions();
+}
 function doItem(id) {
   if (B.busy) return;
   if (id === 'ball') return doCatch();
@@ -1120,7 +1144,7 @@ function renderBag() {
   const row = (m, i) => {
     let act = '';
     if (pending) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
-    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
+    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit aller au Centre Pokémon.</p>` : '') +
   (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
