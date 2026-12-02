@@ -574,8 +574,8 @@ const SC = {
       (S.flags.RACKET_LOIC ? SAY('Loïc', '« Tu as eu ton argent. J\'espère qu\'il te portera chance. »') + P('Il s\'en va sans te regarder.') : SAY('Loïc', '« Merci… Tiens, c\'est tout ce que j\'ai. »') + P('Il te tend deux Poké Balls un peu cabossées.')),
     choices: S.flags.RACKET_LOIC ? [{ k: '→', label: 'Continuer vers la grève', go: 'c23' }] : [
       { k: 'A', label: 'Accepter les Poké Balls', go: 'c23', run: () => { addItem('ball', 2); } },
-      { k: 'B', label: '« Garde-les. Ton Krabby en a plus besoin que moi. »', go: 'c23', fx: { rep: 1 }, flag: 'LOIC_AMI', res: [P('Loïc ouvre de grands yeux. Puis il sourit pour la première fois.'), SAY('Loïc', '« Au bourg, tout le monde va le savoir ! »')] },
-      { k: 'C', label: '« C\'est tout ? Vide tes poches. »', go: 'c23', run: () => { const g = 50 + 10 * Math.floor(Math.random() * 11); S.money += g; S.flags.RACKET_LOIC = true; toast(`+${g} P$`); fx({ rep: -2 }); S.res = { html: P(`Loïc te regarde sans comprendre. Puis il vide ses poches en tremblant : ${g} P$ et les deux Poké Balls.`) + P('Il part en courant. Il connaît beaucoup de monde, au bourg.'), go: 'c23' }; addItem('ball', 2); return 'res'; } }
+      { k: 'B', label: '« Garde-les. Je ne l\'ai pas fait pour être payé. »', go: 'c23', fx: { rep: 1 }, flag: 'LOIC_AMI', res: [P('Loïc ouvre de grands yeux. Puis il sourit pour la première fois.'), SAY('Loïc', '« Au bourg, tout le monde va le savoir ! »')] },
+      { k: 'C', label: '« Deux Poké Balls ? C\'est tout ? Vide tes poches. »', go: 'c23', run: () => { const g = 50 + 10 * Math.floor(Math.random() * 11); S.money += g; S.flags.RACKET_LOIC = true; toast(`+${g} P$`); fx({ rep: -2 }); S.res = { html: P(`Loïc te regarde sans comprendre. Puis il vide ses poches en tremblant : ${g} P$ et les deux Poké Balls.`) + P('Il part en courant. Il connaît beaucoup de monde, au bourg.'), go: 'c23' }; addItem('ball', 2); return 'res'; } }
     ]
   }),
   c23: () => { const ferme = S.rep <= -9, refus = S.rep <= -6 ? 'Elle refuse de te vendre ça (réputation)' : null, vu = S.flags.VOL_CRIEE || S.flags.VOL_CRIEE_PRIS;
