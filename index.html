@@ -279,7 +279,7 @@ const spr = (sp, cls = '', flip = false) => `<img class="sprite ${cls}" alt="${e
 const MOVES = {
   'Charge': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Griffe': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Morsure': { c: 'phy', p: 55, t: 'Normal', a: 85 }, 'Tornade': { c: 'spe', p: 40, t: 'Normal', a: 95 },
   'Rugissement': { fx: 'atk' }, 'Mimi-Queue': { fx: 'def' }, 'Jet de Sable': { fx: 'acc' }, 'Groz\'Yeux': { fx: 'def' },
-  'Fouet Lianes': { c: 'phy', p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { c: 'spe', p: 40, t: 'Plante', drain: true, a: 90 },
+  'Fouet Lianes': { c: 'phy', p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { fx: 'seed', t: 'Plante', a: 90 },
   'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90, st: { s: 'brl', p: 0.1 } }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85, st: { s: 'brl', p: 0.1 } },
   'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100, st: { s: 'par', p: 0.3 } }, 'Hypnose': { fx: 'slp', a: 60 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
   'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95, st: { s: 'psn', p: 0.3 } },
@@ -1768,8 +1768,8 @@ const refLvl = () => Math.max(...S.party.map(m => m.lvl));
 function setLvl(m, lvl) { if (lvl === m.lvl) return; m.lvl = lvl; m.hp = maxHp(m); Object.entries(SPECIES[m.sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv) && m.moves.length < 4) m.moves.push(mv); }); }
 function scaleFoes(T, arr) {
   if (T && T.fixed) return; const ref = refLvl();
-  if (!T) { arr.forEach(m => setLvl(m, Math.min(m.lvl + 4, Math.max(m.lvl, ref - 2 + Math.floor(Math.random() * 2))))); return; }
-  const top = Math.max(...arr.map(m => m.lvl)), off = T.off === undefined ? -2 : T.off;
+  if (!T) { arr.forEach(m => setLvl(m, Math.min(m.lvl + 4, Math.max(m.lvl, ref - 1 + Math.floor(Math.random() * 2))))); return; }
+  const top = Math.max(...arr.map(m => m.lvl)), off = T.off === undefined ? -1 : T.off;
   arr.forEach(m => setLvl(m, Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
 }
 function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v = k === 'ko' ? pickOne(T.say.ko()) : k === 'potion' ? pickOne(T.say.potion) : k === 'miss' ? pickOne(T.say.miss) : T.say.send[k]; return v ? [{ log: `${T.name} : « ${v} »` }] : []; }
@@ -1780,7 +1780,7 @@ function startBattle(o) {
   const al = T && T.ally ? T.ally() : null;
   if (al && !T.fixed) setLvl(al.m, Math.max(al.m.lvl, refLvl() - 1));
   S.bret = S.scene;
-  B = { trainer: T, foes: fm.map((m, i) => ({ id: 'f' + i, m, st: newSt(), ai: 0 })), ally: al ? { id: 'al', m: al.m, name: al.name, who: al.who, loyal: al.loyal, st: newSt() } : null,
+  B = { seeds: [], trainer: T, foes: fm.map((m, i) => ({ id: 'f' + i, m, st: newSt(), ai: 0 })), ally: al ? { id: 'al', m: al.m, name: al.name, who: al.who, loyal: al.loyal, st: newSt() } : null,
     st: { me: newSt() }, log: [], busy: false, over: false, endured: false, menu: 'moves', target: 0, bg: T ? T.bg : (o.bg || 'sentier'), ret: o.ret || S.scene };
   B.reserve = team ? team.slice(1) : [];
   B.duo = B.foes.length > 1 || !!B.ally;
@@ -1830,8 +1830,8 @@ const TRAINERS = {
   mael2: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël en gris', title: 'Combat contre Maël', bg: 'phare', xp: 60, loseXp: 10, off: -2,
     team: () => [mkMon('Roucoups', 9), mkMon(EVO[rivalPk()].to, 11)], end: r => { S.flags.MAEL_VEILLEUR = true; if (r !== 'win') halfHp();
       S.res = { html: (r === 'win' ? P('Maël rappelle son Pokémon, les mâchoires serrées.') : P('Tu t\'effondres contre la rambarde. Maël ne t\'achève pas.')) + SAY('Maël', '« Ça ne change rien. Elle m\'attend au Pic. »') + P('Il disparaît par l\'escalier de service.'), go: 'c46' }; go('__res'); } },
-  gael: { name: 'Gaël', who: 'PÊCHEUR GAËL', chap: 'Combat facultatif · Les rochers', title: 'Combat contre Gaël', bg: 'sentier', xp: 30, loseXp: 8,
-    team: () => [mkMon('Kokiyas', 5), mkMon('Krabby', 5)], end: r => { S.flags.GAEL = true; if (r === 'win') { S.money += 150; toast('+150 P$'); } else halfHp();
+  gael: { name: 'Gaël', who: 'PÊCHEUR GAËL', chap: 'Combat facultatif · Les rochers', title: 'Combat contre Gaël', bg: 'sentier', xp: 40, loseXp: 10, off: -1,
+    team: () => [mkMon('Kokiyas', 5), mkMon('Krabby', 5), mkMon(starterType() === 'Feu' ? 'Roucool' : 'Otaria', 6)], end: r => { S.flags.GAEL = true; if (r === 'win') { S.money += 150; toast('+150 P$'); } else halfHp();
       S.res = { html: r === 'win' ? SAY('Gaël', '« Bien joué ! Tiens, pour ta route. Et méfie-toi de la grève quand la cloche sonne. »') : SAY('Gaël', '« Pas mal, pour un début. Repose-toi un peu avant de repartir. »'), go: 'c21' }; go('__res'); } },
   lou: { name: 'Lou', who: 'CAMPEUSE LOU', chap: 'Combat facultatif · Le ruisseau', title: 'Combat contre Lou', bg: 'bois', xp: 40, loseXp: 10,
     team: () => [mkMon('Miaouss', 7), mkMon('Nidorina', 8)], end: r => { S.flags.LOU = true; if (r === 'win') { S.money += 200; toast('+200 P$'); } else halfHp();
@@ -1885,6 +1885,12 @@ function attack(aU, dU, mvName) {
   if (r >= acc) { out[0] = { log: tired && r < acc + 10 ? `${mname(a)} est trop épuisé… son attaque échoue.` : `${mname(a)} utilise ${mvName}… mais rate sa cible !` }; return out; }
   if (m.fx === 'rest') { a.hp = maxHp(a); a.status = 'slp'; a.sleep = 2; out.push({ log: `${mname(a)} s'endort et récupère tous ses PV !` }, { hit: aU.id, heal: true }, { redraw: true }); return out; }
   if (m.fx === 'slp') { if (d.status) out.push({ log: 'Mais cela échoue…' }); else { d.status = 'slp'; d.sleep = 1 + Math.floor(Math.random() * 3); out.push({ log: `${mname(d)} s'endort !` }, { redraw: true }); } return out; }
+  if (m.fx === 'seed') {
+    if (SPECIES[d.sp].type === 'Plante') out.push({ log: `Ça n'affecte pas ${mname(d)}…` });
+    else if (B.seeds.some(x => x.m === d)) out.push({ log: `${mname(d)} est déjà infecté.` });
+    else { B.seeds.push({ m: d, by: aU.id }); out.push({ log: `Une graine est plantée sur ${mname(d)} !` }); }
+    return out;
+  }
   if (m.fx === 'acc') { dSt.acc = Math.max(0.7, (dSt.acc || 1) * 0.85); out.push({ log: `La précision de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'atk') { dSt.atk = Math.max(0.67, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'def') { dSt.def = Math.max(0.67, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
@@ -1940,7 +1946,7 @@ function drawFighters() {
   $('#arena').innerHTML = B.duo ? `<div class="duo">${foes}</div><div class="duo">${mine}</div>` : foes + mine;
 }
 function scrollLog() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
-function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : m.fx === 'rest' ? 'Dort deux tours et récupère tous ses PV' : m.fx === 'slp' ? 'Endort l\'adversaire · précision ' + (m.a || 100) + ' %' : 'Baisse la défense'; }
+function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : m.fx === 'rest' ? 'Dort deux tours et récupère tous ses PV' : m.fx === 'slp' ? 'Endort l\'adversaire · précision ' + (m.a || 100) + ' %' : m.fx === 'seed' ? 'Plante une graine : vole 1/8 des PV de l\'adversaire à chaque tour · précision ' + m.a + ' %' : 'Baisse la défense'; }
 function drawActions() {
   const a = $('#act'), dis = B.busy ? 'disabled' : '';
   if (B.over) { a.innerHTML = `<div class="choices"><button class="choice" type="button" id="bEnd"><span class="k">→</span><span>Continuer</span></button></div>`; $('#bEnd').addEventListener('click', endBattle); $('#bEnd').focus(); return; }
@@ -2006,6 +2012,16 @@ async function turn(pre, mv) {
     await play(steps);
     if (await check()) return;
   }
+  /* Fin de tour : Vampigraine draine l'adversaire et soigne le Pokémon de son camp */
+  for (const sd of B.seeds.slice()) {
+    const tu = [unit('me'), B.ally, ...B.foes].find(u => u && u.m === sd.m);
+    if (!tu || tu.m.hp <= 0) { B.seeds.splice(B.seeds.indexOf(sd), 1); continue; }
+    const d = Math.min(tu.m.hp, Math.max(1, Math.floor(maxHp(tu.m) / 8))); tu.m.hp -= d;
+    const hu = unit(sd.by), steps = [{ log: `Vampigraine draine l'énergie de ${mname(tu.m)} !` }, { hit: tu.id }];
+    if (up(hu) && hu.m.hp < maxHp(hu.m)) { hu.m.hp = Math.min(maxHp(hu.m), hu.m.hp + d); steps.push({ hit: hu.id, heal: true }, { log: `${mname(hu.m)} récupère ${d} PV.` }); }
+    if (tu.m.hp <= 0 && tu.id !== 'me' && B.duo) steps.push({ log: `${label(tu)} est K.O. !` });
+    await play(steps);
+  }
   /* Fin de tour : poison et brûlure */
   for (const u of [unit('me'), B.ally, ...B.foes].filter(up)) {
     if (u.m.status !== 'psn' && u.m.status !== 'brl') continue;
@@ -2054,7 +2070,7 @@ async function doRun() {
   turn([{ log: 'Impossible de fuir !' }]);
 }
 async function gainXp(amount) {
-  amount = Math.round(amount * 1.25);
+  amount = Math.round(amount);
   await addXp(me(), amount, true);
   const rest = S.party.filter(x => x !== me() && x.hp > 0), half = Math.max(1, Math.round(amount / 2));
   if (rest.length) { await play([{ log: `Multi Exp : le reste de l'équipe reçoit ${half} points.` }]); for (const x of rest) await addXp(x, half, false); }
@@ -2072,7 +2088,7 @@ async function addXp(m, amount, say) {
 async function win() {
   const f = B.foes[0].m;
   await play([{ log: B.foes.length > 1 ? 'Tous les adversaires sont K.O. ! Vous avez gagné.' : B.trainer ? `${f.sp} est K.O. ! Tu as gagné.` : `${f.sp} sauvage est K.O. !` }]);
-  await gainXp(B.trainer ? B.trainer.xp : 10 + 3 * f.lvl);
+  await gainXp(B.trainer ? B.trainer.xp : Math.round((10 + 3 * f.lvl) * Math.min(1, (f.lvl + 1) / me().lvl)));
   B.result = 'win'; B.over = true; B.busy = false; drawActions();
 }
 async function faint() {
@@ -2100,7 +2116,7 @@ function endBattle() {
 /* ================= Sac (hors combat) ================= */
 function canLearn(m, mv) {
   if (!mv || m.moves.includes(mv)) return false;
-  if (m.moves.length >= 4) { let wi = 0, wv = 1e9; m.moves.forEach((n, i) => { const v = MOVES[n].p || 0; if (v < wv) { wv = v; wi = i; } }); m.moves.splice(wi, 1); }
+  if (m.moves.length >= 4) { let wi = 0, wv = 1e9; m.moves.forEach((n, i) => { const v = MOVES[n].p || (MOVES[n].fx === 'seed' ? 50 : 0); if (v < wv) { wv = v; wi = i; } }); m.moves.splice(wi, 1); }
   return true;
 }
 function levelUp(m) {
