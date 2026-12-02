@@ -1,6 +1,6 @@
 # Les Brumes d'Aurelle
 
-Prototype d'un jeu Pokémon narratif jouable dans le navigateur : prologue et chapitres 1 à 3 de la région d'Aurelle.
+Prototype d'un jeu Pokémon narratif jouable dans le navigateur : prologue et chapitres 1 à 4 de la région d'Aurelle.
 
 ## Jouer
 

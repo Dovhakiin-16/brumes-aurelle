@@ -89,7 +89,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter b { color: var(--ink); font-size: 20px; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
-.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; }
+.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
 .sprite.big { width: 96px; height: 96px; }
 
@@ -255,6 +255,8 @@ const TPL = {
   ghost: ['....cccccccc....', '..cc.kkkkkk.cc..', '.c..kBBBBBBk..c.', 'c..kBBBBBBBBk..c', 'c.kBBwwBBwwBBk.c', 'c.kBBwkBBwkBBk.c', 'c.kBBBBBBBBBBk.c', 'c.kBBkrrrrkBBk.c', '.c.kBBkkkkBBk.c.', '..c.kBBBBBBk.c..', '...cckkkkkkcc...', '.....cccccc.....'],
   poli: ['.....kkkkkk.....', '...kkBBBBBBkk...', '..kBBBBBBBBBBk..', '.kBwkBBBBBBwkBk.', '.kBkkBBBBBBkkBk.', 'kBBBBccccccBBBBk', 'kBBBcBBBBBBcBBBk', 'kBBBcBBccBBcBBBk', 'kBBBcBBBcBBcBBBk', '.kBBBccccccBBBk.', '..kkBBBBBBBBkk..', '.kwwk......kwwk.', '.kkkk......kkkk.'],
   shell: ['....kkkkkkkk....', '...kBBBBBBBBk...', '..kBBcBBcBBcBk..', '..kBcBBcBBcBBk..', '.kBBBBBBBBBBBBk.', '.kBBkkkkkkkkBBk.', '.kBkwkcccckwkBk.', '.kBkkkcccckkkBk.', '.kBBkkkkkkkkBBk.', '..kBBBBBBBBBBk..', '...kkkkkkkkkk...'],
+  star: ['.......kk.......', '......kBBk......', '......kBBk......', '.....kBBBBk.....', 'kkkkkkBrrBkkkkkk', '.kBBBBBrrBBBBBk.', '..kBBBBBBBBBBk..', '...kBBBBBBBBk...', '...kBBBBBBBBk...', '..kBBBkkkkBBBk..', '..kBBk....kBBk..', '.kBk........kBk.', '.kk..........kk.'],
+  rock: ['.....kkkkkk.....', '...kkBBBBBBkk...', '..kBBcBBBBcBBk..', 'kkBBBBBBBBBBBBkk', 'kBkBBwkBBwkBBkBk', 'kBkBBkkBBkkBBkBk', '.kkBBBBBBBBBBkk.', '.kBBBBkrrkBBBBk.', 'kBBkBBBBBBBBkBBk', 'kBk.kBBBBBBk.kBk', '.k..kBBBBBBk..k.', '....kBBk.kBBk...', '....kkk...kkk...'],
   crab: ['.kk..........kk.', 'kBBk........kBBk', 'kBkBk......kBkBk', '.kBBk.kkkk.kBBk.', '..kBkkBBBBkkBk..', '...kBBwkkwBBk...', '..kBBBkkkkBBBk..', '.kBBBBBBBBBBBBk.', '.kBBBccccccBBBk.', '..kBBBBBBBBBBk..', '.kBk.kBk.kBk.kBk', '.kk..kk...kk..kk']
 };
 const BASEPAL = { k: '#1a2226', w: '#ffffff', g: '#3e8a4a', G: '#7cc46f', b: '#6cc3a8', r: '#c0504d', o: '#e8873a', y: '#f4d58a', S: '#a8683a' };
@@ -280,7 +282,8 @@ const MOVES = {
   'Fouet Lianes': { c: 'phy', p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { c: 'spe', p: 40, t: 'Plante', drain: true, a: 90 },
   'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90, st: { s: 'brl', p: 0.1 } }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85, st: { s: 'brl', p: 0.1 } },
   'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100, st: { s: 'par', p: 0.3 } }, 'Hypnose': { fx: 'slp', a: 60 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
-  'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95, st: { s: 'psn', p: 0.3 } }
+  'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95, st: { s: 'psn', p: 0.3 } },
+  'Jet-Pierres': { c: 'phy', p: 50, t: 'Roche', a: 90 }
 };
 const SPECIES = {
   'Bulbizarre': { type: 'Plante', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine' }, spr: { t: 'bulbi' } },
@@ -309,6 +312,9 @@ const SPECIES = {
   'Tartard': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#3b63b0', c: '#f2f2f2' } } },
   'Arcanin': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e07a2a', c: '#f4e0a0' } } },
   'Têtarte': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#4f7fc9', c: '#f2f2f2' } } },
+  'Stari': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'star', pal: { B: '#c9a35a', r: '#e06257' } } },
+  'Staross': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O', 'Écume'], spr: { t: 'star', pal: { B: '#8a6fc0', r: '#e06257' } } },
+  'Gravalanch': { type: 'Roche', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock', pal: { B: '#8a7a62', c: '#b0a088' } } },
   'Nosferapti': { type: 'Poison', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#5b6fb0', c: '#b98ad6', y: '#5b6fb0' } } }
 };
 /* Stats de base : Attaque, Défense, Atq. Spé., Déf. Spé., Vitesse (inspirées des jeux) */
@@ -318,7 +324,7 @@ const BASE = {
   'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
   'Herbizarre': [62, 63, 80, 80, 60], 'Reptincel': [64, 58, 80, 65, 80], 'Carabaffe': [63, 80, 65, 80, 58], 'Roucoups': [60, 55, 50, 50, 71], 'Rattatac': [81, 60, 50, 70, 97],
   'Nidorina': [62, 67, 55, 55, 56], 'Nidorino': [72, 57, 55, 55, 65], 'Nosferalto': [80, 70, 65, 75, 90], 'Spectrum': [50, 45, 115, 55, 95], 'Ectoplasma': [65, 60, 130, 75, 110],
-  'Crustabri': [95, 150, 85, 45, 70], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
+  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [95, 115, 45, 45, 35], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
 };
 const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
 /* Chaque Pokémon, starter compris, reçoit à sa naissance une variation aléatoire de -10 à +10 sur chaque stat. */
@@ -337,8 +343,8 @@ const evoReady = m => { const e = EVO[m.sp]; if (!e || !e.lvl || m.evoNo === m.l
 /* Altérations d'état */
 const STATUS = { psn: { n: 'empoisonné', c: 'PSN' }, brl: { n: 'brûlé', c: 'BRL' }, par: { n: 'paralysé', c: 'PAR' }, slp: { n: 'endormi', c: 'SOM' } };
 const stChip = m => m.status ? `<span class="stchip st-${m.status}" title="${STATUS[m.status].n}">${STATUS[m.status].c}</span>` : '';
-const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre' };
-const BEATS = { Plante: 'Eau', Eau: 'Feu', Feu: 'Plante' };
+const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre', 'Herbizarre': 'Salamèche', 'Reptincel': 'Carapuce', 'Carabaffe': 'Bulbizarre' };
+const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante'], Roche: ['Feu'] };
 const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 8;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
@@ -366,7 +372,7 @@ const ITEMS = {
   pierreeau: { n: 'Pierre Eau', d: 'Rare. Fait évoluer certains Pokémon Eau (Kokiyas, Têtarte).', evo: true }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
-const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien' };
+const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', cle: 'Clé du Grand Phare', badge: 'Badge Marée' };
 
 /* ================= État ================= */
 let S;
@@ -387,7 +393,7 @@ function migrate(d) {
 const lead = () => S.party[0];
 const pk = () => lead() ? mname(lead()) : 'ton Pokémon';
 const starter = () => lead() ? lead().sp : null;
-const rivalPk = () => RIVAL[starter()];
+const rivalPk = () => RIVAL[starter()] || 'Salamèche';
 
 function toast(msg, minus) {
   const t = document.createElement('div'); t.className = 'toast' + (minus ? ' minus' : ''); t.textContent = msg;
@@ -454,7 +460,7 @@ function note(f, g, dur, type) {
   o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn); gn.connect(SND.master); gn.connect(SND.echo); o.start(t); o.stop(t + dur + 0.1);
 }
-const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6' };
+const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a' };
 /* Petits sons de combat (seulement si le son est activé) */
 function sfx(kind) {
   if (!SND.on || !SND.ctx) return;
@@ -508,6 +514,19 @@ SCENERY.bois = () => `<rect width="720" height="170" fill="#121a17"/><rect y="13
     <circle cx="140" cy="100" r="3" fill="#b98ad6" opacity=".8"/><circle cx="152" cy="100" r="3" fill="#b98ad6" opacity=".8"/><circle cx="560" cy="80" r="3" fill="#b98ad6" opacity=".6"/><circle cx="571" cy="80" r="3" fill="#b98ad6" opacity=".6"/>
     ${fogBand(60, 1)}${fogBand(110, .9)}`;
 SCENERY.evo = () => `<rect width="720" height="170" fill="#0c1218"/><circle cx="360" cy="85" r="150" fill="var(--lamp)" opacity=".06"/><circle cx="360" cy="85" r="90" fill="var(--lamp)" opacity=".08"/><circle cx="360" cy="85" r="40" fill="#fff" opacity=".1"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<line x1="360" y1="85" x2="${360 + Math.cos(i * .785) * 320}" y2="${85 + Math.sin(i * .785) * 320}" stroke="var(--lamp)" stroke-opacity=".08" stroke-width="10"/>`).join('')}`;
+SCENERY.port = () => `<rect width="720" height="170" fill="var(--sky)"/><rect y="112" width="720" height="58" fill="var(--sea-deep)"/>
+    ${[20, 90, 150, 230, 300].map((x, i) => `<rect x="${x}" y="${50 + (i % 3) * 10}" width="${54 + (i % 2) * 10}" height="${70 - (i % 3) * 10}" fill="#26333a"/><path d="M${x - 4} ${50 + (i % 3) * 10} L${x + 30 + (i % 2) * 5} ${30 + (i % 3) * 10} L${x + 62 + (i % 2) * 10} ${50 + (i % 3) * 10} Z" fill="#1d282e"/><rect x="${x + 14}" y="${70 + (i % 3) * 10}" width="8" height="10" fill="${i === 2 ? 'var(--lamp)' : '#162027'}"/>`).join('')}
+    <rect x="0" y="118" width="400" height="10" fill="var(--wood)"/><path d="M560 112 L560 28 L572 20 L584 28 L584 112 Z" fill="#2c3a42"/><rect x="556" y="14" width="32" height="14" fill="#1a2226"/>
+    ${S.flags && S.flags.PHARE_RALLUME ? '<path d="M572 20 L720 0 L720 40 Z" fill="var(--lamp)" opacity=".35"/><circle cx="572" cy="20" r="40" fill="var(--lamp)" opacity=".15"/>' : ''}${[450, 500, 640].map(x => `<rect x="${x}" y="100" width="4" height="18" fill="#2a2f36"/><circle cx="${x + 2}" cy="98" r="4" fill="#9aa3ab" opacity=".6"/>`).join('')}${fogBand(90, .7)}`;
+SCENERY.phare = () => { const lit = S.flags && S.flags.PHARE_RALLUME; return `<rect width="720" height="170" fill="#0e161b"/><rect y="130" width="720" height="40" fill="#1d282e"/>
+    <circle cx="360" cy="80" r="62" fill="${lit ? 'var(--lamp)' : '#2c3c45'}" opacity="${lit ? '.9' : '.6'}"/><circle cx="360" cy="80" r="44" fill="none" stroke="#1a2226" stroke-width="4"/><circle cx="360" cy="80" r="26" fill="none" stroke="#1a2226" stroke-width="3"/>
+    ${[0, 1, 2, 3, 4, 5].map(i => `<line x1="360" y1="18" x2="360" y2="142" stroke="#1a2226" stroke-width="3" transform="rotate(${i * 30} 360 80)"/>`).join('')}
+    ${lit ? '<circle cx="360" cy="80" r="200" fill="var(--lamp)" opacity=".12"/><path d="M360 80 L0 20 L0 140 Z" fill="var(--lamp)" opacity=".12"/><path d="M360 80 L720 20 L720 140 Z" fill="var(--lamp)" opacity=".12"/>' : '<rect x="300" y="20" width="120" height="120" fill="#b9c7cb" opacity=".08"/>'}
+    <rect x="0" y="0" width="120" height="170" fill="#162027"/><rect x="600" y="0" width="120" height="170" fill="#162027"/><rect x="30" y="40" width="50" height="70" fill="var(--sky)" opacity=".8"/>`; };
+SCENERY.cales = () => `<rect width="720" height="170" fill="#0d1215"/><rect y="140" width="720" height="30" fill="#1a2024"/>
+    ${[60, 180, 300, 420, 540, 660].map(x => `<rect x="${x}" y="0" width="14" height="170" fill="#2a2620"/>`).join('')}
+    ${[110, 240, 470, 600].map((x, i) => `<rect x="${x}" y="${112 - (i % 2) * 6}" width="34" height="${28 + (i % 2) * 6}" fill="#9fd0e0" opacity=".35"/>`).join('')}
+    <path d="M0 30 Q180 50 360 30 T720 30" fill="none" stroke="#5a5a5a" stroke-width="3"/><circle cx="360" cy="60" r="10" fill="var(--lamp)" opacity=".8"/><circle cx="360" cy="60" r="80" fill="var(--lamp)" opacity=".06"/>`;
 SCENERY.camp = () => `<rect width="720" height="170" fill="#0c1218"/><rect y="96" width="720" height="40" fill="#0f2230"/><path d="M0 170 L0 126 Q200 112 380 124 T720 120 L720 170 Z" fill="#2a2620"/>
     ${[60, 150, 610, 680].map((x, i) => `<circle cx="${x}" cy="${20 + i * 9}" r="1.5" fill="var(--fog)" opacity=".7"/>`).join('')}
     <circle cx="360" cy="140" r="110" fill="var(--ember)" opacity=".08"/><path d="M335 150 L385 150" stroke="var(--wood)" stroke-width="7"/><path d="M342 150 Q352 112 362 132 Q370 104 380 150 Z" fill="var(--ember)"/><path d="M352 150 Q360 128 366 140 Q372 126 374 150 Z" fill="var(--lamp)"/>
@@ -526,6 +545,7 @@ const DEXZONES = [
   { n: 'Ton starter', node: 'bruine', sp: ['Bulbizarre', 'Salamèche', 'Carapuce'] },
   { n: 'Sentier des Salicornes', node: 'sentier', sp: ['Roucool', 'Rattata', 'Nidoran♀', 'Nidoran♂', 'Kokiyas', 'Krabby', 'Miaouss', 'Caninos', 'Nosferapti'] },
   { n: 'Bois de Ferlune', node: 'ferlune', sp: ['Rattata', 'Roucool', 'Nidoran♀', 'Nidoran♂', 'Miaouss', 'Fantominus', 'Têtarte'] },
+  { n: 'Bourg-Lanterne', node: 'bourg', sp: ['Rattatac', 'Nosferalto', 'Nidorino', 'Gravalanch', 'Stari', 'Staross', 'Spectrum'] },
   { n: 'Évolutions', node: 'bruine', sp: ['Herbizarre', 'Reptincel', 'Carabaffe', 'Roucoups', 'Rattatac', 'Nidorina', 'Nidorino', 'Nosferalto', 'Spectrum', 'Ectoplasma', 'Crustabri', 'Tartard', 'Arcanin'] }
 ];
 function dexHTML() {
@@ -536,7 +556,7 @@ function dexHTML() {
       ? `<div class="dexcell ${caught(sp) ? 'got' : ''}" title="${esc(sp)}">${spr(sp)}<small>${esc(sp)}${caught(sp) ? ' ●' : ''}</small></div>`
       : `<div class="dexcell unk" title="Inconnu">${spr(sp)}<small>???</small></div>`).join('')}</div>`).join('') + '</div>';
 }
-const SCENE_NODE = id => (['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin', 'suite'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
+const SCENE_NODE = id => (['c41', 'c41m', 'c42', 'c42c', 'c4cage', 'c43', 'c44', 'c44b', 'c45', 'c46', 'c46b', 'fin4'].includes(id) ? 'bourg' : ['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
 function renderMap() {
   const cur = SCENE_NODE(S.scene === '__res' ? (S.res && S.res.go) || 'p1' : S.scene);
   const path = NODES.map((n, i) => (i ? 'L' : 'M') + n.x + ' ' + n.y).join(' ');
@@ -566,6 +586,8 @@ const PEOPLE = {
   armand: ['barbe', { H: '#cfcfcf', W: '#ececec', s: '#d9b08a', C: '#5a4a38' }], veilleur: ['capuche', { H: '#6b7280', s: '#2a2f36', k: '#e9d36b', m: '#2a2f36', C: '#4b5260' }],
   marchande: ['long', { H: '#3a2a20', s: '#d9a77a', C: '#8a6fc0' }], aubergiste: ['barbe', { H: '#8a5a30', W: '#8a5a30', s: '#e0b890', C: '#a8683a' }], ramasseuse: ['long', { H: '#7a6a5a', s: '#d9a77a', C: '#26392a' }],
   pecheur: ['barbe', { H: '#9a9a9a', W: '#bdbdbd', s: '#d0a070', C: '#e9c23b' }], colporteur: ['court', { H: '#2a2a2a', s: '#c99a70', C: '#6b5a3e' }], infirmiere: ['long', { H: '#e07aa0', s: '#f0c8a0', C: '#f2f2f2' }],
+  brask: ['barbe', { H: '#3a3a3a', W: '#3a3a3a', s: '#c99a70', C: '#6b7280' }], yann: ['court', { H: '#c4612e', s: '#e8b890', C: '#5a4a38' }], corentin: ['court', { H: '#2a4a7a', s: '#e0b890', C: '#3b63b0' }],
+  annaig: ['long', { H: '#2a4a7a', s: '#f0c8a0', C: '#e9e4dc' }], ysolde: ['capuche', { H: '#4a2f72', s: '#d9c8e0', k: '#e06257', C: '#3b2b5a' }],
   bucheron: ['barbe', { H: '#6a3a1a', W: '#6a3a1a', s: '#d9a07a', C: '#a03a2a' }], moi: ['court', { H: '#2e2a26', s: '#e0b890', C: '#4a7fd0' }]
 };
 const faceCache = {};
@@ -884,18 +906,18 @@ const SC = {
       chapter: 'Fatalité', bg: F.bg, place: F.place, title: F.title,
       html: F.html + P('<b>Fatalité.</b> L\'aventure s\'arrête ici.'),
       choices: [
-        { k: '↺', label: S.cpAt === 'c31' ? 'Revenir à l\'orée du bois' : 'Revenir juste avant la grève', go: S.cpAt || 'c24', if: () => !!S.cp, why: 'Pas de point de retour', run: () => { const cp = S.cp, at = S.cpAt; S = Object.assign(JSON.parse(cp), { cp, cpAt: at }); toast('Retour au dernier point de passage.'); } },
+        { k: '↺', label: S.cpAt === 'c41' ? 'Revenir à l\'entrée de Bourg-Lanterne' : S.cpAt === 'c31' ? 'Revenir à l\'orée du bois' : 'Revenir juste avant la grève', go: S.cpAt || 'c24', if: () => !!S.cp, why: 'Pas de point de retour', run: () => { const cp = S.cp, at = S.cpAt; S = Object.assign(JSON.parse(cp), { cp, cpAt: at }); toast('Retour au dernier point de passage.'); } },
         { k: '+', label: 'Recommencer une nouvelle partie', go: '__new' }
       ] }; },
   fin: () => ({
-    chapter: 'Fin du prototype', bg: 'bois', place: 'Lisière est du Bois de Ferlune', title: 'À suivre : Bourg-Lanterne',
-    html: P('Les arbres s\'écartent. En contrebas, Bourg-Lanterne et son Grand Phare, toujours noir. Des silhouettes grises patrouillent sur le port.') + P('<b>Le prototype s\'arrête ici, à la fin du chapitre 3.</b> Voici ce que tes choix ont déjà décidé :') + summary(),
-    choices: [{ k: '→', label: 'Continuer', go: 'suite' }]
+    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Lisière est du Bois de Ferlune', title: 'Fin du chapitre 3',
+    html: P('Les arbres s\'écartent. En contrebas, Bourg-Lanterne et son Grand Phare, toujours noir. Des silhouettes grises patrouillent sur le port.') + P('Voici ce que tes choix ont déjà décidé :') + summary(),
+    choices: [{ k: '→', label: 'Descendre vers Bourg-Lanterne', go: 'c41' }]
   }),
   suite: () => ({
     chapter: 'À suivre', bg: 'quai', place: 'Péninsule d\'Aurelle', title: 'La suite arrive prochainement…',
-    html: `<p class="poem">Qui garde la lumière garde la route…</p>` + P('Bourg-Lanterne t\'attend. Les cales du phare, Yann, Brask, Maël en uniforme gris, et la lumière à rallumer.') +
-      P('<b>Chapitre 4 : Bourg-Lanterne</b>, bientôt.') + P('Merci d\'avoir joué ! Garde ta sauvegarde : tes choix compteront pour la suite.'),
+    html: `<p class="poem">Qui garde la lumière garde la route…</p>` + P(S.flags.PHARE_RALLUME ? 'La lumière du Grand Phare montre le chemin du Pic Givrin. Là-haut, Ysolde, le Diapason de Givre, et Artikodin qui s\'éveille.' : 'Quelque part au-dessus de la brume, le Pic Givrin. Là-haut, Ysolde, le Diapason de Givre, et Artikodin qui s\'éveille.') +
+      P('<b>Chapitre 5 : Le Pic Givrin</b>, bientôt. C\'est là que se jouent les trois fins.') + P('Merci d\'avoir joué ! Garde ta sauvegarde : tes choix compteront pour la suite.'),
     choices: [{ k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }]
   })
 };
@@ -983,6 +1005,8 @@ function joindre() {
 const FATAL = {
   brume: { bg: 'bois', place: 'Quelque part dans le Bois de Ferlune', title: 'Perdu dans la Brume',
     html: P('Les voix t\'appellent par ton prénom, avec la voix d\'Odile, puis celle de Maël, puis la tienne. Tu suis l\'une, puis l\'autre. Le sentier n\'existe plus.') + P(`Des semaines plus tard, un bûcheron trouvera ${pk()} assis au pied d\'un pin, qui regarde la brume. Il ne veut pas partir. Il attend que tu reviennes.`) },
+  cales: { bg: 'cales', place: 'Sous le Grand Phare · les cales', title: 'Dans les cales',
+    html: P('Personne ne vient. Les jours passent, puis les semaines. On te donne un pic et un bloc de glace bleutée, puis un autre.') + P(`Tu tailles la glace du Pic pendant des années, sans que personne le sache. Quelque part à Bourg-Lanterne, ${pk()} attend devant la porte du phare.`) },
   maree: { bg: 'greve', place: 'La grève de Salicorne · marée haute', title: 'La Marée',
     html: P('L\'eau arrive aux chevilles, puis aux genoux. Le sable se dérobe sous tes pieds. La brume avale la côte, et la cloche sonne encore, très loin.') + P(`Le lendemain, les pêcheurs retrouvent ${pk()} sur un rocher, seul. Il regarde la mer. Il attend.`) }
 };
@@ -1087,6 +1111,196 @@ function summary() {
 
 /* ================= Moteur ================= */
 const main = $('#main');
+/* ================= Chapitre 4 : Bourg-Lanterne ================= */
+const CH4 = 'Chapitre 4 · Bourg-Lanterne';
+const LINE = { Plante: ['Bulbizarre', 'Herbizarre'], Feu: ['Salamèche', 'Reptincel'], Eau: ['Carapuce', 'Carabaffe'] };
+const lineMon = t => S.party.find(m => LINE[t].includes(m.sp) && m.hp > 0);
+const hasKey = k => S.keys.includes(k);
+const debout = () => S.party.some(m => m.hp > 0);
+const feu = () => S.party.some(m => SPECIES[m.sp].type === 'Feu' && m.hp > 0);
+const ROUTE4 = ['c41', 'c41m', 'c42', 'c42c', 'c43'];
+function summary4() {
+  const f = S.flags;
+  const lines = [
+    f.LIBERE_TOUS ? 'Tu as libéré <b>tous les prisonniers</b> des cales.' : f.YANN_SAUVE ? 'Tu as libéré Yann, mais les autres prisonniers sont restés dans les cales.' : '',
+    f.SOULEVEMENT ? 'Les habitants se sont soulevés et tiennent le port : les Veilleurs n\'auront pas de renforts.' : '',
+    f.NELL_SAUVEE ? 'Nell est sortie des cales avec son frère.' : f.YANN_SAUVE && f.NELL_SUIT ? 'Nell et Yann sont enfin réunis.' : '',
+    f.PASSAGE ? 'Yann t\'a dessiné le <b>passage secret</b> de la Grotte des Murmures.' : '',
+    f.CORENTIN_LIBRE ? 'Corentin a retrouvé sa sœur, et tu portes le <b>Badge Marée</b>.' : '',
+    f.BRASK_DESERTE ? 'Brask a lu la lettre de Lila et a <b>déserté</b>. Il t\'a confié le secret du Diapason.' : f.BRASK_EPARGNE ? 'Tu as épargné Brask.' : f.BRASK_LIVRE ? 'Tu as livré Brask aux habitants.' : f.BRASK_FRAPPE ? 'Tu as fait frapper Brask à terre. Ton Pokémon s\'en souvient.' : '',
+    f.MAEL_AMI ? 'Maël a retiré l\'uniforme gris : il est <b>de ton côté</b>.' : f.MAEL_VEILLEUR ? 'Maël s\'est enfui rejoindre Ysolde au Pic.' : '',
+    f.PHARE_RALLUME ? 'Le <b>Grand Phare brille</b> de nouveau, jusqu\'au Pic Givrin.' : 'Le Grand Phare est resté <b>éteint</b>.',
+    f.PACTE_GRIS ? 'Tu as accepté le <b>Pacte Gris</b> d\'Ysolde.' : f.PHARE_RALLUME ? 'Tu as refusé l\'offre d\'Ysolde.' : '',
+    `Brume : <b>${S.brume}</b>/10 · Lien : <b>${S.lien}</b>/10 · Alerte : <b>${S.alerte}</b>`
+  ];
+  return '<ul>' + lines.filter(Boolean).map(l => `<li>${l}</li>`).join('') + '</ul>';
+}
+function cageEvade(txt) { fx({ alerte: -2 }); S.res = { html: txt + P('Tu te glisses hors de la cage. Personne ne t\'a vu.'), go: ROUTE4.includes(S.cageRet) ? 'c43' : (S.cageRet || 'c43') }; return 'res'; }
+function allumer() { S.flags.PHARE_RALLUME = true; fx({ brume: -2 }); }
+Object.assign(SC, {
+  c41: () => { const f = S.flags;
+    return {
+      chapter: CH4, bg: 'port', time: 'nuit', place: 'Bourg-Lanterne · le port', title: 'La ville sous la brume',
+      html: P('Bourg-Lanterne s\'accroche au pied de la falaise, maison contre maison. Tout en haut, le Grand Phare est noir. Sur le port, des silhouettes en manteau gris font les cent pas, une lanterne sourde à la main.') +
+        P('Les habitants ferment leurs volets quand tu passes. Un enfant demande pourquoi le phare ne marche plus, et on le fait taire.') +
+        (f.MANTEAU_RECONNU ? P('Une poissonnière te dévisage : « Toi, je t\'ai vu au feu de camp, avec eux. » Elle crache à tes pieds. Ton manteau gris ne passe pas inaperçu.') : '') +
+        (S.alerte >= 3 ? P('Sur le mur de la criée, une affiche toute neuve : un avis de recherche. Le dessin te ressemble beaucoup. <b>Encore un faux pas, et les Veilleurs te tomberont dessus.</b>') : S.alerte >= 1 ? P('Deux Veilleurs te suivent un moment du regard, puis se désintéressent de toi.') : '') +
+        (f.NELL_ENLEVEE ? P('Tu repenses au bonnet de Nell, sur la mousse. Elle est quelque part ici.') : f.NELL_SUIT ? SAY('Nell', '« Yann est ici, je le sens. Il faut trouver où ils gardent les gens. »') : '') +
+        P(`Ta réputation : <b>${repMot()}</b>. Alerte des Veilleurs : <b>${S.alerte}</b> (à 4, ils t'arrêtent).`),
+      choices: [
+        { k: 'A', label: 'Passer au Centre Pokémon (soins gratuits)', go: 'c41', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll,
+          res: [SAY('Infirmière', '« Avec le phare éteint, les bateaux ne rentrent plus. On n\'a jamais eu autant de blessés. »'), P('Ton équipe est soignée.')] },
+        { k: 'B', label: 'Aller voir la Marchande', go: 'c41m' },
+        { k: 'C', label: 'Monter vers le Grand Phare', go: 'c42' }
+      ] }; },
+  c41m: () => { const amie = S.rep >= 4, ferme = S.rep <= -4;
+    return {
+      chapter: CH4, bg: 'port', time: 'nuit', place: 'Bourg-Lanterne · la boutique de la Marchande', title: 'La Marchande',
+      enter: () => { if (amie && !S.flags.MARCHANDE_AMIE) { S.flags.MARCHANDE_AMIE = S.flags.CALES_SU = true; fx({ alerte: -1 }); } if (ferme && !S.flags.MARCHANDE_ALERTE) { S.flags.MARCHANDE_ALERTE = true; fx({ alerte: 1 }); } },
+      html: P('Une boutique minuscule, coincée entre deux entrepôts. Des bocaux de baies, des Poké Balls en vrac, et une femme aux cheveux noirs qui t\'observe par-dessus ses lunettes.') +
+        (amie ? SAY('Marchande', '« On m\'a parlé de toi. Entre, vite, avant qu\'une patrouille passe. »') + P('Elle tire le rideau derrière toi.') +
+            SAY('Marchande', '« Les disparus ? Ils sont dans les cales, sous le phare. Les Veilleurs leur font trier de la glace qui descend du Pic. Je te fais un prix, pour la peine. »')
+          : ferme ? SAY('Marchande', '« Toi ? J\'ai entendu parler de toi. Je ne vends rien aux gens comme toi. »') + P('Elle sort sur le pas de sa porte et fait un signe vers le port. Une lanterne grise se tourne dans ta direction.')
+          : SAY('Marchande', '« Les gens disparaissent, et le phare s\'est éteint le même mois. Moi, je dis que ce n\'est pas un hasard. »') + P(`${repNote()} Tu as <b>${S.money} P$</b>.`)),
+      choices: ferme ? [{ k: '→', label: 'Filer avant la patrouille', go: 'c41' }] : [
+        buy('A', 'potion', 150, null, 'c41m'), buy('B', 'superpotion', 350, null, 'c41m'), buy('C', 'ball', 200, null, 'c41m'), buy('R', 'rappel', 500, null, 'c41m', 'RAPPEL_CH4'), buy('F', 'antidote', 100, null, 'c41m'), buy('G', 'totalsoin', 300, null, 'c41m'),
+        { k: '→', label: 'Retourner sur le port', go: 'c41' }
+      ] }; },
+  c42: () => { const f = S.flags, manteau = hasKey('manteau'), mdp = f.MOT_DE_PASSE, cara = lineMon('Eau');
+    return {
+      chapter: CH4, bg: 'phare', time: 'nuit', place: 'Bourg-Lanterne · la jetée', title: 'Entrer dans le Phare',
+      html: P('Le Grand Phare se dresse au bout de la jetée. Deux Veilleurs gardent la porte. Devant eux, un homme en ciré bleu, bras croisés, l\'air de quelqu\'un qui préférerait être n\'importe où ailleurs : Corentin, le champion de l\'arène.') +
+        (f.CALES_SU ? P('Grâce à la Marchande, tu sais que les disparus sont enfermés dans les cales, sous le phare.') : P('Sous la jetée, on entend des chaînes, et le bruit sourd de blocs qu\'on traîne.')) +
+        (f.CORENTIN_TENTE ? P('Corentin évite ton regard. Il est toujours planté là, sa sœur toujours prisonnière.') : ''),
+      choices: [
+        { k: 'A', label: manteau ? 'Passer la garde avec le Manteau gris' : 'Donner le mot de passe aux gardes', go: 'c43', if: () => manteau || mdp, why: 'Il te faudrait un manteau gris ou le mot de passe des Veilleurs', fx: { alerte: -1 },
+          res: manteau ? [P('Tu remontes ton col et tu passes devant les gardes d\'un pas pressé, comme quelqu\'un qu\'on attend. Ils s\'écartent sans un mot.')] : [SAY(S.name, '« Marée basse, lumière haute. »'), P('Les gardes échangent un regard, puis ouvrent la porte. Le mot de passe est toujours bon.')] },
+        { k: 'B', label: 'Forcer le passage (deux combats, Alerte +2)', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', fx: { alerte: 2 }, run: () => startBattle({ trainer: 'garde1' }) },
+        { k: 'C', label: 'Parler à Corentin d\'abord', go: 'c42c', if: () => !f.CORENTIN_TENTE, why: 'Il ne veut plus te parler' },
+        { k: 'D', label: cara ? `Passer par la mer avec ${mname(cara)}` : 'Passer par la mer à la nage', go: 'c43', if: () => !!cara, why: 'Il faudrait Carapuce (ou Carabaffe) pour nager sous le quai', fx: { lien: 1, alerte: -1 },
+          res: [P(`${cara ? mname(cara) : ''} plonge sous le quai. Tu t'accroches à sa carapace et vous longez les piliers couverts d'algues, dans le noir complet. Une écoutille rouillée cède sous ses coups de tête. Vous voilà dans les cales.`)] }
+      ] }; },
+  c42c: () => ({
+    chapter: CH4, bg: 'port', time: 'nuit', place: 'Bourg-Lanterne · les entrepôts', title: 'Corentin',
+    html: P('Corentin t\'entraîne à l\'écart, derrière une pile de casiers à homards.') +
+      SAY('Corentin', '« Je ne garde pas cette porte par plaisir. Ils tiennent ma sœur, Annaïg, dans l\'entrepôt numéro trois. Si je bouge, ils lui font du mal. »') +
+      SAY('Corentin', '« Sors-la de là, et je t\'ouvre le phare. Je te donnerai même la clé de la lanterne. Mon badge aussi, tant que j\'y suis. »'),
+    choices: [
+      { k: 'A', label: 'Libérer Annaïg', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'entrepot' }) },
+      { k: 'B', label: 'Revenir à la jetée', go: 'c42' }
+    ] }),
+  c4cage: () => {
+    const fe = lineMon('Feu'), pl = lineMon('Plante'), ea = lineMon('Eau'), fidele = S.lien >= 4;
+    return {
+      chapter: CH4, bg: 'cales', place: 'Bourg-Lanterne · une cage, dans les cales', title: 'Pris au piège',
+      html: P('Des mains t\'attrapent par les épaules. Une cagoule, des marches, une porte qui claque. Quand on te retire la cagoule, tu es dans une cage de fer, au fond des cales du phare.') +
+        P('Les Veilleurs ont pris ta ceinture de Poké Balls et l\'ont accrochée hors de portée.') +
+        (fidele ? P(`Mais ${pk()} n'était pas dans sa Ball. Il s'est caché dans ton manteau, et il te regarde, prêt à t'aider.`) : P(`${pk()} est dans sa Ball, avec les autres. Tu es seul.`)) +
+        P(`Alerte des Veilleurs : <b>${S.alerte}</b>.`),
+      choices: [
+        { k: 'A', label: fe ? `${mname(fe)} brûle les cordes de la porte` : 'Faire brûler les cordes', go: 'c43', if: () => fidele && !!fe, why: 'Il faudrait Salamèche à tes côtés (Lien 4 ou plus)',
+          run: () => cageEvade(P(`${mname(fe)} souffle sur les cordes qui tiennent la porte. Elles noircissent, fument, puis cèdent.`)) },
+        { k: 'B', label: pl ? `${mname(pl)} crochète la serrure avec ses lianes` : 'Crocheter la serrure', go: 'c43', if: () => fidele && !!pl, why: 'Il faudrait Bulbizarre à tes côtés (Lien 4 ou plus)',
+          run: () => cageEvade(P(`${mname(pl)} glisse une liane dans la serrure, tâtonne, tâtonne encore. Clic.`)) },
+        { k: 'C', label: ea ? `${mname(ea)} rouille le verrou au Pistolet à O` : 'Rouiller le verrou', go: 'c43', if: () => fidele && !!ea, why: 'Il faudrait Carapuce à tes côtés (Lien 4 ou plus)',
+          run: () => cageEvade(P(`${mname(ea)} arrose le verrou, encore et encore. Le métal, déjà rongé par le sel, finit par se briser.`)) },
+        { k: 'D', label: 'Appeler Maël à voix basse', go: 'c43', if: () => S.mael >= 2, why: 'Il faudrait que Maël te fasse confiance',
+          run: () => cageEvade(P('Une silhouette en uniforme gris passe devant la cage. Maël. Il regarde autour de lui, puis tourne la clé sans un mot.') + SAY('Maël', '« On ne s\'est pas vus. »')) },
+        { k: 'E', label: 'Descendre par le hublot avec ta corde', go: 'c43', if: () => hasItem('corde'), why: 'Il te faudrait une corde',
+          run: () => { useItem('corde'); return cageEvade(P('Le hublot de la cage donne sur la mer. Tu y attaches la corde de chanvre d\'Odile et tu te laisses glisser jusqu\'à l\'écoutille du dessous. La corde reste derrière toi.')); } },
+        { k: '…', label: 'Attendre que quelqu\'un vienne', go: 'fatal', run: () => { S.fatal = 'cales'; } }
+      ] }; },
+  c43: () => { const f = S.flags;
+    return {
+      chapter: CH4, bg: 'cales', place: 'Sous le Grand Phare · les cales', title: 'Les cales',
+      html: P('Les cales sentent le sel et la glace. Une trentaine de personnes enchaînées trient des blocs de glace bleutée venus du Pic Givrin. Personne ne lève la tête.') +
+        P('Parmi eux, un garçon de dix-sept ans aux mains gercées : Yann, le frère de Nell.') +
+        (f.NELL_ENLEVEE ? P('Et, recroquevillée dans un coin, sans son bonnet : Nell. Elle te voit et se met à pleurer sans bruit.') : '') +
+        (f.NELL_SUIT ? SAY('Nell', '« Yann ! »') + P('Elle court vers lui. Il la serre si fort que ses chaînes tintent.') : '') +
+        P('Un trousseau de clés pend à un clou, près de la porte. Ouvrir tous les cadenas prendra du temps.'),
+      choices: [
+        { k: 'A', label: 'Libérer tout le monde', go: 'c44', fx: { brume: 1, rep: 2 }, run: () => {
+          f.LIBERE_TOUS = f.YANN_SAUVE = f.PASSAGE = true; if (f.NELL_ENLEVEE) f.NELL_SAUVEE = true; addItem('superbonbon'); if (S.rep >= 6) f.SOULEVEMENT = true;
+          S.res = { html: P('Tu ouvres les cadenas un à un. Ça prend une éternité. Dehors, la brume s\'épaissit.') +
+            P('Un vieux pêcheur te glisse un Super Bonbon dans la main : « Je l\'avais caché pour mon Pokémon. Prends-le. »') +
+            (f.SOULEVEMENT ? P('Les prisonniers ne s\'enfuient pas. Ils connaissent ton nom, ils savent ce que tu as fait sur la route. Ils remontent vers le port, réveillent leurs voisins, et bientôt tout Bourg-Lanterne est dehors. <b>Les habitants occupent le port.</b>') : P('Les prisonniers s\'enfuient dans la nuit, chacun vers sa maison.')) +
+            SAY('Yann', '« Écoute. Dans la Grotte des Murmures, il y a un passage que les Veilleurs ne connaissent pas. Donne ta main. »') + P('Il dessine le chemin au charbon, sur ta paume.'), go: 'c44' };
+          return 'res'; } },
+        { k: 'B', label: f.NELL_ENLEVEE ? 'Libérer seulement Yann et Nell' : 'Libérer seulement Yann', go: 'c44', run: () => {
+          f.YANN_SAUVE = f.PASSAGE = true; if (f.NELL_ENLEVEE) f.NELL_SAUVEE = true; addItem('superbonbon');
+          S.res = { html: P('Tu ouvres un cadenas, deux au plus. Les autres te regardent faire. Personne ne dit rien, et c\'est pire.') +
+            SAY('Yann', '« Tiens. Je l\'ai volé aux Veilleurs, un Super Bonbon. Et écoute : dans la Grotte des Murmures, il y a un passage qu\'ils ne connaissent pas. Donne ta main. »') + P('Il dessine le chemin au charbon, sur ta paume.'), go: 'c44' };
+          return 'res'; } }
+      ] }; },
+  c44: () => ({
+    chapter: CH4, bg: 'phare', place: 'Le Grand Phare · l\'escalier', title: 'Brask', sprite: 'Gravalanch',
+    html: P('L\'escalier de la lanterne monte en colimaçon. Sur le premier palier, un colosse au masque gris te barre la route : Brask, le lieutenant des Veilleurs.') +
+      SAY('Brask', '« Personne ne monte. Ordre d\'Ysolde. Rien de personnel, gamin. »') + P('Un Gravalanch roule hors de sa Poké Ball, et les marches tremblent.'),
+    choices: [
+      { k: 'A', label: 'Combattre Brask', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'brask' }) },
+      !debout() ? { k: 'B', label: 'Reprendre ton souffle un instant', go: 'c44', run: halfHp, res: [P('Tu recules de quelques marches. Brask ne te suit pas : il attend. Ton équipe reprend un peu de forces.')] } : null
+    ].filter(Boolean) }),
+  c44b: () => { const f = S.flags, aide = f.BRASK_AIDE;
+    return {
+      chapter: CH4, bg: 'phare', place: 'Le Grand Phare · l\'escalier', title: 'Brask à terre',
+      html: (aide ? P('Tes Pokémon tombent. Mais derrière toi, des pas dans l\'escalier : Yann et des prisonniers libérés. Ils se jettent sur Brask et le plaquent contre les marches.') : P('Gravalanch s\'effondre dans un bruit de pierre. Brask pose un genou à terre et retire son gant. Il attend, sans un mot.')) +
+        P('Sous le masque, tu entends sa respiration. Il ne se défend plus.'),
+      choices: [
+        { k: 'A', label: 'Le livrer aux habitants', go: 'c45', fx: { rep: 1 }, flag: 'BRASK_LIVRE', res: [P('Tu le fais descendre jusqu\'au port. Les habitants l\'enferment dans la criée. Certains te serrent la main.')] },
+        { k: 'B', label: 'L\'épargner et le laisser partir', go: 'c45', flag: 'BRASK_EPARGNE', res: [P('Tu t\'écartes. Brask te regarde longtemps, puis descend l\'escalier sans se retourner.')] },
+        { k: 'C', label: 'Lui rendre la lettre de sa fille', go: 'c45', if: () => hasKey('lettre'), why: 'Il te faudrait quelque chose qui le touche', run: () => {
+          f.BRASK_DESERTE = f.DIAPASON_INFO = true; S.keys = S.keys.filter(k => k !== 'lettre'); const cle = !hasKey('cle'); if (cle) addKey('cle');
+          S.res = { html: P('Tu lui tends la lettre froissée. Il la lit une fois, deux fois. Ses mains tremblent.') + P('Il retire son masque. Dessous, un homme fatigué, plus âgé que tu ne pensais.') +
+            SAY('Brask', '« Lila… » Puis, plus bas : « Ysolde a besoin de ses deux mains pour jouer du Diapason. Désarme-la, et c\'est fini. »') +
+            (cle ? SAY('Brask', '« Et prends ça. La clé de la lanterne. C\'est moi qui la gardais. »') : '') + P('Il descend l\'escalier. Il rentre chez lui.'), go: 'c45' };
+          return 'res'; } },
+        { k: 'D', label: `Ordonner à ${pk()} de continuer à frapper`, go: 'c45', fx: { lien: -2, rep: -1 }, flag: 'BRASK_FRAPPE',
+          res: [P(`${pk()} fait un pas, puis s'arrête. Il se retourne et te regarde. Longtemps. Il ne frappe pas.`), P('Brask en profite pour se relever et dévaler l\'escalier. Ton Pokémon reste à distance de toi, ensuite.')] }
+      ] }; },
+  c45: () => { const m = S.mael, f = S.flags;
+    const ami = res => { f.MAEL_AMI = true; const cle = !hasKey('cle'); if (cle) addKey('cle');
+      S.res = { html: res + P('Maël retire l\'uniforme gris et le laisse tomber par terre.') + SAY('Maël', '« J\'ai cru que c\'était le seul moyen. Mon père dit qu\'Ysolde va sauver Aurelle. Je ne crois plus à rien de ce qu\'il dit. »') +
+        (cle ? SAY('Maël', '« Tiens. La clé de la lanterne. Je l\'ai prise à Brask ce matin. »') : '') + SAY('Maël', '« On se retrouve au Pic. Cette fois, je suis avec toi. »'), go: 'c46' }; return 'res'; };
+    return {
+      chapter: CH4, bg: 'phare', place: 'Le Grand Phare · la salle de la lanterne', title: 'Maël',
+      html: P('Tout en haut, dans la salle de la lanterne, quelqu\'un attend près de la grande lentille éteinte. Un uniforme gris, trop grand pour lui. Maël.') +
+        (m >= 2 ? SAY('Maël', '« Je savais que tu viendrais. Je… je ne sais plus de quel côté je suis. »') : m === 1 ? SAY('Maël', '« Ne t\'approche pas. Ysolde m\'a promis que mon père n\'aurait plus de dettes. »') : SAY('Maël', '« Ysolde dit que tu es un problème. Je vais régler ça moi-même. »')),
+      choices: m >= 2 ? [{ k: 'A', label: 'Lui tendre la main', go: 'c46', run: () => ami(P('Tu lui tends la main, comme sur le quai de Bruine, le jour des starters. Il la serre.'))}] : [
+        m === 1 ? { k: 'A', label: 'Lui rappeler votre enfance', go: 'c46', if: () => S.rep >= 2, why: 'Il ne t\'écoutera pas : ta réputation n\'est pas assez bonne (2)',
+          run: () => ami(SAY(S.name, '« Tu te souviens de la cabane sur la falaise ? On jurait de protéger Aurelle. Toi et moi. »') + P('Maël baisse les yeux.')) } : null,
+        { k: m === 1 ? 'B' : 'A', label: m === 1 ? 'Le menacer' : 'Combattre Maël', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'mael2' }) },
+        debout() ? null : { k: '→', label: 'Le laisser partir', go: 'c46', flag: 'MAEL_VEILLEUR', res: [P('Maël passe à côté de toi sans te regarder et disparaît dans l\'escalier de service.')] }
+      ].filter(Boolean) }; },
+  c46: () => { const pl = lineMon('Plante'), grimpe = pl && S.lien >= 5 && (feu() || hasItem('lanterne'));
+    return {
+      chapter: CH4, bg: 'phare', place: 'Le Grand Phare · la lanterne', title: 'Rallumer le Grand Phare',
+      html: P('La grande lentille est couverte de givre. Le mécanisme est bloqué par une serrure en laiton, et la mèche, tout en haut, est sèche depuis des semaines.') +
+        P(hasKey('cle') ? 'La Clé du Grand Phare pèse dans ta poche.' : 'Tu n\'as pas la clé. Par la fenêtre, tu vois la façade, et la mèche juste au-dessus.'),
+      choices: [
+        { k: 'A', label: 'Utiliser la Clé du Grand Phare', go: 'c46b', if: () => hasKey('cle'), why: 'Il te faudrait la Clé du Grand Phare', run: allumer },
+        { k: 'B', label: pl ? `Laisser ${mname(pl)} grimper par la façade` : 'Grimper par la façade', go: 'c46b', if: () => !!grimpe, why: 'Il faudrait Bulbizarre avec un Lien de 5, et une flamme (un Pokémon Feu ou la Lanterne)',
+          run: () => { allumer(); if (!feu()) useItem('lanterne'); S.flags.PHARE_LIANES = true; } },
+        { k: 'C', label: 'Renoncer : le phare restera éteint', go: 'fin4', flag: 'PHARE_ETEINT', fx: { brume: 1 }, res: [P('Tu redescends l\'escalier. Derrière toi, le phare reste noir, et la brume se referme sur Bourg-Lanterne.')] }
+      ] }; },
+  c46b: () => { const f = S.flags;
+    return {
+      chapter: CH4, bg: 'phare', time: 'aube', place: 'Le Grand Phare · la lanterne', title: 'La lumière revient', sprite: 'Spectrum', sound: 'bell',
+      html: (f.PHARE_LIANES ? P(`${pk()} grimpe la façade à la force de ses lianes et approche la flamme de la mèche.`) : P('La clé tourne. Le mécanisme grince, hésite, puis repart.')) +
+        P('La lumière jaillit. Elle balaie le port, la falaise, le bois, et perce la brume jusqu\'au Pic Givrin. En bas, quelqu\'un crie de joie.') +
+        (f.SOULEVEMENT ? P('Sur le port, les habitants allument des torches. Les Veilleurs reculent jusqu\'à leurs bateaux.') : '') +
+        P('Puis la lumière vacille. Un Spectrum se glisse hors de l\'ombre et parle avec une voix de femme, calme et froide.') +
+        SAY('Ysolde', '« Tu as du talent. Rejoins-nous, et plus personne à Aurelle n\'aura faim. »'),
+      choices: [
+        { k: 'A', label: 'Refuser', go: 'fin4', res: [SAY('Ysolde', '« Dommage. Alors on se verra au sommet. »'), P('Le Spectrum se dissout dans la lumière du phare.')] },
+        { k: 'B', label: 'Accepter le Pacte Gris', go: 'fin4', flag: 'PACTE_GRIS', fx: { brume: 1, lien: -1 }, res: [SAY('Ysolde', '« Bien. Viens au Pic. Je t\'y attendrai. »'), P(`Le Spectrum disparaît. À côté de toi, ${pk()} détourne les yeux.`)] }
+      ] }; },
+  fin4: () => ({
+    chapter: CH4, bg: 'phare', time: S.flags.PHARE_RALLUME ? 'aube' : 'nuit', place: 'Bourg-Lanterne', title: 'Fin du chapitre 4',
+    html: P(S.flags.PHARE_RALLUME ? 'Au matin, le Grand Phare brille toujours. Pour la première fois depuis des semaines, on aperçoit le Pic Givrin, tout blanc au-dessus de la brume.' : 'Au matin, la brume a tout recouvert. Le Pic Givrin n\'est plus qu\'une ombre.') +
+      P('Voici ce que tes choix ont décidé à Bourg-Lanterne :') + summary4(),
+    choices: [{ k: '→', label: 'Continuer', go: 'suite' }]
+  })
+});
 function go(id) {
   if (id === '__new') { S = fresh(); id = 'name'; }
   if (id === 'c21') carnetMark('chap', 1); if (id === 'c31') carnetMark('chap', 2); if (id === 'fin') carnetMark('chap', 3);
@@ -1095,7 +1309,10 @@ function go(id) {
     if (S.evoPend.length) { S.evoRet = id; id = 'evo'; }
   }
   if (id === 'c21' && S.chapter !== 'ch2') { S.chapter = 'ch2'; fx({ brume: 1 }); if (!S.visited.includes('sentier')) S.visited.push('sentier'); }
-  if ((id === 'c24' || id === 'c31') && S.cpAt !== id) { S.cpAt = id; S.cp = JSON.stringify(Object.assign({}, S, { cp: null, scene: id })); }
+  if (id === 'c41' && S.chapter !== 'ch4') { S.chapter = 'ch4'; if (!S.visited.includes('bourg')) S.visited.push('bourg'); if (hasKey('manteau') && !S.flags.MANTEAU_RECONNU) { S.flags.MANTEAU_RECONNU = true; fx({ rep: -1 }); } }
+  if (S.chapter === 'ch4' && S.alerte >= 4 && !S.flags.CAGE && !['battle', '__res', 'evo', 'fatal', 'c4cage', 'title', 'name', 'nick', 'fin4', 'suite'].includes(id)) { S.flags.CAGE = true; S.cageRet = id; id = 'c4cage'; }
+  if (id === 'fin4') carnetMark('chap', 4);
+  if ((id === 'c24' || id === 'c31' || id === 'c41') && S.cpAt !== id) { S.cpAt = id; S.cp = JSON.stringify(Object.assign({}, S, { cp: null, scene: id })); }
   if (id === 'fev') { if (!S.fevId) { const pool = [1, 2, 3, 4, 5].filter(n => !(S.fevSeen || []).includes(n)).concat(S.brume >= 6 ? [6] : []); S.fevId = pool[Math.floor(Math.random() * pool.length)]; S.fevSeen = (S.fevSeen || []).concat(S.fevId); S.fevN = (S.fevN || 0) + 1; } }
   else if (id !== 'battle' && id !== '__res') S.fevId = 0;
   if (id === 'c27' && !S.visited.includes('ferlune')) S.visited.push('ferlune');
@@ -1167,7 +1384,7 @@ const CARNET = 'aurelle.carnet';
 const FINS = [['aube', 'L\'Aube claire', 'La bonne fin'], ['brouillard', 'Le Brouillard demeure', 'La fin neutre'], ['gardien', 'Gardien du Souffle', 'La fin secrète']];
 const FATALS = [['F1', 'brume', 'Perdu dans la Brume', 'Chapitre 3', 'Tu as suivi les voix. On dit qu\'une voix de plus appelle les marcheurs dans le Bois de Ferlune.'],
   ['F2', 'maree', 'La Marée', 'Chapitre 2', 'La mer a repris la grève. Des jours plus tard, une Poké Ball s\'est échouée à Bruine-sur-Mer.'],
-  ['F3', 'pacte', 'Le Pacte Gris', 'Chapitres 4 et 5', ''], ['F4', 'cales', 'Dans les cales', 'Chapitre 4', ''], ['F5', 'froid', 'Seul dans le froid', 'Chapitre 5', ''], ['F6', 'givre', 'Givre éternel', 'Chapitre 5', '']];
+  ['F3', 'pacte', 'Le Pacte Gris', 'Chapitres 4 et 5', ''], ['F4', 'cales', 'Dans les cales', 'Chapitre 4', 'Tu as taillé la glace du Pic pendant des années, sans que personne le sache.'], ['F5', 'froid', 'Seul dans le froid', 'Chapitre 5', ''], ['F6', 'givre', 'Givre éternel', 'Chapitre 5', '']];
 const CHAPS = ['Prologue et chapitre 1', 'Chapitre 2 · Le Sentier des Salicornes', 'Chapitre 3 · Le Bois de Ferlune', 'Chapitre 4 · Bourg-Lanterne', 'Chapitre 5 · Le Pic Givrin'];
 const carnet = () => Object.assign({ fins: {}, fatal: {}, chap: {} }, store.get(CARNET) || {});
 function carnetMark(kind, key) { const c = carnet(); if (c[kind][key]) return; c[kind][key] = true; store.set(CARNET, c); }
@@ -1175,12 +1392,12 @@ function carnetCount() { const c = carnet(); return `${Object.keys(c.fins).lengt
 function renderCarnet() {
   const c = carnet();
   $('#carnetBody').innerHTML = `<p class="note">Ce carnet se remplit d'une partie à l'autre. ${carnetCount()}.</p>
-  <h3 class="carnet-h">Chapitres terminés</h3><ul class="carnet">${CHAPS.map((n, i) => `<li class="${c.chap[i + 1] ? 'ok' : ''}">${c.chap[i + 1] ? '✓' : '○'} ${n}${i >= 3 ? ' <small>(à venir)</small>' : ''}</li>`).join('')}</ul>
+  <h3 class="carnet-h">Chapitres terminés</h3><ul class="carnet">${CHAPS.map((n, i) => `<li class="${c.chap[i + 1] ? 'ok' : ''}">${c.chap[i + 1] ? '✓' : '○'} ${n}${i >= 4 ? ' <small>(à venir)</small>' : ''}</li>`).join('')}</ul>
   <h3 class="carnet-h">Les trois fins</h3><ul class="carnet">${FINS.map(([k, n, d]) => `<li class="${c.fins[k] ? 'ok' : ''}">${c.fins[k] ? `★ <b>${n}</b> · ${d}` : `☆ ??? · ${d} <small>(chapitre 5, à venir)</small>`}</li>`).join('')}</ul>
-  <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}${['F1', 'F2'].includes(code) ? '' : ' (à venir)'}</small>`}</li>`).join('')}</ul>`;
+  <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}${['F1', 'F2', 'F4'].includes(code) ? '' : ' (à venir)'}</small>`}</li>`).join('')}</ul>`;
 }
 function renderTitle() {
-  setChap('Prototype · prologue et chapitres 1 à 3');
+  setChap('Prototype · prologue et chapitres 1 à 4');
   const auto = migrate(store.get(AUTO));
   main.innerHTML = scenery('quai') + `<div class="place">Péninsule d'Aurelle</div><h1>Les Brumes d'Aurelle</h1>
   <div class="story">${P('Tous les sept ans, une brume recouvre Aurelle. Cette fois, elle est grise, elle arrive trop tôt, et des gens disparaissent.')}</div>
@@ -1284,13 +1501,32 @@ const TRAINERS = {
       else { halfHp(); fx({ alerte: 1, brume: 1 }); S.res = { html: P('Tu te réveilles dans le fossé, la tête qui tourne. Les Veilleurs sont partis en fouillant ton sac, sans rien prendre. Ils cherchaient quelque chose de précis.') + P('Ton équipe s\'est un peu remise pendant que tu étais sonné. La brume, elle, a avancé.'), go: 'c22' }; }
       go('__res');
     } },
+  garde1: { name: 'Le garde', who: 'VEILLEUR', chap: 'Combat 1 sur 2 · La porte du phare', title: 'Combat contre le premier garde', bg: 'phare', xp: 40, loseXp: 0,
+    team: () => [mkMon('Rattatac', 9), mkMon('Nosferapti', 8)], end: r => { if (r === 'win') { startBattle({ trainer: 'garde2' }); go('battle'); return; } halfHp(); S.alerte = 4; go('c43'); } },
+  garde2: { name: 'Le second garde', who: 'VEILLEUR', chap: 'Combat 2 sur 2 · La porte du phare', title: 'Combat contre le second garde', bg: 'phare', xp: 40, loseXp: 0,
+    team: () => [mkMon('Nosferalto', 9)], end: r => { if (r !== 'win') { halfHp(); S.alerte = 4; go('c43'); return; }
+      S.res = { html: P('Le second garde s\'enfuit en criant pour donner l\'alerte. La porte est ouverte : tu fonces vers les cales.'), go: 'c43' }; go('__res'); } },
+  entrepot: { name: 'Le geôlier', who: 'VEILLEUR', chap: 'Combat · L\'entrepôt numéro trois', title: 'Combat contre le geôlier d\'Annaïg', bg: 'port', xp: 45, loseXp: 0,
+    team: () => [mkMon('Nidorino', 9), mkMon('Nosferapti', 9)], end: r => {
+      if (r === 'win') { S.flags.CORENTIN_LIBRE = S.flags.BADGE_MAREE = true; fx({ brume: 1 }); addKey('cle'); addKey('badge'); addItem('pierreeau');
+        S.res = { html: P('Le geôlier détale. Dans l\'entrepôt, une jeune femme en ciré blanc est attachée à une chaise.') + SAY('Annaïg', '« Tu es venu pour moi ? Corentin t\'envoie ? »') +
+          P('Sur la jetée, Corentin la serre contre lui, puis se tourne vers toi.') + SAY('Corentin', '« La Clé du Grand Phare, mon Badge Marée, et une Pierre Eau. Tu les as bien gagnés. La porte est ouverte. »'), go: 'c43' }; go('__res'); return; }
+      halfHp(); S.flags.CORENTIN_TENTE = true; fx({ alerte: 2 });
+      S.res = { html: P('Le geôlier te jette dehors. Tu entends Annaïg crier derrière la porte, puis plus rien. Toute la jetée a vu la bagarre.'), go: 'c42' }; go('__res'); } },
+  brask: { name: 'Brask', who: 'BRASK', chap: 'Combat à enjeu · Brask', title: 'Combat contre Brask', bg: 'phare', xp: 60, loseXp: 10,
+    team: () => [mkMon('Gravalanch', 10), mkMon('Nosferalto', 10)], end: r => {
+      if (r === 'win') { go('c44b'); return; }
+      halfHp(); if (!S.flags.CAGE) { S.alerte = 4; go('c44'); return; } S.flags.BRASK_AIDE = true; go('c44b'); } },
+  mael2: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël en gris', title: 'Combat contre Maël', bg: 'phare', xp: 60, loseXp: 10,
+    team: () => [mkMon('Roucoups', 9), mkMon(EVO[rivalPk()].to, 11)], end: r => { S.flags.MAEL_VEILLEUR = true; if (r !== 'win') halfHp();
+      S.res = { html: (r === 'win' ? P('Maël rappelle son Pokémon, les mâchoires serrées.') : P('Tu t\'effondres contre la rambarde. Maël ne t\'achève pas.')) + SAY('Maël', '« Ça ne change rien. Elle m\'attend au Pic. »') + P('Il disparaît par l\'escalier de service.'), go: 'c46' }; go('__res'); } },
   fantos: { name: 'La nuée', who: 'FANTOMINUS', chap: 'Combat à enjeu · L\'assaut des Fantominus', title: 'L\'assaut des Fantominus', bg: 'bois', xp: 50, loseXp: 0,
     mon: () => S.flags.NELL_ENLEVEE ? [mkMon('Fantominus', 6)] : [mkMon('Fantominus', 6), mkMon('Fantominus', 5)],
     ally: () => S.flags.NELL_SUIT && !S.flags.NELL_ENLEVEE ? { name: 'Nell', who: 'NELL', m: mkMon('Têtarte', 6), loyal: 1 } : null,
     end: r => { S.flags.FANTOS_GAGNE = r === 'win'; if (r !== 'win') { halfHp(); fx({ brume: 1 }); } go('c34b'); } }
 };
 const me = () => S.party[S.active];
-const mult = (t, d) => BEATS[t] === d ? 1.5 : BEATS[d] === t ? 0.67 : 1;
+const mult = (t, d) => (BEATS[t] || []).includes(d) ? 1.5 : (BEATS[d] || []).includes(t) ? 0.67 : 1;
 const unit = id => id === 'me' ? { id: 'me', m: me(), st: B.st.me } : id === 'al' ? B.ally : B.foes[+id.slice(1)];
 const up = u => !!u && u.m.hp > 0;
 const foeAlive = () => B.foes.filter(up);
