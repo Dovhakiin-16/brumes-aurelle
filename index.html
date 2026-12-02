@@ -2118,6 +2118,7 @@ async function addXp(m, amount, say) {
 async function win() {
   const f = B.foes[0].m;
   await play([{ log: B.foes.length > 1 ? 'Tous les adversaires sont K.O. ! Vous avez gagné.' : B.trainer ? `${f.sp} est K.O. ! Tu as gagné.` : `${f.sp} sauvage est K.O. !` }]);
+  if (me() === lead() && (S.joieGain || 0) < 3 && S.lien < 10) { S.joie = (S.joie || 0) + (B.trainer ? 2 : 1); await play([{ log: `${mname(lead())} se tourne vers toi, l'air fier.` }]); if (S.joie >= 4) { S.joie -= 4; S.joieGain = (S.joieGain || 0) + 1; fx({ lien: 1 }); } }
   await gainXp(B.trainer ? B.trainer.xp : Math.round((10 + 3 * f.lvl) * Math.min(1, (f.lvl + 1) / me().lvl)));
   B.result = 'win'; B.over = true; B.busy = false; drawActions();
 }
