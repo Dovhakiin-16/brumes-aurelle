@@ -523,7 +523,7 @@ const SC = {
     html: (S.grass ? P(`Les herbes hautes bruissent encore autour de toi. ${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) :
       P(`Odile te regarde partir depuis le seuil. ${pk()} marche à côté de toi. Devant, le sentier longe la mer entre les herbes hautes et les salicornes. La brume flotte au ras de l'eau.`) + P('Ça bouge dans les herbes hautes. Des Pokémon sauvages vivent ici.')),
     choices: [
-      { k: '~', label: `Fouiller les herbes hautes (${3 - S.grass} restantes)`, go: 'battle', if: () => S.grass < 3 && lead().hp > 0, why: S.grass >= 3 ? 'Tu as fait le tour des herbes hautes.' : 'Soigne ton Pokémon d\'abord (Sac).', run: () => { S.grass++; startBattle({ wild: rollWild() }); } },
+      { k: '~', label: `Fouiller les herbes hautes (${3 - S.grass} restantes)`, go: 'battle', if: () => S.grass < 3 && S.party.some(m => m.hp > 0), why: S.grass >= 3 ? 'Tu as fait le tour des herbes hautes.' : 'Toute ton équipe est K.O. : trouve un Centre Pokémon.', run: () => { S.grass++; startBattle({ wild: rollWild() }); } },
       { k: 'd8', label: 'Reprendre le sentier (événement aléatoire)', go: 'event' }
     ]
   }),
@@ -583,7 +583,7 @@ function hide() {
   const ok = starter() === 'Bulbizarre' || Math.random() < 0.5;
   if (ok) S.res = { html: P(starter() === 'Bulbizarre' ? 'Bulbizarre se fond dans les herbes et t\'entraîne avec lui. Les Veilleurs passent à un mètre sans rien voir.' : 'Tu retiens ton souffle. Les Veilleurs passent sans te voir.'), go: 'fin' };
   else { fx({ alerte: 1 }); S.res = { html: P('Une branche craque sous ton pied. Les Veilleurs se retournent, te dévisagent longuement, puis repartent. Ils ont noté quelque chose.'), go: 'fin' }; }
-  return true;
+  return 'res';
 }
 function rollWild() {
   const t = [['Roucool', 25], ['Rattata', 25], ['Nidoran♀', 10], ['Nidoran♂', 10], ['Kokiyas', 10], ['Krabby', 10], ['Miaouss', 5]];
@@ -619,7 +619,7 @@ function go(id) {
 function choose(c) {
   if (c.fx) fx(c.fx);
   if (c.flag) S.flags[c.flag] = true;
-  if (c.run && c.run() === true) return go('__res');
+  if (c.run && c.run() === 'res') return go('__res');
   if (c.res) { S.res = { html: c.res.join(''), go: c.go }; return go('__res'); }
   go(c.go);
 }
@@ -743,7 +743,7 @@ function startBattle(o) {
   B.log.push(T ? `${T.name} envoie ${foe.sp} !` : `Un ${foe.sp} sauvage (Nv ${foe.lvl}) surgit des herbes !`, `Vas-y, ${mname(S.party[S.active])} !`);
 }
 const TRAINERS = {
-  mael: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël', title: 'Combat contre Maël', bg: 'labo', xp: 45, loseXp: 15,
+  mael: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël', title: 'Combat contre Maël', bg: 'labo', xp: 45, loseXp: 0,
     mon: () => mkMon(rivalPk(), 5), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
   veilleur: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Combat · Patrouille grise', title: 'Combat contre un Veilleur', bg: 'sentier', xp: 30, loseXp: 0,
     mon: () => mkMon('Nosferapti', 5), end: r => {
@@ -882,7 +882,12 @@ async function faint() {
 function endBattle() {
   const r = B.result, tr = B.trainer; B = null;
   if (tr) { tr.end(r); return; }
-  if (r === 'lose') { healAll(); fx({ brume: 1 }); S.res = { html: P('Tu reprends ton souffle derrière un rocher, le temps que ton équipe se remette. Quand tu repars, la brume a avancé.'), go: 'c21' }; go('__res'); return; }
+  if (r === 'lose') {
+    const lost = Math.floor(S.money * 0.25); S.money -= lost; healAll(); fx({ brume: 1, lien: -1 });
+    if (lost) toast(`Tu as perdu ${lost} P$ dans ta fuite.`, true);
+    S.res = { html: P(`Tu fuis à toutes jambes, ${pk()} dans les bras, jusqu'à Bruine-sur-Mer. Dans la panique, ta bourse s'est ouverte : ${lost} P$ perdus dans les herbes.`) + SAY('Odile', '« Encore toi ? Pose-le près du feu. Et la prochaine fois, sache quand t\'arrêter. »') + P('Quand tu reprends enfin le sentier, la brume a gagné du terrain, et ton Pokémon te regarde avec un peu moins d\'assurance.'), go: 'c21' };
+    go('__res'); return;
+  }
   go('c21');
 }
 
@@ -893,18 +898,30 @@ function renderBag() {
     const it = S.sac[i];
     slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${ITEMS[it.id].heal && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}</div>` : '<div class="slot empty">vide</div>');
   }
-  $('#bagBody').innerHTML = (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map((m, i) => `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp}/${maxHp(m)} PV · ${m.moves.join(', ')}</small></span>${S.bagTarget === i ? '<span class="chip">cible</span>' : ''}</div>`).join('')}</div>` : '') +
+  const pending = bagUse && hasItem(bagUse) ? bagUse : null;
+  const row = (m, i) => {
+    let act = '';
+    if (pending) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
+    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small></span>${act}</div>`;
+  };
+  $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit aller au Centre Pokémon.</p>` : '') +
+  (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
   `<p class="note">${S.sac.length} / 8 emplacements · ${S.money} P$</p><div class="bag-grid">${slots.join('')}</div>
   <p class="note" style="margin-top:14px">Objets clés (ne prennent pas de place)</p>
   <div class="keys">${S.keys.length ? S.keys.map(k => `<span class="chip">★ ${esc(KEYS[k])}</span>`).join('') : '<span class="note">Aucun pour l\'instant.</span>'}</div>`;
   $('#bagBody').querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
-    const id = b.dataset.use, m = S.party.filter(x => x.hp < maxHp(x)).sort((a, c) => a.hp / maxHp(a) - c.hp / maxHp(c))[0];
-    if (!m) { toast('Toute ton équipe a déjà ses PV au maximum.', true); return; }
-    useItem(id); m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`);
-    store.set(AUTO, S); renderBag(); if (S.scene === 'c21') render(false);
+    if (!S.party.some(x => x.hp > 0 && x.hp < maxHp(x))) { toast('Aucun Pokémon à soigner (PV au max ou K.O.).', true); return; }
+    bagUse = b.dataset.use; renderBag();
   }));
+  $('#bagBody').querySelectorAll('[data-heal]').forEach(b => b.addEventListener('click', () => {
+    const m = S.party[+b.dataset.heal], id = bagUse;
+    useItem(id); m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`);
+    bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene === 'c21') render(false);
+  }));
+  if ($('#healCancel')) $('#healCancel').addEventListener('click', () => { bagUse = null; renderBag(); });
 }
-$('#btnBag').addEventListener('click', () => { renderBag(); $('#dlgBag').showModal(); });
+let bagUse = null;
+$('#btnBag').addEventListener('click', () => { bagUse = null; renderBag(); $('#dlgBag').showModal(); });
 
 /* ================= Sauvegardes ================= */
 function openSave() { renderSlots(); $('#dlgSave').showModal(); }
