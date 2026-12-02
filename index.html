@@ -89,7 +89,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter b { color: var(--ink); font-size: 20px; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
-.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; }
+.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; } .t-Électrik { color: #f4d03f; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
 .sprite.big { width: 96px; height: 96px; }
 
@@ -284,7 +284,7 @@ const MOVES = {
   'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100, st: { s: 'par', p: 0.3 } }, 'Hypnose': { fx: 'slp', a: 60 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
   'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95, st: { s: 'psn', p: 0.3 } },
   'Jet-Pierres': { c: 'phy', p: 50, t: 'Roche', a: 90 }, 'Poudreuse': { c: 'spe', p: 40, t: 'Glace', a: 100 }, 'Laser Glace': { c: 'spe', p: 60, t: 'Glace', a: 95 }, 'Draco-Rage': { c: 'spe', p: 55, t: 'Dragon', a: 95 },
-  'Plaquage': { c: 'phy', p: 65, t: 'Normal', a: 95, st: { s: 'par', p: 0.2 } }, 'Repos': { fx: 'rest' }, 'Lance-Flammes': { c: 'spe', p: 65, t: 'Feu', a: 95, st: { s: 'brl', p: 0.1 } },
+  'Plaquage': { c: 'phy', p: 65, t: 'Normal', a: 95, st: { s: 'par', p: 0.2 } }, 'Repos': { fx: 'rest' }, 'Éclair': { c: 'spe', p: 40, t: 'Électrik', a: 100, st: { s: 'par', p: 0.1 } }, 'Tonnerre': { c: 'spe', p: 65, t: 'Électrik', a: 95, st: { s: 'par', p: 0.1 } }, 'Lance-Flammes': { c: 'spe', p: 65, t: 'Feu', a: 95, st: { s: 'brl', p: 0.1 } },
   'Hydrocanon': { c: 'spe', p: 75, t: 'Eau', a: 85 }, 'Tranch\'Herbe': { c: 'phy', p: 60, t: 'Plante', a: 95 }, 'Écras\'Face': { c: 'phy', p: 40, t: 'Normal', a: 100 }
 };
 const SPECIES = {
@@ -325,6 +325,18 @@ const SPECIES = {
   'Tentacool': { type: 'Eau', moves: ['Dard-Venin', 'Pistolet à O', 'Écume'], spr: { t: 'ghost', pal: { B: '#4f9fd0', c: '#c0504d' } } },
   'Évoli': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Morsure'], spr: { t: 'quad', pal: { B: '#a8683a', c: '#efe1b8' } } },
   'Tauros': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Plaquage'], spr: { t: 'quad', pal: { B: '#8a5a30', c: '#3a2a20' } } },
+  'Pyroli': { type: 'Feu', moves: ['Charge', 'Flammèche', 'Morsure', 'Lance-Flammes'], spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4e0a0' } } },
+  'Aquali': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Morsure', 'Hydrocanon'], spr: { t: 'quad', pal: { B: '#4f8fd0', c: '#e9e4dc' } } },
+  'Voltali': { type: 'Électrik', moves: ['Charge', 'Éclair', 'Morsure', 'Tonnerre'], spr: { t: 'quad', pal: { B: '#f4d03f', c: '#f2f2f2' } } },
+  'Roucarnage': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Tornade', 'Plaquage'], spr: { t: 'bird', pal: { B: '#7a4f2a', c: '#e9d3a5', y: '#e06257' } } },
+  'Nidoqueen': { type: 'Poison', moves: ['Griffe', 'Dard-Venin', 'Plaquage', 'Morsure'], spr: { t: 'quad', pal: { B: '#4f7fb0', c: '#e9d3a5' } } },
+  'Nidoking': { type: 'Poison', moves: ['Charge', 'Dard-Venin', 'Plaquage', 'Jet-Pierres'], spr: { t: 'quad', pal: { B: '#8a4f9a', c: '#e9d3a5' } } },
+  'Krabboss': { type: 'Eau', moves: ['Griffe', 'Écume', 'Groz\'Yeux', 'Hydrocanon'], spr: { t: 'crab', pal: { B: '#c0412c', c: '#f4d58a' } } },
+  'Persian': { type: 'Normal', moves: ['Griffe', 'Morsure', 'Plaquage'], spr: { t: 'quad', pal: { B: '#f0e2c0', c: '#e06257' } } },
+  'Grolem': { type: 'Roche', moves: ['Charge', 'Jet-Pierres', 'Plaquage'], spr: { t: 'rock', pal: { B: '#6f6450', c: '#9a8a72' } } },
+  'Lamantine': { type: 'Glace', moves: ['Charge', 'Poudreuse', 'Laser Glace', 'Pistolet à O'], spr: { t: 'poli', pal: { B: '#f2f2f2', c: '#a8c8d8' } } },
+  'Tentacruel': { type: 'Eau', moves: ['Dard-Venin', 'Écume', 'Hydrocanon'], spr: { t: 'ghost', pal: { B: '#3f7fc0', c: '#e06257' } } },
+  'Draco': { type: 'Dragon', moves: ['Charge', 'Mimi-Queue', 'Draco-Rage', 'Plaquage'], spr: { t: 'quad', pal: { B: '#7aa8f0', c: '#f2f2f2' } } },
   'Racaillou': { type: 'Roche', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock', pal: { B: '#9a8a72', c: '#b8a890' } } },
   'Otaria': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Poudreuse'], spr: { t: 'poli', pal: { B: '#e9eef2', c: '#a8c8d8' } } },
   'Lippoutou': { type: 'Glace', moves: ['Écras\'Face', 'Hypnose', 'Poudreuse'], spr: { t: 'ghost', pal: { B: '#c0504d', c: '#f4d58a' } } },
@@ -342,7 +354,9 @@ const BASE = {
   'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
   'Herbizarre': [62, 63, 80, 80, 60], 'Reptincel': [64, 58, 80, 65, 80], 'Carabaffe': [63, 80, 65, 80, 58], 'Roucoups': [60, 55, 50, 50, 71], 'Rattatac': [81, 60, 50, 70, 97],
   'Nidorina': [62, 67, 55, 55, 56], 'Nidorino': [72, 57, 55, 55, 65], 'Nosferalto': [80, 70, 65, 75, 90], 'Spectrum': [50, 45, 115, 55, 95], 'Ectoplasma': [65, 60, 130, 75, 110],
-  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Racaillou': [80, 100, 30, 30, 20], 'Florizarre': [82, 83, 100, 100, 80], 'Dracaufeu': [84, 78, 109, 85, 100], 'Tortank': [83, 100, 85, 105, 78], 'Ronflex': [110, 65, 65, 110, 30], 'Lokhlass': [85, 80, 85, 95, 60],
+  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Racaillou': [80, 100, 30, 30, 20], 'Pyroli': [130, 60, 95, 110, 65], 'Aquali': [65, 60, 110, 95, 65], 'Voltali': [65, 60, 110, 95, 130], 'Roucarnage': [80, 75, 70, 70, 101],
+  'Nidoqueen': [92, 87, 75, 85, 76], 'Nidoking': [102, 77, 85, 75, 85], 'Krabboss': [130, 115, 50, 50, 75], 'Persian': [70, 60, 65, 65, 115], 'Grolem': [120, 130, 55, 65, 45], 'Lamantine': [70, 80, 70, 95, 70],
+  'Tentacruel': [70, 65, 80, 120, 100], 'Draco': [84, 65, 70, 70, 70], 'Florizarre': [82, 83, 100, 100, 80], 'Dracaufeu': [84, 78, 109, 85, 100], 'Tortank': [83, 100, 85, 105, 78], 'Ronflex': [110, 65, 65, 110, 30], 'Lokhlass': [85, 80, 85, 95, 60],
   'Dracolosse': [134, 95, 100, 100, 80], 'Rafflesia': [80, 85, 110, 90, 50], 'Minidraco': [64, 45, 50, 50, 50], 'Tentacool': [40, 35, 50, 100, 70], 'Évoli': [55, 50, 45, 65, 55], 'Tauros': [100, 95, 40, 70, 110], 'Otaria': [45, 55, 45, 70, 45], 'Lippoutou': [50, 35, 115, 95, 95], 'Akwakwak': [82, 78, 95, 80, 85], 'Artikodin': [85, 100, 95, 125, 85], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
 };
 const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
@@ -355,15 +369,20 @@ const statsHTML = m => `<span class="lien stats">${STATN.map((n, i) => `${n.repl
 const EVO = {
   'Bulbizarre': { to: 'Herbizarre', lvl: 12, lien: 10 }, 'Salamèche': { to: 'Reptincel', lvl: 12, lien: 10 }, 'Carapuce': { to: 'Carabaffe', lvl: 12, lien: 10 },
   'Nidoran♀': { to: 'Nidorina', lvl: 10 }, 'Nidoran♂': { to: 'Nidorino', lvl: 10 }, 'Roucool': { to: 'Roucoups', lvl: 11 }, 'Rattata': { to: 'Rattatac', lvl: 12 },
-  'Nosferapti': { to: 'Nosferalto', lvl: 13 }, 'Herbizarre': { to: 'Florizarre', lvl: 18, lien: 16 }, 'Reptincel': { to: 'Dracaufeu', lvl: 18, lien: 16 }, 'Carabaffe': { to: 'Tortank', lvl: 18, lien: 16 }, 'Fantominus': { to: 'Spectrum', lvl: 15 },
+  'Nosferapti': { to: 'Nosferalto', lvl: 13 }, 'Roucoups': { to: 'Roucarnage', lvl: 20 }, 'Krabby': { to: 'Krabboss', lvl: 16 }, 'Miaouss': { to: 'Persian', lvl: 16 },
+  'Racaillou': { to: 'Gravalanch', lvl: 15 }, 'Gravalanch': { to: 'Grolem', item: 'fil' }, 'Otaria': { to: 'Lamantine', lvl: 19 }, 'Tentacool': { to: 'Tentacruel', lvl: 18 },
+  'Minidraco': { to: 'Draco', lvl: 18 }, 'Draco': { to: 'Dracolosse', lvl: 26 }, 'Stari': { to: 'Staross', item: 'pierreeau' },
+  'Nidorina': { to: 'Nidoqueen', item: 'pierrelune' }, 'Nidorino': { to: 'Nidoking', item: 'pierrelune' },
+  'Évoli': { to: 'Pyroli', items: { pierrefeu: 'Pyroli', pierreeau: 'Aquali', pierrefoudre: 'Voltali' } }, 'Herbizarre': { to: 'Florizarre', lvl: 18, lien: 16 }, 'Reptincel': { to: 'Dracaufeu', lvl: 18, lien: 16 }, 'Carabaffe': { to: 'Tortank', lvl: 18, lien: 16 }, 'Fantominus': { to: 'Spectrum', lvl: 15 },
   'Kokiyas': { to: 'Crustabri', item: 'pierreeau' }, 'Têtarte': { to: 'Tartard', item: 'pierreeau' }, 'Caninos': { to: 'Arcanin', item: 'pierrefeu' }, 'Spectrum': { to: 'Ectoplasma', item: 'fil' }
 };
+const evoBy = (sp, item) => { const e = EVO[sp]; if (!e) return null; if (e.items) return e.items[item] || null; return e.item === item ? e.to : null; };
 const evoReady = m => { const e = EVO[m.sp]; if (!e || !e.lvl || m.evoNo === m.lvl || m.hp <= 0) return false; return m.lvl >= e.lvl || (e.lien && m === S.party[0] && m.lvl >= e.lien && S.lien >= 6); };
 /* Altérations d'état */
 const STATUS = { psn: { n: 'empoisonné', c: 'PSN' }, brl: { n: 'brûlé', c: 'BRL' }, par: { n: 'paralysé', c: 'PAR' }, slp: { n: 'endormi', c: 'SOM' } };
 const stChip = m => m.status ? `<span class="stchip st-${m.status}" title="${STATUS[m.status].n}">${STATUS[m.status].c}</span>` : '';
 const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre', 'Herbizarre': 'Salamèche', 'Reptincel': 'Carapuce', 'Carabaffe': 'Bulbizarre', 'Florizarre': 'Salamèche', 'Dracaufeu': 'Carapuce', 'Tortank': 'Bulbizarre' };
-const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante', 'Glace'], Roche: ['Feu', 'Glace'], Glace: ['Plante', 'Dragon'], Dragon: ['Dragon'] };
+const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante', 'Glace'], Roche: ['Feu', 'Glace'], Glace: ['Plante', 'Dragon'], Dragon: ['Dragon'], Électrik: ['Eau'] };
 const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 6;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
@@ -385,11 +404,13 @@ const ITEMS = {
   hyperpotion: { n: 'Hyper Potion', d: 'Soigne 200 PV.', heal: 200 },
   antidote: { n: 'Antidote', d: 'Soigne le poison.', cure: ['psn'] },
   totalsoin: { n: 'Total Soin', d: 'Soigne poison, brûlure, paralysie et sommeil.', cure: ['psn', 'brl', 'par', 'slp'] },
-  pierrefeu: { n: 'Pierre Feu', d: 'Rare. Fait évoluer certains Pokémon Feu (Caninos).', evo: true },
+  pierrefeu: { n: 'Pierre Feu', d: 'Rare. Fait évoluer Caninos, et Évoli en Pyroli.', evo: true },
   fil: { n: 'Fil de liaison', d: 'Unique. Remplace l\'échange : fait évoluer un Pokémon qui évolue normalement par échange.', evo: true },
   rappel: { n: 'Rappel', d: 'Ranime un Pokémon K.O. avec la moitié de ses PV (hors combat).', revive: true },
   superbonbon: { n: 'Super Bonbon', d: 'Fait monter un Pokémon d\'un niveau (hors combat).', candy: true },
-  pierreeau: { n: 'Pierre Eau', d: 'Rare. Fait évoluer certains Pokémon Eau (Kokiyas, Têtarte).', evo: true }
+  pierrefoudre: { n: 'Pierre Foudre', d: 'Rare. Fait évoluer certains Pokémon (Évoli en Voltali).', evo: true },
+  pierrelune: { n: 'Pierre Lune', d: 'Rare. Fait évoluer Nidorina et Nidorino.', evo: true },
+  pierreeau: { n: 'Pierre Eau', d: 'Rare. Fait évoluer Kokiyas, Têtarte, Stari, et Évoli en Aquali.', evo: true }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
 const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', multiexp: 'Multi Exp', cle: 'Clé du Grand Phare', badge: 'Badge Marée', plume: 'Plume de givre' };
@@ -481,7 +502,7 @@ function note(f, g, dur, type) {
   o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn); gn.connect(SND.master); gn.connect(SND.echo); o.start(t); o.stop(t + dur + 0.1);
 }
-const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a', Glace: '#9fd0e0', Dragon: '#8a7fe0' };
+const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a', Glace: '#9fd0e0', Dragon: '#8a7fe0', Électrik: '#f4d03f' };
 /* Petits sons de combat (seulement si le son est activé) */
 function sfx(kind) {
   if (!SND.on || !SND.ctx) return;
@@ -576,7 +597,7 @@ const DEXZONES = [
   { n: 'Grotte des Murmures', node: 'grotte', sp: ['Nosferapti', 'Nosferalto', 'Racaillou', 'Otaria', 'Lippoutou'] },
   { n: 'Pic Givrin', node: 'pic', sp: ['Spectrum', 'Akwakwak', 'Ectoplasma', 'Artikodin'] },
   { n: 'Îles Écumes', node: 'bruine', sp: ['Tentacool', 'Évoli', 'Tauros', 'Akwakwak', 'Minidraco', 'Lokhlass'] },
-  { n: 'Évolutions', node: 'bruine', sp: ['Florizarre', 'Dracaufeu', 'Tortank', 'Herbizarre', 'Reptincel', 'Carabaffe', 'Roucoups', 'Rattatac', 'Nidorina', 'Nidorino', 'Nosferalto', 'Spectrum', 'Ectoplasma', 'Crustabri', 'Tartard', 'Arcanin'] }
+  { n: 'Évolutions', node: 'bruine', sp: ['Florizarre', 'Dracaufeu', 'Tortank', 'Pyroli', 'Aquali', 'Voltali', 'Roucarnage', 'Nidoqueen', 'Nidoking', 'Krabboss', 'Persian', 'Grolem', 'Lamantine', 'Tentacruel', 'Draco', 'Dracolosse', 'Herbizarre', 'Reptincel', 'Carabaffe', 'Roucoups', 'Rattatac', 'Nidorina', 'Nidorino', 'Nosferalto', 'Spectrum', 'Ectoplasma', 'Crustabri', 'Tartard', 'Arcanin'] }
 ];
 function dexHTML() {
   const d = S.dex || { seen: {}, caught: {} }, caught = sp => d.caught[sp] || S.party.some(m => m.sp === sp), seen = sp => d.seen[sp] || caught(sp);
@@ -1195,7 +1216,7 @@ Object.assign(SC, {
   c61v: () => ({ chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · un stand un peu à l\'écart', title: 'Le vendeur bizarre',
     html: P('Un vendeur en long manteau, capuche baissée. Il ne regarde jamais ses clients, mais il sait toujours ce qu\'ils veulent.') +
       SAY('Vendeur', `« ${vendeurSait()} »`) + SAY('Vendeur', '« Comment je le sais ? Disons que j\'ai lu ta sauvegarde. Hé hé. Bon, tu achètes ? »') + P(`Tu as <b>${S.money} P$</b>.`),
-    choices: [buy('A', 'potion', 150, null, 'c61v'), buy('B', 'superpotion', 350, null, 'c61v'), buy('C', 'hyperpotion', 800, null, 'c61v'), buy('D', 'ball', 200, null, 'c61v'), buy('R', 'rappel', 500, null, 'c61v', 'RAPPEL_CH6'), buy('G', 'totalsoin', 300, null, 'c61v'),
+    choices: [buy('A', 'potion', 150, null, 'c61v'), buy('B', 'superpotion', 350, null, 'c61v'), buy('C', 'hyperpotion', 800, null, 'c61v'), buy('D', 'ball', 200, null, 'c61v'), buy('R', 'rappel', 500, null, 'c61v', 'RAPPEL_CH6'), buy('G', 'totalsoin', 300, null, 'c61v'), buy('1', 'pierrefeu', 1500, null, 'c61v'), buy('2', 'pierreeau', 1500, null, 'c61v'), buy('3', 'pierrefoudre', 1500, null, 'c61v'), buy('4', 'pierrelune', 1500, null, 'c61v'),
       { k: '→', label: 'Retourner à la fête', go: 'c61' }] }),
   c62: () => { const f = S.flags;
     return { chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes', title: 'Les Îles Écumes',
@@ -2098,7 +2119,7 @@ function renderBag() {
   const row = (m, i) => {
     let act = '';
     const It2 = pending && ITEMS[pending];
-    if (It2 && It2.evo) act = EVO[m.sp] && EVO[m.sp].item === pending ? `<button class="btn primary" type="button" data-heal="${i}">Faire évoluer</button>` : '<span class="note" style="margin:0">Sans effet</span>';
+    if (It2 && It2.evo) act = evoBy(m.sp, pending) ? `<button class="btn primary" type="button" data-heal="${i}">Faire évoluer</button>` : '<span class="note" style="margin:0">Sans effet</span>';
     else if (It2 && It2.cure) act = m.status && It2.cure.includes(m.status) ? `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>` : '<span class="note" style="margin:0">Rien à soigner</span>';
     else if (It2 && It2.candy) act = `<button class="btn primary" type="button" data-heal="${i}">Donner</button>`;
     else if (It2 && It2.revive) act = m.hp <= 0 ? `<button class="btn primary" type="button" data-heal="${i}">Ranimer</button>` : '<span class="note" style="margin:0">En forme</span>';
@@ -2112,7 +2133,7 @@ function renderBag() {
   <div class="keys">${S.keys.length ? S.keys.map(k => `<span class="chip">★ ${esc(KEYS[k])}</span>`).join('') : '<span class="note">Aucun pour l\'instant.</span>'}</div>`;
   $('#bagBody').querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
     const It = ITEMS[b.dataset.use];
-    if (It.evo && !S.party.some(x => EVO[x.sp] && EVO[x.sp].item === b.dataset.use)) { toast(`Aucun Pokémon de ton équipe ne réagit à ${It.n}.`, true); return; }
+    if (It.evo && !S.party.some(x => evoBy(x.sp, b.dataset.use))) { toast(`Aucun Pokémon de ton équipe ne réagit à ${It.n}.`, true); return; }
     if (It.cure && !S.party.some(x => x.status && It.cure.includes(x.status))) { toast('Personne n\'a besoin de ça.', true); return; }
     if (It.revive && !S.party.some(x => x.hp <= 0)) { toast('Aucun Pokémon K.O. à ranimer.', true); return; }
     if (It.heal && !S.party.some(x => x.hp > 0 && x.hp < maxHp(x))) { toast('Aucun Pokémon à soigner (PV au max ou K.O.).', true); return; }
@@ -2121,7 +2142,7 @@ function renderBag() {
   $('#bagBody').querySelectorAll('[data-heal]').forEach(b => b.addEventListener('click', () => {
     const m = S.party[+b.dataset.heal], id = bagUse;
     useItem(id);
-    if (ITEMS[id].evo) { const from = m.sp, nm = mname(m); m.sp = EVO[from].to; dexCatch(m.sp); toast(`${nm} évolue en ${m.sp} !`); }
+    if (ITEMS[id].evo) { const from = m.sp, nm = mname(m); m.sp = evoBy(from, id); dexCatch(m.sp); toast(`${nm} évolue en ${m.sp} !`); }
     else if (ITEMS[id].cure) { m.status = null; toast(`${mname(m)} va mieux.`); }
     else if (ITEMS[id].candy) levelUp(m);
     else if (ITEMS[id].revive) { m.status = null; m.hp = Math.max(1, Math.floor(maxHp(m) / 2)); toast(`${mname(m)} se relève ! (${m.hp}/${maxHp(m)} PV)`); }
