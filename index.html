@@ -89,7 +89,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter b { color: var(--ink); font-size: 20px; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
-.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; }
+.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
 .sprite.big { width: 96px; height: 96px; }
 
@@ -127,6 +127,10 @@ textarea { font-family: var(--pixel); font-size: 12px; min-height: 90px; resize:
 .xp { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; } .xp > i { display: block; height: 100%; background: var(--sea); transition: width .6s; }
 .lien { display: block; font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; color: var(--muted); margin-top: 2px; }
 .lien.rep { color: var(--lamp); }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.duo .fighter, .duo .fighter.me { grid-template-columns: 1fr; padding: 8px; }
+.duo .fighter b { font-size: 16px; }
+.fighter.down { opacity: .45; }
 .say.loic .who { background: var(--sea); color: var(--ink); } .say.marchande .who, .say.aubergiste .who, .say.ramasseuse .who { background: var(--fog); color: var(--night); } .say.veilleur .who { background: #5b6fb0; }
 .lien .h { color: var(--danger); font-family: var(--serif); font-size: 15px; letter-spacing: 1px; margin-left: 4px; }
 .shake { animation: shake .35s; }
@@ -227,6 +231,8 @@ const TPL = {
   cara: ['.....kkkk.......', '....kbbbbk......', '...kbbwkbbk.....', '...kbbkkbbk.....', '...kbbbbbbk.....', '....kbbbbk......', '..kkSSySSkk.....', '.kbkSyyySkbk....', '.kb.kSyySk.bk...', '....kSyyySk.....', '...kSSSSSSk..kb.', '...kbbk.kbbk.kbk', '...kkk...kkk.kk.'],
   bird: ['.....kkkk.......', '....kBBBBk......', '...kBBwkBBk.....', '...kBBkkBBkyy...', '...kBBBBBBkyk...', '..kBBccccBBk....', '.kBBBccccBBBk...', '.kBBBBccBBBBk...', '..kBBBBBBBBk....', '...kBBBBBBk.....', '....kkyykk......', '....ky..yk......', '....kk..kk......'],
   quad: ['..kk.....kk.....', '.kBBk...kBBk....', '.kBBBkkkBBBk....', '..kBBBBBBBk.....', '..kBwkBBwkBk....', '..kBkkBBkkBk....', '..kBBBccBBBk....', '...kBBBBBBk.....', '..kBBBBBBBBk..k.', '.kBBBBBBBBBBkkBk', '.kBBBBBBBBBBBBk.', '..kBBk..kBBkkk..', '..kkk....kkk....'],
+  ghost: ['....cccccccc....', '..cc.kkkkkk.cc..', '.c..kBBBBBBk..c.', 'c..kBBBBBBBBk..c', 'c.kBBwwBBwwBBk.c', 'c.kBBwkBBwkBBk.c', 'c.kBBBBBBBBBBk.c', 'c.kBBkrrrrkBBk.c', '.c.kBBkkkkBBk.c.', '..c.kBBBBBBk.c..', '...cckkkkkkcc...', '.....cccccc.....'],
+  poli: ['.....kkkkkk.....', '...kkBBBBBBkk...', '..kBBBBBBBBBBk..', '.kBwkBBBBBBwkBk.', '.kBkkBBBBBBkkBk.', 'kBBBBccccccBBBBk', 'kBBBcBBBBBBcBBBk', 'kBBBcBBccBBcBBBk', 'kBBBcBBBcBBcBBBk', '.kBBBccccccBBBk.', '..kkBBBBBBBBkk..', '.kwwk......kwwk.', '.kkkk......kkkk.'],
   shell: ['....kkkkkkkk....', '...kBBBBBBBBk...', '..kBBcBBcBBcBk..', '..kBcBBcBBcBBk..', '.kBBBBBBBBBBBBk.', '.kBBkkkkkkkkBBk.', '.kBkwkcccckwkBk.', '.kBkkkcccckkkBk.', '.kBBkkkkkkkkBBk.', '..kBBBBBBBBBBk..', '...kkkkkkkkkk...'],
   crab: ['.kk..........kk.', 'kBBk........kBBk', 'kBkBk......kBkBk', '.kBBk.kkkk.kBBk.', '..kBkkBBBBkkBk..', '...kBBwkkwBBk...', '..kBBBkkkkBBBk..', '.kBBBBBBBBBBBBk.', '.kBBBccccccBBBk.', '..kBBBBBBBBBBk..', '.kBk.kBk.kBk.kBk', '.kk..kk...kk..kk']
 };
@@ -252,6 +258,7 @@ const MOVES = {
   'Rugissement': { fx: 'atk' }, 'Mimi-Queue': { fx: 'def' }, 'Jet de Sable': { fx: 'acc' }, 'Groz\'Yeux': { fx: 'def' },
   'Fouet Lianes': { c: 'phy', p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { c: 'spe', p: 40, t: 'Plante', drain: true, a: 90 },
   'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90 }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85 },
+  'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
   'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95 }
 };
 const SPECIES = {
@@ -266,13 +273,15 @@ const SPECIES = {
   'Krabby': { type: 'Eau', moves: ['Griffe', 'Groz\'Yeux', 'Écume'], spr: { t: 'crab', pal: { B: '#e0733f', c: '#f4d58a' } } },
   'Caninos': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4d58a' } } },
   'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } },
+  'Fantominus': { type: 'Spectre', moves: ['Léchouille', 'Jet de Sable', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#3b2b5a', c: '#b98ad6' } } },
+  'Têtarte': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#4f7fc9', c: '#f2f2f2' } } },
   'Nosferapti': { type: 'Poison', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#5b6fb0', c: '#b98ad6', y: '#5b6fb0' } } }
 };
 /* Stats de base : Attaque, Défense, Atq. Spé., Déf. Spé., Vitesse (inspirées des jeux) */
 const BASE = {
   'Bulbizarre': [49, 49, 65, 65, 45], 'Salamèche': [52, 43, 60, 50, 65], 'Carapuce': [48, 65, 50, 64, 43],
   'Roucool': [45, 40, 35, 35, 56], 'Rattata': [56, 35, 25, 35, 72], 'Nidoran♀': [47, 52, 40, 40, 41], 'Nidoran♂': [57, 40, 40, 40, 50],
-  'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55]
+  'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90]
 };
 const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
 /* Chaque Pokémon, starter compris, reçoit à sa naissance une variation aléatoire de -10 à +10 sur chaque stat. */
@@ -303,7 +312,7 @@ const ITEMS = {
   pierreeau: { n: 'Pierre Eau', d: 'Rare. Fera évoluer certains Pokémon Eau (dans une prochaine version).' }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
-const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris' };
+const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien' };
 
 /* ================= État ================= */
 let S;
@@ -428,6 +437,10 @@ const SCENERY = {
     <circle cx="360" cy="90" r="20" fill="#e9e4dc" stroke="#1a2226" stroke-width="6"/><circle cx="360" cy="90" r="6" fill="#1a2226"/><rect x="290" y="58" width="36" height="22" fill="var(--lamp)" opacity=".9"/><rect x="396" y="58" width="36" height="22" fill="var(--lamp)" opacity=".9"/>
     <circle cx="290" cy="138" r="12" fill="#1a2226"/><circle cx="430" cy="138" r="12" fill="#1a2226"/><circle cx="360" cy="90" r="120" fill="var(--lamp)" opacity=".05"/>${fogBand(110, .5)}`
 };
+SCENERY.bois = () => `<rect width="720" height="170" fill="#121a17"/><rect y="138" width="720" height="32" fill="#1c2a1f"/>
+    ${[20, 90, 170, 250, 330, 420, 500, 580, 650].map((x, i) => `<rect x="${x + 14}" y="${40 + (i % 3) * 10}" width="${8 + (i % 2) * 4}" height="${110 - (i % 3) * 10}" fill="#2a2018"/><path d="M${x} ${90 + (i % 3) * 8} L${x + 18} ${10 + (i % 4) * 12} L${x + 38} ${90 + (i % 3) * 8} Z" fill="#1f3326"/><path d="M${x + 4} ${120 + (i % 2) * 6} L${x + 18} ${50 + (i % 3) * 10} L${x + 34} ${120 + (i % 2) * 6} Z" fill="#26392a"/>`).join('')}
+    <circle cx="140" cy="100" r="3" fill="#b98ad6" opacity=".8"/><circle cx="152" cy="100" r="3" fill="#b98ad6" opacity=".8"/><circle cx="560" cy="80" r="3" fill="#b98ad6" opacity=".6"/><circle cx="571" cy="80" r="3" fill="#b98ad6" opacity=".6"/>
+    ${fogBand(60, 1)}${fogBand(110, .9)}`;
 SCENERY.camp = () => `<rect width="720" height="170" fill="#0c1218"/><rect y="96" width="720" height="40" fill="#0f2230"/><path d="M0 170 L0 126 Q200 112 380 124 T720 120 L720 170 Z" fill="#2a2620"/>
     ${[60, 150, 610, 680].map((x, i) => `<circle cx="${x}" cy="${20 + i * 9}" r="1.5" fill="var(--fog)" opacity=".7"/>`).join('')}
     <circle cx="360" cy="140" r="110" fill="var(--ember)" opacity=".08"/><path d="M335 150 L385 150" stroke="var(--wood)" stroke-width="7"/><path d="M342 150 Q352 112 362 132 Q370 104 380 150 Z" fill="var(--ember)"/><path d="M352 150 Q360 128 366 140 Q372 126 374 150 Z" fill="var(--lamp)"/>
@@ -441,7 +454,7 @@ const NODES = [
   { id: 'ferlune', n: 'Bois de Ferlune', x: 176, y: 96 }, { id: 'bourg', n: 'Bourg-Lanterne', x: 250, y: 150 },
   { id: 'grotte', n: 'Grotte des Murmures', x: 282, y: 92 }, { id: 'pic', n: 'Pic Givrin', x: 316, y: 44 }
 ];
-const SCENE_NODE = id => (['c27', 'fin', 'suite'].includes(id) ? 'bourg' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
+const SCENE_NODE = id => (['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin', 'suite'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
 function renderMap() {
   const cur = SCENE_NODE(S.scene === '__res' ? (S.res && S.res.go) || 'p1' : S.scene);
   const path = NODES.map((n, i) => (i ? 'L' : 'M') + n.x + ' ' + n.y).join(' ');
@@ -640,7 +653,7 @@ const SC = {
     html: P('Le soir tombe. En contrebas, un feu de camp. Tu reconnais la silhouette de Maël, assis sur un rocher. En face de lui, deux Veilleurs masqués.') +
       SAY('Veilleur', '« Ton père a perdu son bateau. Nous, on peut lui en racheter un. Il suffit de nous rendre quelques services, petit. »') + P('Maël fixe le feu. Il hésite.'),
     choices: [
-      { k: 'A', label: 'Intervenir', go: 'battle', if: alive, why: 'Toute ton équipe est K.O.', run: () => { startBattle({ trainer: 'camp' }); } },
+      { k: 'A', label: 'Intervenir', go: 'battle', if: alive, why: 'Toute ton équipe est K.O.', run: () => { if (S.mael >= 1) toast('Maël se lève et se bat à tes côtés !'); startBattle({ trainer: 'camp' }); } },
       { k: 'B', label: 'Écouter, caché derrière les rochers', go: 'c26', flag: 'SANCTUAIRE', run: () => { S.flags.VIEUX_DU_BOIS = true; },
         res: [P('Tu retiens ton souffle. Les Veilleurs parlent bas, mais tu saisis deux choses :'), `<p class="poem">« Les disparus travaillent au sanctuaire du Pic. »<br>« Le vieux du bois sait trop de choses. Il faudra s'en occuper. »</p>`, P('Maël ne dit ni oui ni non. Les Veilleurs lui laissent jusqu\'à demain.')] },
       { k: 'C', label: 'Te joindre à eux en feignant l\'intérêt', go: 'c26', run: joindre },
@@ -649,7 +662,7 @@ const SC = {
   }),
   c25b: () => ({
     chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', place: 'Une crique, à la nuit tombée', title: 'Maël',
-    html: (S.flags.CAMP_GAGNE ? P('Les Veilleurs rappellent leur Pokémon et disparaissent dans la nuit en jurant.') : P(`${pk()} tombe. Maël se lève d\'un bond et envoie ${rivalPk()} dans la mêlée. Les Veilleurs, à deux contre deux, préfèrent s\'éclipser.`)) +
+    html: (S.flags.CAMP_GAGNE ? P(S.flags.CAMP_DUO ? 'Côte à côte, Maël et toi avez tenu. Les Veilleurs rappellent leurs Pokémon et disparaissent dans la nuit en jurant.' : 'Les Veilleurs rappellent leurs Pokémon et disparaissent dans la nuit en jurant.') : P(`${pk()} tombe. Maël se lève d\'un bond et envoie ${rivalPk()} dans la mêlée. Les Veilleurs, à deux contre deux, préfèrent s\'éclipser.`)) +
       P('Maël se rassoit près du feu, les mains tendues vers les flammes.') + SAY('Maël', '« J\'allais pas accepter. Enfin… je crois pas. »'),
     choices: [
       { k: 'A', label: 'Lui parler de son père', go: 'c26', fx: { mael: 1 }, res: [P('Vous parlez longtemps. Du bateau, de la brume, de ce que son père n\'ose pas dire. Quand le feu baisse, Maël a l\'air plus léger.'), SAY('Maël', '« Merci. Vraiment. »')] },
@@ -665,27 +678,108 @@ const SC = {
     ]
   }),
   c27: () => (bouche(), {
-    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'quai', place: 'Bourg-Lanterne · la place du port', title: 'On parle de toi',
-    html: P('Bourg-Lanterne. Le Grand Phare domine le port, éteint depuis sept ans. Sur la place, les gens se taisent quand tu passes, puis chuchotent.') + rumeursBourg() + aubergeTxt(),
+    chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'centre', place: 'Ferlune-l\'Orée · l\'auberge du hameau', title: 'On parle de toi',
+    html: P('Ferlune-l\'Orée, le dernier hameau avant le bois. Au loin, on devine la silhouette éteinte du Grand Phare de Bourg-Lanterne. Devant l\'auberge, les gens se taisent quand tu passes, puis chuchotent.') + rumeursBourg() + aubergeTxt(),
     choices: auberge()
   }),
+  c31: () => ({
+    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · l\'orée', title: 'L\'orée dans la brume',
+    html: P('Au bout du hameau commence le Bois de Ferlune. La brume grise y est si épaisse que tu ne vois plus tes pieds.') + P(`Des voix appellent ton prénom. « ${esc(S.name)}… ${esc(S.name)}… » Elles viennent de partout à la fois.`) + P(`${pk()} se colle contre ta jambe.`),
+    choices: [
+      { k: 'A', label: starter() === 'Salamèche' ? 'Avancer à la lueur de la flamme de Salamèche' : 'Allumer la Lanterne et avancer', go: 'c32', if: () => starter() === 'Salamèche' || hasItem('lanterne'), why: 'Il te faudrait une lumière (la Lanterne, ou un Salamèche)',
+        res: [P('La lumière découpe un cercle doré dans la brume. Au bord du cercle, des formes violettes reculent en sifflant : des Fantominus. Tant que la lumière brille, ils n\'approchent pas.')] },
+      { k: 'B', label: 'Laisser Bulbizarre te guider à l\'odeur des pins', go: 'c32', if: () => starter() === 'Bulbizarre' && S.lien >= 4, why: starter() === 'Bulbizarre' ? 'Bulbizarre ne te fait pas encore assez confiance' : 'Il faudrait un Bulbizarre', fx: { lien: 1 },
+        res: [P(`${pk()} renifle, hésite, puis part d'un pas sûr. Il suit l'odeur de résine, d'arbre en arbre. Les voix se taisent derrière vous.`)] },
+      { k: 'C', label: 'Attendre que la brume s\'éclaircisse', go: 'c32', fx: { brume: 2 }, res: [P('Tu t\'assieds sur une souche et tu attends. Longtemps. La brume finit par s\'ouvrir un peu, assez pour voir le sentier, mais il est déjà tard, et elle a gagné du terrain partout ailleurs.')] },
+      { k: 'D', label: 'Avancer quand même, sans lumière', go: 'c31b' }
+    ]
+  }),
+  c31b: () => ({
+    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · nulle part', title: 'Les voix se rapprochent',
+    html: P('Tu avances à tâtons. Les voix se rapprochent. L\'une d\'elles a la voix d\'Odile, et elle te dit de venir par ici.') + P('Tu te retournes : le sentier a disparu. Il te reste peut-être une chance de retrouver tes propres traces.'),
+    choices: [
+      { k: 'A', label: 'Faire demi-tour en suivant tes traces', go: 'c31', fx: { brume: 1 }, res: [P('Tu suis tes empreintes à quatre pattes, le nez dans la mousse. Tu retrouves l\'orée, trempé et glacé.')] },
+      { k: 'B', label: 'Suivre la voix d\'Odile', go: 'fatal', run: () => { S.fatal = 'brume'; } }
+    ]
+  }),
+  c32: () => ({
+    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · au cœur du bois', title: 'Au cœur du bois',
+    html: (S.fevN ? P(`Tu reprends ta marche entre les pins. ${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) : P('Le sentier serpente entre des pins immenses. Ici, la brume est moins épaisse, mais les bruits sont étranges : des craquements, des rires étouffés, le froissement de quelque chose qui flotte.')) +
+      (S.fevN >= 2 ? P('Au loin, une fumée de cheminée monte entre les arbres. Quelqu\'un vit ici.') : ''),
+    choices: [
+      { k: '~', label: `Fouiller les fougères (${2 - (S.grass2 || 0)} restantes)`, go: 'battle', if: () => (S.grass2 || 0) < 2 && S.party.some(m => m.hp > 0), why: (S.grass2 || 0) >= 2 ? 'Tu as fait le tour des fougères.' : 'Toute ton équipe est K.O.', run: () => { S.grass2 = (S.grass2 || 0) + 1; startBattle({ wild: rollWildForest(), bg: 'bois', where: 'des fougères' }); } },
+      (S.fevN || 0) < 2 ? { k: '?', label: 'T\'enfoncer dans le bois (événement de forêt)', go: 'fev' } : { k: '→', label: 'Suivre la fumée', go: 'c33' }
+    ]
+  }),
+  c33: () => (passeurRumeur(), {
+    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · la cabane du Passeur', title: 'La cabane du Passeur',
+    html: P('Une cabane de rondins, un potager mangé par la brume. Devant la porte, un vieil homme à la barbe blanche est agenouillé près d\'un grand Pokémon blanc : un Lamantine, couvert de griffures violettes.') +
+      SAY('Passeur', '« Les Fantominus. Ils reviennent chaque nuit depuis que la brume est grise. »') + P('Il ne se souvient ni de son nom, ni d\'où il vient. Les gens du coin l\'appellent le Passeur.') +
+      (S.flags.BUCHERON_RUMEUR ? SAY('Passeur', '« Le bûcheron est passé ce matin. Il m\'a parlé d\'un jeune qui l\'a laissé dans le fossé… Ce n\'était pas toi, j\'espère. »') : '') +
+      (S.flags.LAMANTINE_SOIGNE ? P('Lamantine, soigné, somnole contre le mur de la cabane.') : '') + (S.flags.PASSEUR_SOUVENIR ? P('Armand ne te quitte plus des yeux.') : ''),
+    choices: [
+      !S.flags.LAMANTINE_SOIGNE && { k: 'A', label: 'Soigner Lamantine avec un objet de soin', go: 'c33', if: () => hasItem('superpotion') || hasItem('potion') || hasItem('baie'), why: 'Il te faudrait une Potion ou une Baie Oran',
+        run: () => { useItem(hasItem('baie') ? 'baie' : hasItem('potion') ? 'potion' : 'superpotion'); return soignerLamantine(); } },
+      !S.flags.LAMANTINE_SOIGNE && starter() === 'Bulbizarre' && { k: 'B', label: 'Laisser Bulbizarre chercher des herbes', go: 'c33', fx: { lien: 1 }, run: () => soignerLamantine() },
+      S.keys.includes('medaillon') && !S.flags.PASSEUR_SOUVENIR && { k: 'C', label: 'Lui montrer le Médaillon d\'Odile', go: 'c33', flag: 'PASSEUR_SOUVENIR', sound: 'bell',
+        res: [P('Le vieil homme prend le médaillon. Ses mains se mettent à trembler. Il ouvre le sien, caché sous sa chemise : le même.'), P('Il pleure sans bruit, longtemps.'),
+          SAY('Passeur', `« Odile… Je m'appelle Armand. Armand Kerlann. J'étais le gardien du Grand Phare. Et toi… tu as ses yeux. »`),
+          SAY('Armand', '« Il y a sept ans, mon apprentie, Ysolde, a volé le Diapason de Givre. Il réveille Artikodin, au sommet du Pic. J\'ai voulu l\'arrêter, et la brume m\'a pris la mémoire. »'),
+          SAY('Armand', '« Rallume le phare. Quand la lumière reviendra, je viendrai au Pic. Je te le promets. »')] },
+      { k: '→', label: 'Reprendre la route', go: 'c34', run: () => { if (S.flags.LAMANTINE_SOIGNE || S.flags.PASSEUR_SOUVENIR) return; S.flags.ENIGME = true; S.res = { html: SAY('Passeur', '« Tu pars déjà ? Alors retiens au moins ça : seule la grande lumière réveille celui qui dort. »') + P('Tu ne sais pas ce que ça veut dire. Lui non plus, peut-être.'), go: 'c34' }; return 'res'; } }
+    ].filter(Boolean)
+  }),
+  c34: () => {
+    const nell = S.flags.NELL_SUIT && !S.flags.NELL_ENLEVEE;
+    return {
+      chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · le chemin du retour', title: 'L\'assaut des Fantominus', sprite: 'Fantominus',
+      html: P('Tu as à peine quitté la cabane que la brume se met à rire. Des dizaines d\'yeux violets s\'allument entre les arbres, et une nuée de Fantominus fond sur vous.') +
+        (nell ? P(`Deux d'entre eux foncent droit sur Nell. Deux autres sur ${pk()}. Tu n'as le temps de protéger qu'un seul des deux.`) : P(`Deux Fantominus se détachent de la nuée et foncent sur ${pk()}.`)),
+      choices: nell ? [
+        { k: 'A', label: 'Protéger Nell', go: 'c34a', flag: 'NELL_PROTEGEE', run: () => { lead().hp = 0; } },
+        { k: 'B', label: `Protéger ${pk()}`, go: 'battle', fx: { lien: 2, rep: -1 }, run: () => { S.flags.NELL_ENLEVEE = true; S.flags.NELL_SUIT = false; toast('Nell a disparu dans la brume.', true); startBattle({ trainer: 'fantos' }); } },
+        { k: 'C', label: 'Souffler dans le Sifflet de phare', go: 'c34b', if: () => hasItem('sifflet'), why: 'Il te faudrait le Sifflet', run: sifflet }
+      ] : [
+        { k: 'A', label: 'Combattre', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Toute ton équipe est K.O.', run: () => { startBattle({ trainer: 'fantos' }); } },
+        { k: 'B', label: 'Souffler dans le Sifflet de phare', go: 'c34b', if: () => hasItem('sifflet'), why: 'Il te faudrait le Sifflet', run: sifflet },
+        { k: 'C', label: 'Courir sans te retourner', go: 'c34b', fx: { brume: 1, lien: -1 }, run: () => { halfHp(); S.flags.FANTOS_FUITE = true; } }
+      ] }; },
+  c34a: () => ({
+    chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · le chemin du retour', title: `${pk()} est tombé`,
+    html: P(`Tu tires Nell en arrière. ${pk()} se jette devant vous et encaisse les deux attaques à la fois. Il s'effondre, K.O.`) + SAY('Nell', '« Il m\'a protégée… Fais quelque chose ! »') + P('Têtarte se place devant vous, prêt à se battre.'),
+    choices: [
+      { k: 'A', label: `Soigner ${pk()} tout de suite`, go: 'battle', if: () => hasItem('superpotion') || hasItem('potion') || hasItem('baie'), why: 'Il te faudrait une Potion ou une Baie Oran', fx: { lien: 1 },
+        run: () => { const id = hasItem('superpotion') ? 'superpotion' : hasItem('potion') ? 'potion' : 'baie'; useItem(id); lead().hp = Math.min(maxHp(lead()), ITEMS[id].heal); toast(`${pk()} se relève.`); startBattle({ trainer: 'fantos' }); } },
+      { k: 'B', label: 'Te battre avec le reste de ton équipe', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Personne d\'autre en état de se battre', fx: { lien: -1 }, run: () => { startBattle({ trainer: 'fantos' }); } },
+      { k: 'C', label: 'Prendre ton Pokémon dans les bras et fuir avec Nell', go: 'c34b', fx: { lien: -1, brume: 1 }, run: () => { S.flags.FANTOS_FUITE = true; } }
+    ]
+  }),
+  c34b: () => {
+    const f = S.flags;
+    let h = f.SIFFLET_FENDU ? P('Le son du sifflet déchire la brume. La nuée se disperse comme une volée de moineaux. Dans ta main, le sifflet s\'est fendu en deux : il ne servira plus.')
+      : f.FANTOS_FUITE ? P('Vous courez jusqu\'à ne plus entendre les rires. Quand tu t\'arrêtes enfin, les Fantominus ont abandonné la poursuite. Ton équipe est épuisée.')
+      : f.FANTOS_GAGNE ? P('Le dernier Fantominus se dissout dans la brume avec un cri aigu. La nuée recule, puis disparaît.') : P('Tes Pokémon tombent l\'un après l\'autre. Mais la nuée, rassasiée de peur, finit par se disperser d\'elle-même.');
+    if (f.NELL_ENLEVEE) h += P('Là où se tenait Nell, il ne reste que son bonnet, sur la mousse. Un rire s\'éloigne vers Bourg-Lanterne.') + P(`Tu as choisi ${pk()}. Il le sait. Il ne te quitte plus d'une semelle.`);
+    else if (f.NELL_SUIT) h += SAY('Nell', f.NELL_PROTEGEE ? `« Merci… Merci à toi aussi, ${pk()}. »` : '« On l\'a fait ! Têtarte, tu as vu ? »');
+    return { chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · la lisière est', title: 'Après la nuée', html: h, choices: [{ k: '→', label: 'Sortir du bois', go: 'fin' }] };
+  },
   fatal: () => { const F = FATAL[S.fatal] || FATAL.maree;
     return {
       chapter: 'Fatalité', bg: F.bg, place: F.place, title: F.title,
       html: F.html + P('<b>Fatalité.</b> L\'aventure s\'arrête ici.'),
       choices: [
-        { k: '↺', label: 'Revenir juste avant la grève', go: 'c24', if: () => !!S.cp, why: 'Pas de point de retour', run: () => { const cp = S.cp; S = Object.assign(JSON.parse(cp), { cp }); toast('Retour avant la grève.'); } },
+        { k: '↺', label: S.cpAt === 'c31' ? 'Revenir à l\'orée du bois' : 'Revenir juste avant la grève', go: S.cpAt || 'c24', if: () => !!S.cp, why: 'Pas de point de retour', run: () => { const cp = S.cp, at = S.cpAt; S = Object.assign(JSON.parse(cp), { cp, cpAt: at }); toast('Retour au dernier point de passage.'); } },
         { k: '+', label: 'Recommencer une nouvelle partie', go: '__new' }
       ] }; },
   fin: () => ({
-    chapter: 'Fin du prototype', bg: 'quai', place: 'Bourg-Lanterne', title: 'À suivre : le Bois de Ferlune',
-    html: P('Au-dessus du bourg, le Grand Phare reste noir. Quelque part dans le Bois de Ferlune, un vieil homme sait des choses.') + P('<b>Le prototype s\'arrête ici, à la fin du chapitre 2.</b> Voici ce que tes choix ont déjà décidé :') + summary(),
+    chapter: 'Fin du prototype', bg: 'bois', place: 'Lisière est du Bois de Ferlune', title: 'À suivre : Bourg-Lanterne',
+    html: P('Les arbres s\'écartent. En contrebas, Bourg-Lanterne et son Grand Phare, toujours noir. Des silhouettes grises patrouillent sur le port.') + P('<b>Le prototype s\'arrête ici, à la fin du chapitre 3.</b> Voici ce que tes choix ont déjà décidé :') + summary(),
     choices: [{ k: '→', label: 'Continuer', go: 'suite' }]
   }),
   suite: () => ({
     chapter: 'À suivre', bg: 'quai', place: 'Péninsule d\'Aurelle', title: 'La suite arrive prochainement…',
-    html: `<p class="poem">Sept ans il dort, sept nuits il souffle…</p>` + P('Le Bois de Ferlune t\'attend. Le vieux du bois, le sanctuaire du Pic, Yann, le Grand Phare éteint : tout reste à découvrir.') +
-      P('<b>Chapitre 3 : Le Bois de Ferlune</b>, bientôt.') + P('Merci d\'avoir joué ! Garde ta sauvegarde : tes choix compteront pour la suite.'),
+    html: `<p class="poem">Qui garde la lumière garde la route…</p>` + P('Bourg-Lanterne t\'attend. Les cales du phare, Yann, Brask, Maël en uniforme gris, et la lumière à rallumer.') +
+      P('<b>Chapitre 4 : Bourg-Lanterne</b>, bientôt.') + P('Merci d\'avoir joué ! Garde ta sauvegarde : tes choix compteront pour la suite.'),
     choices: [{ k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }]
   })
 };
@@ -771,6 +865,8 @@ function joindre() {
   return 'res';
 }
 const FATAL = {
+  brume: { bg: 'bois', place: 'Quelque part dans le Bois de Ferlune', title: 'Perdu dans la Brume',
+    html: P('Les voix t\'appellent par ton prénom, avec la voix d\'Odile, puis celle de Maël, puis la tienne. Tu suis l\'une, puis l\'autre. Le sentier n\'existe plus.') + P(`Des semaines plus tard, un bûcheron trouvera ${pk()} assis au pied d\'un pin, qui regarde la brume. Il ne veut pas partir. Il attend que tu reviennes.`) },
   maree: { bg: 'greve', place: 'La grève de Salicorne · marée haute', title: 'La Marée',
     html: P('L\'eau arrive aux chevilles, puis aux genoux. Le sable se dérobe sous tes pieds. La brume avale la côte, et la cloche sonne encore, très loin.') + P(`Le lendemain, les pêcheurs retrouvent ${pk()} sur un rocher, seul. Il regarde la mer. Il attend.`) }
 };
@@ -781,11 +877,11 @@ function bouche() {
 }
 function rumeursBourg() {
   const f = S.flags; let h = '';
-  if (f.ABANDON_LOIC) h += P('Au milieu d\'un attroupement, un garçon en vareuse de mousse raconte son histoire, couvert d\'égratignures. Loïc. Il s\'en est sorti seul. Quand il te voit, il tend le doigt vers toi.') + SAY('Loïc', '« C\'est lui ! Il m\'a vu, et il est passé son chemin ! »') + P('Les regards se durcissent.');
-  else if (f.RACKET_LOIC) h += SAY('Loïc', '« Lui, il m\'a fait payer pour me sauver la vie. »') + P('Une femme crache par terre. L\'histoire a fait le tour du port, et elle a grossi en route.');
+  if (f.ABANDON_LOIC) h += P('Au milieu d\'un attroupement, venu livrer du poisson, un garçon en vareuse de mousse raconte son histoire, couvert d\'égratignures. Loïc. Il s\'en est sorti seul. Quand il te voit, il tend le doigt vers toi.') + SAY('Loïc', '« C\'est lui ! Il m\'a vu, et il est passé son chemin ! »') + P('Les regards se durcissent.');
+  else if (f.RACKET_LOIC) h += SAY('Loïc', '« Lui, il m\'a fait payer pour me sauver la vie. »') + P('Une femme crache par terre. L\'histoire a fait le tour du hameau, et elle a grossi en route.');
   else if (f.LOIC_AMI) h += P('Loïc court vers toi et te présente à tout le monde : « C\'est lui qui m\'a sauvé, et il a même refusé ma récompense ! » Un pêcheur te tape sur l\'épaule.');
-  else if (f.LOIC_SAUVE) h += P('Loïc te fait un grand signe depuis le quai. Il a raconté son sauvetage à tout le port.');
-  if (f.VOL_COLPORTEUR_PRIS || f.VOL_PECHEUR_PRIS || f.VOL_CRIEE_PRIS) h += P('Sur la porte de la capitainerie, une affiche fraîche : « Attention : jeune voleur signalé sur le Sentier des Salicornes. » La description te ressemble beaucoup.');
+  else if (f.LOIC_SAUVE) h += P('Loïc, venu livrer du poisson, te fait un grand signe. Il a raconté son sauvetage à tout le hameau.');
+  if (f.VOL_COLPORTEUR_PRIS || f.VOL_PECHEUR_PRIS || f.VOL_CRIEE_PRIS) h += P('Sur la porte de l\'auberge, une affiche fraîche : « Attention : jeune voleur signalé sur le Sentier des Salicornes. » La description te ressemble beaucoup.');
   if (f.KRABBY_SOIGNE) h += P('Une vieille dame te sourit : « La ramasseuse m\'a parlé de toi et du Krabby. »');
   if (f.TRAITRE) h += P('Ton manteau gris attire des regards inquiets. Ici, les Veilleurs ne sont pas aimés.');
   return h || P('Personne ne te connaît encore ici. C\'est peut-être mieux comme ça.');
@@ -794,15 +890,61 @@ function aubergeTxt() {
   return P(`Ta réputation ici : <b>${repMot()}</b>.`) + (S.rep >= 3 ? SAY('Aubergiste', '« On m\'a dit du bien de toi. La chambre est offerte, ce soir. »') : S.rep <= -3 ? SAY('Aubergiste', '« Pas de chambre pour les gens comme toi. Va dormir ailleurs. »') : SAY('Aubergiste', `« Une chambre, c'est ${prix(200)} P$. Les Pokémon dorment au chaud avec toi. »`));
 }
 function auberge() {
-  const nuit = { html: P('Tu dors d\'un sommeil sans rêves. Au matin, ton équipe est en pleine forme.'), go: 'fin' };
-  if (S.rep >= 3) return [{ k: 'A', label: 'Accepter la chambre offerte', go: 'fin', run: () => { healAll(); S.res = nuit; return 'res'; } }];
-  if (S.rep <= -3) return [{ k: 'A', label: 'Dormir sous le porche de la criée', go: 'fin', run: () => { halfHp(); fx({ brume: 1 }); S.res = { html: P('Le froid et l\'humidité te réveillent toutes les heures. Au matin, ton équipe n\'a récupéré qu\'à moitié, et la brume a gagné du terrain.'), go: 'fin' }; return 'res'; } }];
+  const nuit = { html: P('Tu dors d\'un sommeil sans rêves. Au matin, ton équipe est en pleine forme.'), go: 'c31' };
+  if (S.rep >= 3) return [{ k: 'A', label: 'Accepter la chambre offerte', go: 'c31', run: () => { healAll(); S.res = nuit; return 'res'; } }];
+  if (S.rep <= -3) return [{ k: 'A', label: 'Dormir sous le porche de la grange', go: 'c31', run: () => { halfHp(); fx({ brume: 1 }); S.res = { html: P('Sous le porche de la grange, le froid et l\'humidité te réveillent toutes les heures. Au matin, ton équipe n\'a récupéré qu\'à moitié, et la brume a gagné du terrain.'), go: 'c31' }; return 'res'; } }];
   const p = prix(200);
   return [
-    { k: 'A', label: `Prendre une chambre (${p} P$)`, go: 'fin', if: () => S.money >= p, why: 'Pas assez d\'argent', run: () => { S.money -= p; healAll(); S.res = nuit; return 'res'; } },
-    { k: 'B', label: 'Dormir dehors pour économiser', go: 'fin', run: () => { halfHp(); S.res = { html: P('Une nuit froide sous un porche. Ton équipe récupère à moitié.'), go: 'fin' }; return 'res'; } }
+    { k: 'A', label: `Prendre une chambre (${p} P$)`, go: 'c31', if: () => S.money >= p, why: 'Pas assez d\'argent', run: () => { S.money -= p; healAll(); S.res = nuit; return 'res'; } },
+    { k: 'B', label: 'Dormir dehors pour économiser', go: 'c31', run: () => { halfHp(); S.res = { html: P('Une nuit froide sous un porche. Ton équipe récupère à moitié.'), go: 'c31' }; return 'res'; } }
   ];
 }
+function soignerLamantine() {
+  S.flags.LAMANTINE_SOIGNE = true; fx({ rep: 1 }); addKey('journal');
+  S.res = { html: P('Les griffures violettes pâlissent, puis s\'effacent. Lamantine pousse un long cri de soulagement et frotte sa tête contre le vieil homme.') +
+    SAY('Passeur', '« Merci. Tiens, j\'ai trouvé ce carnet dans ma cabane. Je ne sais pas qui l\'a écrit, mais il parle du phare. Il te servira plus qu\'à moi. »') + P('Sur la couverture, d\'une écriture soignée : <i>Journal du gardien</i>.'), go: 'c33' };
+  return 'res';
+}
+function passeurRumeur() { if (S.flags.ABANDON_BUCHERON && !S.flags.BUCHERON_RUMEUR) { S.flags.BUCHERON_RUMEUR = true; fx({ rep: -1 }); } }
+function sifflet() { useItem('sifflet'); S.flags.SIFFLET_FENDU = true; }
+function rollWildForest() {
+  const t = [['Rattata', 25], ['Roucool', 15], ['Nidoran♀', 15], ['Nidoran♂', 15], ['Miaouss', 10], ['Fantominus', 20]];
+  const tot = t.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
+  for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 5 + Math.floor(Math.random() * 3)); }
+  return mkMon('Rattata', 5);
+}
+/* Événements de forêt : 2 tirages au cœur du bois, sans doublon. */
+const EVF = {
+  1: () => ({ title: 'La sacoche abandonnée', html: P('Au pied d\'un pin, une sacoche de cuir gris, à moitié enterrée sous les aiguilles. Le fermoir porte un phare éteint : c\'est une sacoche de Veilleur.'),
+    choices: [
+      { k: 'A', label: 'L\'ouvrir et lire ce qu\'elle contient', go: 'c32', run: () => addKey('lettre'), res: [P('Dedans, une lettre froissée, écrite par un enfant :'), `<p class="poem">« Papa, reviens. Maman dit que tu travailles pour des gens gris et que c'est pour nous. Moi je veux juste que tu reviennes. Je garde ton Caninos en bois. — Lila »</p>`, P('Tu la plies soigneusement et la ranges dans ton sac.')] },
+      { k: 'B', label: 'Prendre seulement l\'argent (150 P$)', go: 'c32', fx: { lien: -1 }, run: () => { S.money += 150; toast('+150 P$'); S.flags.VOL_SACOCHE = true; }, res: [P('Tu empoches les pièces et rejettes la sacoche dans les aiguilles, sans regarder le reste.'), P(`${pk()} renifle la sacoche, puis te regarde.`)] },
+      { k: 'C', label: 'La laisser là', go: 'c32' }
+    ] }),
+  2: () => ({ title: 'Le Fantominus farceur', sprite: 'Fantominus', html: P('Un Fantominus surgit d\'un tronc creux et te tire la langue. Il te vole ta casquette, fait trois tours autour de toi en ricanant… puis te la rend en la posant de travers sur ta tête.'),
+    choices: [
+      { k: 'A', label: 'Le combattre (tu pourrais le capturer)', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Toute ton équipe est K.O.', run: () => { startBattle({ wild: mkMon('Fantominus', 6), bg: 'bois', where: 'd\'un tronc creux', ret: 'c32' }); } },
+      { k: 'B', label: 'Rire avec lui', go: 'c32', fx: { lien: 1 }, res: [P(`Tu éclates de rire. ${pk()} aussi, à sa façon. Le Fantominus, vexé de ne pas t'avoir fait peur, disparaît dans un pouf de brume.`)] }
+    ] }),
+  3: () => ({ title: 'Le bûcheron blessé', html: P('Un bûcheron est assis dans un fossé, la jambe coincée sous une branche tombée. Sa hache est hors de portée. Sa bourse, elle, est bien visible à sa ceinture.') + SAY('Bûcheron', '« Hé, petit ! Aide-moi à soulever ça, tu veux ? »'),
+    choices: [
+      { k: 'A', label: 'Soulever la branche et le soigner', go: 'c32', fx: { rep: 1 }, run: () => addItem('superpotion'), res: [P(`Avec l'aide de ${pk()}, tu soulèves la branche. Le bûcheron se relève en grimaçant.`), SAY('Bûcheron', '« Merci. Prends ça, c\'est ma réserve. Et méfie-toi des voix, dans ce bois. »')] },
+      { k: 'B', label: '« Je t\'aide si tu me donnes ta bourse. »', go: 'c32', fx: { rep: -2 }, run: () => { S.money += 200; toast('+200 P$'); S.flags.RACKET_BUCHERON = true; }, res: [P('Il te regarde longtemps, puis te lance sa bourse. Tu soulèves la branche.'), SAY('Bûcheron', '« Ta grand-mère serait fière. Vraiment. »')] },
+      { k: 'C', label: 'Passer ton chemin', go: 'c32', flag: 'ABANDON_BUCHERON', res: [P('Tu fais semblant de ne pas entendre. Ses appels te suivent longtemps entre les arbres.')] }
+    ] }),
+  4: () => ({ title: 'Les baies du sous-bois', html: P('Un buisson croule sous les baies bleues. Des Baies Oran, bien mûres.'),
+    choices: [
+      { k: 'A', label: 'En remplir ton sac', go: 'c32', run: () => addItem('baie', 2) },
+      { k: 'B', label: `Les partager avec ${pk()} tout de suite`, go: 'c32', fx: { lien: 1 }, run: () => { healAll(); }, res: [P(`Vous vous asseyez dans la mousse et vous mangez tout le buisson, ${pk()} et toi. Ton équipe reprend des forces.`)] }
+    ] }),
+  5: () => ({ title: 'Le cercle de champignons', html: P('Au milieu d\'une clairière, un cercle parfait de champignons pâles. La brume n\'y entre pas. On dirait qu\'elle a peur.'),
+    choices: [
+      { k: 'A', label: 'Entrer dans le cercle', go: 'c32', run: () => { if (Math.random() < 0.5) { healAll(); fx({ brume: -1 }); S.res = { html: P('Une chaleur douce t\'enveloppe. Pendant un instant, tu entends la mer, la vraie, et la comptine d\'Odile. Ton équipe est en pleine forme.'), go: 'c32' }; } else { fx({ brume: 1 }); S.res = { html: P('Le sol tourne. Quand tu rouvres les yeux, tu es allongé hors du cercle, et la brume s\'est épaissie autour de toi.'), go: 'c32' }; } return 'res'; } },
+      { k: 'B', label: 'Le contourner prudemment', go: 'c32' }
+    ] }),
+  6: () => ({ title: 'Les voix', html: P('La brume est si épaisse ici que les voix reviennent. Elles chantent la comptine d\'Odile, mais à l\'envers.'),
+    choices: [{ k: '→', label: 'Te boucher les oreilles et avancer', go: 'c32', fx: { lien: -1 }, flag: 'VOIX_ENTENDUES', res: [P(`${pk()} tremble de tout son corps. Il te faudra du temps pour le rassurer.`)] }] })
+};
 function summary() {
   const f = S.flags, L = lead();
   const lines = [
@@ -810,9 +952,13 @@ function summary() {
     `Combat contre Maël : <b>${S.won ? 'gagné' : 'perdu'}</b>, et Maël ${S.mael >= 2 ? 'te fait confiance' : S.mael === 1 ? 'hésite à ton sujet' : 't\'en veut'}`,
     S.keys.includes('medaillon') ? 'Tu portes le <b>Médaillon d\'Odile</b> : la fin secrète reste possible.' : 'Tu n\'as pas le Médaillon d\'Odile : la fin secrète est fermée.',
     f.MOT_DE_PASSE ? 'Tu connais le <b>mot de passe</b> des Veilleurs.' : (S.keys.includes('carte') ? 'Tu as la <b>Carte des courants</b> : la grève sera sans danger.' : 'Tu n\'as ni mot de passe ni carte des marées.'),
-    f.QUETE_YANN ? (f.NELL_SUIT ? 'Nell voyage avec toi pour retrouver Yann.' : 'Tu as promis à Nell de retrouver Yann. Elle t\'attend à Bruine.') : 'Nell attend toujours que les adultes agissent.',
+    f.QUETE_YANN ? (f.NELL_SUIT ? 'Tu as emmené Nell pour retrouver Yann.' : 'Tu as promis à Nell de retrouver Yann. Elle t\'attend à Bruine.') : 'Nell attend toujours que les adultes agissent.',
     `Réputation : <b>${repMot()}</b> (${S.rep > 0 ? '+' : ''}${S.rep}). ${repNote()}`,
-    f.ABANDON_LOIC ? 'Tu as abandonné Loïc. Le port ne l\'a pas oublié.' : f.RACKET_LOIC ? 'Tu as fait payer Loïc pour le sauver.' : f.LOIC_SAUVE ? 'Tu as sauvé Loïc.' : '',
+    f.ABANDON_LOIC ? 'Tu as abandonné Loïc. Le hameau ne l\'a pas oublié.' : f.RACKET_LOIC ? 'Tu as fait payer Loïc pour le sauver.' : f.LOIC_SAUVE ? 'Tu as sauvé Loïc.' : '',
+    f.PASSEUR_SOUVENIR ? 'Le Passeur s\'est souvenu : c\'est <b>Armand</b>, ton grand-père.' : 'Le Passeur du bois ne sait toujours pas qui il est.',
+    S.keys.includes('journal') ? 'Tu as le <b>Journal du gardien</b>.' : '',
+    S.keys.includes('lettre') ? 'Tu gardes une <b>lettre froissée</b> signée Lila.' : '',
+    f.NELL_ENLEVEE ? 'Nell a été emportée par la brume. Elle est quelque part à Bourg-Lanterne.' : f.NELL_SUIT ? 'Nell est toujours à tes côtés.' : '',
     f.TRAITRE ? 'Tu portes le <b>Manteau gris</b> des Veilleurs.' : f.MAEL_VEILLEURS ? 'Maël a accepté l\'offre des Veilleurs.' : f.SANCTUAIRE ? 'Tu sais que les disparus sont au <b>sanctuaire du Pic</b>.' : 'Tu as empêché Maël de se vendre aux Veilleurs.',
     `Sac : ${S.sac.map(i => ITEMS[i.id].n + (i.q > 1 ? ' ×' + i.q : '')).join(', ') || 'vide'}`
   ];
@@ -824,9 +970,11 @@ const main = $('#main');
 function go(id) {
   if (id === '__new') { S = fresh(); id = 'name'; }
   if (id === 'c21' && S.chapter !== 'ch2') { S.chapter = 'ch2'; fx({ brume: 1 }); if (!S.visited.includes('sentier')) S.visited.push('sentier'); }
-  if (id === 'c24' && !S.cp) S.cp = JSON.stringify(Object.assign({}, S, { cp: null, scene: 'c24' }));
+  if ((id === 'c24' || id === 'c31') && S.cpAt !== id) { S.cpAt = id; S.cp = JSON.stringify(Object.assign({}, S, { cp: null, scene: id })); }
+  if (id === 'fev') { if (!S.fevId) { const pool = [1, 2, 3, 4, 5].filter(n => !(S.fevSeen || []).includes(n)).concat(S.brume >= 6 ? [6] : []); S.fevId = pool[Math.floor(Math.random() * pool.length)]; S.fevSeen = (S.fevSeen || []).concat(S.fevId); S.fevN = (S.fevN || 0) + 1; } }
+  else if (id !== 'battle' && id !== '__res') S.fevId = 0;
+  if (id === 'c27' && !S.visited.includes('ferlune')) S.visited.push('ferlune');
   if (id === 'c26' && !S.flags.QUETE_YANN) id = 'c27';
-  if (id === 'c27' && !S.visited.includes('bourg')) S.visited.push('bourg');
   if (id === 'event' && !S.ev) { let r = 1 + Math.floor(Math.random() * 7); if (S.brume >= 6) r += 1; S.ev = r; }
   S.scene = id; S.when = Date.now();
   if (id !== 'battle') store.set(AUTO, S);
@@ -861,7 +1009,7 @@ function render(animate) {
   if (id === 'name') return renderName();
   if (id === 'nick') return renderNick();
   if (id === 'battle') return renderBattle();
-  if (id === 'event') return renderEvent(animate);
+  if (id === 'event' || id === 'fev') return renderEvent(animate);
   if (id === '__res') {
     main.innerHTML = `<div class="story">${S.res.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after><button class="choice" type="button" id="cont"><span class="k">→</span><span>Continuer</span></button></div>`;
     $('#cont').addEventListener('click', () => go(S.res.go));
@@ -888,7 +1036,7 @@ function render(animate) {
 }
 
 function renderTitle() {
-  setChap('Prototype · prologue, chapitres 1 et 2');
+  setChap('Prototype · prologue et chapitres 1 à 3');
   const auto = migrate(store.get(AUTO));
   main.innerHTML = scenery('quai') + `<div class="place">Péninsule d'Aurelle</div><h1>Les Brumes d'Aurelle</h1>
   <div class="story">${P('Tous les sept ans, une brume recouvre Aurelle. Cette fois, elle est grise, elle arrive trop tôt, et des gens disparaissent.')}</div>
@@ -939,25 +1087,34 @@ function renderPick() {
   draw();
 }
 function renderEvent(animate) {
-  const e = EV[S.ev]();
-  setChap('Chapitre 2 · Le Sentier des Salicornes');
-  main.innerHTML = scenery(e.bg || 'sentier') + `<div class="place">Sentier des Salicornes</div><span class="roll">Événement aléatoire · d${S.brume >= 6 ? '7 + 1' : '7'} = ${S.ev}</span><h2>${esc(e.title)}</h2>${e.sprite ? spr(e.sprite, 'big') : ''}<div class="story">${e.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after>${e.choices.map(choiceBtn).join('')}</div>`;
+  const forest = S.scene === 'fev', e = forest ? EVF[S.fevId]() : EV[S.ev]();
+  setChap(forest ? 'Chapitre 3 · Le Bois de Ferlune' : 'Chapitre 2 · Le Sentier des Salicornes');
+  main.innerHTML = scenery(e.bg || (forest ? 'bois' : 'sentier')) + `<div class="place">${forest ? 'Bois de Ferlune' : 'Sentier des Salicornes'}</div><span class="roll">${forest ? `Événement de forêt · ${S.fevN} sur 2` : `Événement aléatoire · d${S.brume >= 6 ? '7 + 1' : '7'} = ${S.ev}`}</span><h2>${esc(e.title)}</h2>${e.sprite ? spr(e.sprite, 'big') : ''}<div class="story">${e.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after>${e.choices.map(choiceBtn).join('')}</div>`;
   main.querySelectorAll('.choice[data-i]').forEach(b => b.addEventListener('click', () => choose(e.choices[+b.dataset.i])));
   if (animate) showAfterType(); else { const s = main.querySelector('.skip'); if (s) s.remove(); }
 }
 function sceneLabel(st) {
-  const m = { p1: 'Prologue', p2: 'Prologue', c11: 'Chapitre 1', c11b: 'Chapitre 1', nick: 'Chapitre 1', c12: 'Chapitre 1', battle: 'Combat', c12win: 'Chapitre 1', c12lose: 'Chapitre 1', c13: 'Chapitre 1', c14: 'Chapitre 1', c21: 'Chapitre 2', event: 'Chapitre 2', c22: 'Chapitre 2', c22win: 'Chapitre 2', c23: 'Chapitre 2', c24: 'Chapitre 2', c24a: 'Chapitre 2', c24b: 'Chapitre 2', c25: 'Chapitre 2', c25b: 'Chapitre 2', c26: 'Chapitre 2', c27: 'Chapitre 2', fatal: 'Fatalité', fin: 'Fin du prototype', suite: 'Fin du prototype', name: 'Début', __res: 'En cours' };
+  const m = { p1: 'Prologue', p2: 'Prologue', c11: 'Chapitre 1', c11b: 'Chapitre 1', nick: 'Chapitre 1', c12: 'Chapitre 1', battle: 'Combat', c12win: 'Chapitre 1', c12lose: 'Chapitre 1', c13: 'Chapitre 1', c14: 'Chapitre 1', c21: 'Chapitre 2', event: 'Chapitre 2', c22: 'Chapitre 2', c22win: 'Chapitre 2', c23: 'Chapitre 2', c24: 'Chapitre 2', c24a: 'Chapitre 2', c24b: 'Chapitre 2', c25: 'Chapitre 2', c25b: 'Chapitre 2', c26: 'Chapitre 2', c27: 'Chapitre 2', c31: 'Chapitre 3', c31b: 'Chapitre 3', c32: 'Chapitre 3', fev: 'Chapitre 3', c33: 'Chapitre 3', c34: 'Chapitre 3', c34a: 'Chapitre 3', c34b: 'Chapitre 3', fatal: 'Fatalité', fin: 'Fin du prototype', suite: 'Fin du prototype', name: 'Début', __res: 'En cours' };
   return m[st.scene] || 'En cours';
 }
 
 /* ================= Combat ================= */
+/* Unités : 'me' (ton Pokémon actif), 'al' (allié contrôlé par le jeu), 'f0' / 'f1' (adversaires).
+   Un combat peut être en 1 contre 1, 1 contre 2 ou en duo (toi + un allié contre deux). */
 let B = null;
+const newSt = () => ({ atk: 1, def: 1, acc: 1 });
 function startBattle(o) {
   const T = o.trainer ? TRAINERS[o.trainer] : null;
-  const foe = T ? T.mon() : o.wild;
-  B = { trainer: T, foe, ai: 0, st: { me: { atk: 1, def: 1, acc: 1 }, foe: { atk: 1, def: 1, acc: 1 } }, log: [], busy: false, over: false, endured: false, menu: 'moves', bg: T ? T.bg : 'sentier' };
+  const fm = T ? [].concat(T.mon()) : [o.wild];
+  const al = T && T.ally ? T.ally() : null;
+  S.bret = S.scene;
+  B = { trainer: T, foes: fm.map((m, i) => ({ id: 'f' + i, m, st: newSt(), ai: 0 })), ally: al ? { id: 'al', m: al.m, name: al.name, who: al.who, loyal: al.loyal, st: newSt() } : null,
+    st: { me: newSt() }, log: [], busy: false, over: false, endured: false, menu: 'moves', target: 0, bg: T ? T.bg : (o.bg || 'sentier'), ret: o.ret || S.scene };
+  B.duo = B.foes.length > 1 || !!B.ally;
   const first = S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
-  B.log.push(T ? `${T.name} envoie ${foe.sp} !` : `Un ${foe.sp} sauvage (Nv ${foe.lvl}) surgit des herbes !`, `Vas-y, ${mname(S.party[S.active])} !`);
+  B.log.push(T ? `${T.name} ${T.name.startsWith('Les ') ? 'envoient' : 'envoie'} ${fm.map(m => m.sp).join(' et ')} !` : `Un ${fm[0].sp} sauvage (Nv ${fm[0].lvl}) surgit ${o.where || 'des herbes'} !`);
+  if (B.ally) B.log.push(`${B.ally.name} envoie ${B.ally.m.sp} à tes côtés !`);
+  B.log.push(`Vas-y, ${mname(S.party[S.active])} !`);
 }
 const TRAINERS = {
   nuee: { name: 'La nuée', who: 'NUÉE', chap: 'Combat · Au secours de Loïc', title: 'Combat contre la nuée de Nosferapti', bg: 'sentier', xp: 25, loseXp: 0,
@@ -967,60 +1124,89 @@ const TRAINERS = {
       halfHp(); fx({ rep: 1 });
       S.res = { html: P('Ton équipe tombe, mais la diversion a suffi : Loïc a filé entre les rochers. Il crie « Merci ! » de loin, sans se retourner.') + P('Tes Pokémon reprennent un peu de forces pendant que tu reprends ton souffle.'), go: 'c23' }; go('__res');
     } },
-  camp: { name: 'Les Veilleurs', who: 'VEILLEURS', chap: 'Combat · Le feu de camp', title: 'Combat contre deux Veilleurs', bg: 'camp', xp: 40, loseXp: 0,
-    mon: () => mkMon('Nosferapti', 6), end: r => { S.flags.CAMP_GAGNE = r === 'win'; if (r !== 'win') halfHp(); fx({ alerte: 1 }); go('c25b'); } },
+  camp: { name: 'Les Veilleurs', who: 'VEILLEUR', chap: 'Combat en duo · Le feu de camp', title: 'Combat contre deux Veilleurs', bg: 'camp', xp: 45, loseXp: 0,
+    mon: () => [mkMon('Nosferapti', 5), mkMon('Rattata', 5)],
+    ally: () => S.mael >= 1 ? { name: 'Maël', who: 'MAËL', m: mkMon(rivalPk(), 6), loyal: S.mael >= 2 ? 1 : 0.8 } : null,
+    end: r => { S.flags.CAMP_GAGNE = r === 'win'; S.flags.CAMP_DUO = S.mael >= 1; if (r !== 'win') halfHp(); fx({ alerte: 1 }); go('c25b'); } },
   mael: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël', title: 'Combat contre Maël', bg: 'labo', xp: 45, loseXp: 0,
     mon: () => mkMon(rivalPk(), 4), end: r => { S.won = r === 'win'; go(S.won ? 'c12win' : 'c12lose'); } },
   veilleur: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Combat · Patrouille grise', title: 'Combat contre un Veilleur', bg: 'sentier', xp: 30, loseXp: 0,
     mon: () => mkMon('Nosferapti', 5), end: r => {
       if (r === 'win') { fx({ alerte: 1 }); S.res = { html: P('Le Nosferapti s\'écrase dans les herbes. Les deux Veilleurs le rappellent et reculent en jurant.') + SAY('Veilleur', '« On se reverra, gamin. Et la prochaine fois, on sera plus nombreux. »') + P('Ils se souviendront de ton visage.'), go: 'c22' }; }
-      else { S.party.forEach(m => { m.hp = Math.max(1, Math.floor(maxHp(m) / 2)); }); fx({ alerte: 1, brume: 1 }); S.res = { html: P('Tu te réveilles dans le fossé, la tête qui tourne. Les Veilleurs sont partis en fouillant ton sac, sans rien prendre. Ils cherchaient quelque chose de précis.') + P('Ton équipe s\'est un peu remise pendant que tu étais sonné. La brume, elle, a avancé.'), go: 'c22' }; }
+      else { halfHp(); fx({ alerte: 1, brume: 1 }); S.res = { html: P('Tu te réveilles dans le fossé, la tête qui tourne. Les Veilleurs sont partis en fouillant ton sac, sans rien prendre. Ils cherchaient quelque chose de précis.') + P('Ton équipe s\'est un peu remise pendant que tu étais sonné. La brume, elle, a avancé.'), go: 'c22' }; }
       go('__res');
-    } }
+    } },
+  fantos: { name: 'La nuée', who: 'FANTOMINUS', chap: 'Combat à enjeu · L\'assaut des Fantominus', title: 'L\'assaut des Fantominus', bg: 'bois', xp: 50, loseXp: 0,
+    mon: () => S.flags.NELL_ENLEVEE ? [mkMon('Fantominus', 6)] : [mkMon('Fantominus', 6), mkMon('Fantominus', 5)],
+    ally: () => S.flags.NELL_SUIT && !S.flags.NELL_ENLEVEE ? { name: 'Nell', who: 'NELL', m: mkMon('Têtarte', 6), loyal: 1 } : null,
+    end: r => { S.flags.FANTOS_GAGNE = r === 'win'; if (r !== 'win') { halfHp(); fx({ brume: 1 }); } go('c34b'); } }
 };
-{
-}
 const me = () => S.party[S.active];
 const mult = (t, d) => BEATS[t] === d ? 1.5 : BEATS[d] === t ? 0.67 : 1;
-function attack(a, d, mvName, aSt, dSt, aSide) {
-  const m = MOVES[mvName], out = [{ log: `${mname(a)} utilise ${mvName} !` }];
+const unit = id => id === 'me' ? { id: 'me', m: me(), st: B.st.me } : id === 'al' ? B.ally : B.foes[+id.slice(1)];
+const up = u => !!u && u.m.hp > 0;
+const foeAlive = () => B.foes.filter(up);
+const label = u => u.id === 'me' || u.id === 'al' ? mname(u.m) : (B.trainer ? '' : '') + u.m.sp + (B.foes.length > 1 ? ` (${u.id === 'f0' ? 'gauche' : 'droite'})` : '');
+function attack(aU, dU, mvName) {
+  const a = aU.m, d = dU.m, aSt = aU.st, dSt = dU.st, m = MOVES[mvName], out = [{ log: `${mname(a)} utilise ${mvName} !` }];
   /* Précision : précision de l'attaque × étage de précision, -10 si épuisé (moins de 25 % des PV), +5 pour le starter à 3 cœurs ou plus. */
-  const tired = a.hp < maxHp(a) * 0.25, acc = (m.a || 100) * (aSt.acc || 1) - (tired ? 10 : 0) + (aSide === 'me' && a === lead() && S.lien >= 6 ? 5 : 0), r = Math.random() * 100;
+  const tired = a.hp < maxHp(a) * 0.25, acc = (m.a || 100) * (aSt.acc || 1) - (tired ? 10 : 0) + (aU.id === 'me' && a === lead() && S.lien >= 6 ? 5 : 0), r = Math.random() * 100;
   if (r >= acc) { out[0] = { log: tired && r < acc + 10 ? `${mname(a)} est trop épuisé… son attaque échoue.` : `${mname(a)} utilise ${mvName}… mais rate sa cible !` }; return out; }
   if (m.fx === 'acc') { dSt.acc = Math.max(0.6, (dSt.acc || 1) * 0.85); out.push({ log: `La précision de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'atk') { dSt.atk = Math.max(0.5, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'def') { dSt.def = Math.max(0.5, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
-  const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = m.t === 'Normal' || m.t === 'Poison' ? 1 : mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
+  /* Les attaques Normal ne touchent pas les Pokémon Spectre. */
+  if (m.t === 'Normal' && SPECIES[d.sp].type === 'Spectre') { out.push({ log: `Ça n'affecte pas ${mname(d)}… L'attaque passe à travers lui.` }); return out; }
+  const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = m.t === 'Normal' || m.t === 'Poison' || m.t === 'Spectre' ? 1 : mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
   const phy = m.c === 'phy', sr = clamp((stat(a, phy ? 0 : 2) + 50) / (stat(d, phy ? 1 : 3) + 50), 0.7, 1.4);
   let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * sr * (aSt.atk / dSt.def) * (0.85 + Math.random() * 0.15) * crit));
-  const dSide = aSide === 'me' ? 'foe' : 'me';
-  if (dSide === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dSide }, { log: `${mname(d)} tient bon pour toi !` }); }
-  else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dSide }); }
+  if (dU.id === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dU.id }, { log: `${mname(d)} tient bon pour toi !` }); }
+  else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dU.id }); }
   if (crit > 1) out.push({ log: 'Coup critique !' });
   if (mu > 1) out.push({ log: 'C\'est super efficace !' }); else if (mu < 1) out.push({ log: 'Ce n\'est pas très efficace…' });
-  if (m.drain) { const h = Math.max(1, Math.floor(dmg / 2)); a.hp = Math.min(maxHp(a), a.hp + h); out.push({ hit: aSide, heal: true }, { log: `${mname(a)} récupère ${h} PV.` }); }
+  if (m.drain) { const h = Math.max(1, Math.floor(dmg / 2)); a.hp = Math.min(maxHp(a), a.hp + h); out.push({ hit: aU.id, heal: true }, { log: `${mname(a)} récupère ${h} PV.` }); }
+  if (B.duo && d.hp <= 0 && dU.id !== 'me') out.push({ log: dU.id === 'al' ? `${mname(d)}, le Pokémon de ${B.ally.name}, est K.O. !` : `${label(dU)} est K.O. !` });
   return out;
 }
-function foeChoice() {
-  const f = B.foe, mv = f.moves;
-  B.ai++;
-  if (B.trainer) { if (B.ai === 1 || B.ai === 3) return mv[1]; return Math.random() < 0.25 ? mv[2] : mv[0]; }
+function foeChoice(u) {
+  const mv = u.m.moves; u.ai++;
+  if (B.trainer) { if (u.ai === 1 || u.ai === 3) return mv[1]; return Math.random() < 0.25 ? mv[2] : mv[0]; }
   const r = Math.random(); return r < 0.3 ? mv[2] : r < 0.45 ? mv[1] : mv[0];
 }
-function fighterHTML(m, side, who) {
-  const pct = Math.round(100 * m.hp / maxHp(m)), cls = pct < 25 ? 'low' : pct < 55 ? 'mid' : '';
-  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp} / ${maxHp(m)} PV</span>${side === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}${side === 'me' && m === lead() ? lienHTML() : ''}</div>`;
-  return `<div class="fighter ${side}" id="f-${side}">${side === 'me' ? spr(m.sp, '', true) + meta : meta + spr(m.sp)}</div>`;
+/* L'adversaire vise ton Pokémon un peu plus souvent que l'allié. */
+function foeTarget() {
+  const t = [unit('me'), B.ally].filter(up);
+  if (!t.length) return null;
+  return t.length > 1 && Math.random() < 0.4 ? t[1] : t[0];
+}
+/* L'allié choisit l'attaque qui fait le plus de dégâts sur un adversaire au hasard. Un allié peu sûr de toi peut hésiter. */
+function allyTurn(u) {
+  const foes = foeAlive(); if (!foes.length) return [];
+  if (Math.random() > (u.loyal || 1)) return [{ log: `${u.name} hésite… ${mname(u.m)} ne bouge pas.` }];
+  const t = foes[Math.floor(Math.random() * foes.length)];
+  const score = n => { const m = MOVES[n]; if (!m.p) return 0; if (m.t === 'Normal' && SPECIES[t.m.sp].type === 'Spectre') return 0; return m.p * (m.t === SPECIES[u.m.sp].type ? 1.5 : 1) * (m.t === 'Normal' || m.t === 'Poison' || m.t === 'Spectre' ? 1 : mult(m.t, SPECIES[t.m.sp].type)) * (m.a || 100) / 100; };
+  const best = u.m.moves.slice().sort((x, y) => score(y) - score(x))[0];
+  return attack(u, t, best);
+}
+function fighterHTML(u, who) {
+  const m = u.m, side = u.id === 'me' || u.id === 'al' ? 'me' : 'foe', pct = Math.round(100 * m.hp / maxHp(m)), cls = pct < 25 ? 'low' : pct < 55 ? 'mid' : '';
+  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp <= 0 ? 'K.O.' : m.hp + ' / ' + maxHp(m) + ' PV'}</span>${u.id === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}${u.id === 'me' && m === lead() ? lienHTML() : ''}</div>`;
+  return `<div class="fighter ${side}${m.hp <= 0 ? ' down' : ''}" id="f-${u.id}">${side === 'me' ? spr(m.sp, '', true) + meta : meta + spr(m.sp)}</div>`;
 }
 function renderBattle() {
-  if (!B) { go(S.party.length ? 'c12' : 'title'); return; }
+  if (!B) { go(S.bret || (S.party.length ? 'c21' : 'title')); return; }
   setChap(B.trainer ? B.trainer.chap : 'Pokémon sauvage');
-  main.innerHTML = scenery(B.bg) + `<h2>${B.trainer ? B.trainer.title : 'Rencontre sauvage'}</h2>
+  main.innerHTML = scenery(B.bg) + `<h2>${B.trainer ? (B.ally ? B.trainer.title + ', avec ' + B.ally.name : B.trainer.title) : 'Rencontre sauvage'}</h2>
   <div class="arena" id="arena"></div><div class="log" id="log" aria-live="polite"></div><div id="act"></div>`;
   drawFighters(); $('#log').innerHTML = B.log.map(l => `<p>${esc(l)}</p>`).join(''); scrollLog(); drawActions();
 }
-function drawFighters() { $('#arena').innerHTML = fighterHTML(B.foe, 'foe', B.trainer ? B.trainer.who : 'SAUVAGE') + fighterHTML(me(), 'me', esc(S.name).toUpperCase()); }
+function drawFighters() {
+  const fw = B.trainer ? B.trainer.who : 'SAUVAGE';
+  const foes = B.foes.map(u => fighterHTML(u, fw)).join(''), mine = fighterHTML(unit('me'), esc(S.name).toUpperCase()) + (B.ally ? fighterHTML(B.ally, B.ally.who) : '');
+  $('#arena').innerHTML = B.duo ? `<div class="duo">${foes}</div><div class="duo">${mine}</div>` : foes + mine;
+}
 function scrollLog() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
+function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : 'Baisse la défense'; }
 function drawActions() {
   const a = $('#act'), dis = B.busy ? 'disabled' : '';
   if (B.over) { a.innerHTML = `<div class="choices"><button class="choice" type="button" id="bEnd"><span class="k">→</span><span>Continuer</span></button></div>`; $('#bEnd').addEventListener('click', endBattle); $('#bEnd').focus(); return; }
@@ -1031,8 +1217,11 @@ function drawActions() {
   } else if (B.menu === 'team') {
     a.innerHTML = `<div class="party">${S.party.map((m, i) => `<button class="pmon btn" type="button" data-sw="${i}" ${i === S.active || m.hp <= 0 || B.busy ? 'disabled' : ''}>${spr(m.sp)}<span class="info">${esc(mname(m))}<small>Nv ${m.lvl} · ${m.hp}/${maxHp(m)} PV${i === S.active ? ' · au combat' : ''}</small></span></button>`).join('')}</div>${me().hp > 0 ? '<div class="tools"><button class="btn" type="button" id="bBack">Retour</button></div>' : ''}`;
     a.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => doSwitch(+b.dataset.sw)));
+  } else if (B.menu === 'target') {
+    a.innerHTML = `<p class="note">Qui vises-tu avec ${esc(B.pending)} ?</p><div class="moves">${B.foes.map((u, i) => up(u) ? `<button class="btn" type="button" data-tg="${i}" ${dis}>${esc(u.m.sp)} ${i === 0 ? '(gauche)' : '(droite)'}<small>${u.m.hp} / ${maxHp(u.m)} PV · ${SPECIES[u.m.sp].type}</small></button>` : '').join('')}</div><div class="tools"><button class="btn" type="button" id="bBack">Retour</button></div>`;
+    a.querySelectorAll('[data-tg]').forEach(b => b.addEventListener('click', () => { if (B.busy) return; B.target = +b.dataset.tg; turn(null, B.pending); }));
   } else {
-    a.innerHTML = `<div class="moves">${me().moves.map(n => { const m = MOVES[n]; return `<button class="btn" type="button" data-mv="${esc(n)}" ${dis}>${esc(n)}<small>${m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : 'Baisse la défense'}</small></button>`; }).join('')}</div>
+    a.innerHTML = `<div class="moves">${me().moves.map(n => `<button class="btn" type="button" data-mv="${esc(n)}" ${dis}>${esc(n)}<small>${moveInfo(MOVES[n])}</small></button>`).join('')}</div>
     <div class="tools"><button class="btn" type="button" id="bBag" ${dis}>Sac</button><button class="btn" type="button" id="bTeam" ${dis || (S.party.length < 2 ? 'disabled' : '')}>Équipe</button>${B.trainer ? '' : `<button class="btn" type="button" id="bRun" ${dis}>Fuir</button>`}</div>`;
     a.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => doMove(b.dataset.mv)));
     if ($('#bBag')) $('#bBag').addEventListener('click', () => { B.menu = 'bag'; drawActions(); });
@@ -1048,25 +1237,37 @@ async function play(steps) {
     if (s.redraw) { drawFighters(); }
   }
 }
-async function turn(mine) {
+/* Fin de combat ? Tous les adversaires K.O. = victoire ; ton Pokémon K.O. = changement ou défaite. */
+async function check() {
+  if (!foeAlive().length) { await win(); return true; }
+  if (me().hp <= 0) { await faint(); return true; }
+  return false;
+}
+/* Un tour : ton action prioritaire éventuelle (objet, changement…), puis toutes les attaques dans l'ordre de Vitesse. */
+async function turn(pre, mv) {
   B.busy = true; B.menu = 'moves'; drawActions();
-  await play(mine);
-  if (B.foe.hp <= 0) return win();
-  await play(attack(B.foe, me(), foeChoice(), B.st.foe, B.st.me, 'foe'));
-  if (me().hp <= 0) return faint();
+  if (pre) { await play(pre); if (await check()) return; }
+  const acts = [];
+  if (mv) acts.push({ u: 'me', mv });
+  if (up(B.ally)) acts.push({ u: 'al' });
+  B.foes.forEach(f => { if (up(f)) acts.push({ u: f.id }); });
+  acts.forEach(x => { x.s = stat(unit(x.u).m, 4) + Math.random(); });
+  acts.sort((x, y) => y.s - x.s);
+  for (const x of acts) {
+    const u = unit(x.u); if (!up(u)) continue;
+    let steps;
+    if (x.u === 'me') { const t = up(B.foes[B.target]) ? B.foes[B.target] : foeAlive()[0]; if (!t) break; steps = attack(u, t, x.mv); }
+    else if (x.u === 'al') steps = allyTurn(u);
+    else { const t = foeTarget(); if (!t) break; steps = attack(u, t, foeChoice(u)); }
+    await play(steps);
+    if (await check()) return;
+  }
   B.busy = false; drawActions();
 }
-async function doMove(n) {
+function doMove(n) {
   if (B.busy) return;
-  const sm = stat(me(), 4), sf = stat(B.foe, 4);
-  if (sm > sf || (sm === sf && Math.random() < 0.5)) return turn(attack(me(), B.foe, n, B.st.me, B.st.foe, 'me'));
-  /* L'adversaire est plus rapide : il frappe d'abord. */
-  B.busy = true; B.menu = 'moves'; drawActions();
-  await play(attack(B.foe, me(), foeChoice(), B.st.foe, B.st.me, 'foe'));
-  if (me().hp <= 0) return faint();
-  await play(attack(me(), B.foe, n, B.st.me, B.st.foe, 'me'));
-  if (B.foe.hp <= 0) return win();
-  B.busy = false; drawActions();
+  if (foeAlive().length > 1) { B.pending = n; B.menu = 'target'; drawActions(); return; }
+  B.target = B.foes.findIndex(up); turn(null, n);
 }
 function doItem(id) {
   if (B.busy) return;
@@ -1078,19 +1279,17 @@ function doItem(id) {
 }
 async function doCatch() {
   if (S.party.length >= 6) { toast('Ton équipe est complète (6 Pokémon).', true); return; }
+  const f = B.foes[0].m;
   useItem('ball'); B.busy = true; B.menu = 'moves'; drawActions();
-  const chance = 0.25 + 0.6 * (1 - B.foe.hp / maxHp(B.foe)), ok = Math.random() < chance;
+  const chance = 0.25 + 0.6 * (1 - f.hp / maxHp(f)), ok = Math.random() < chance;
   const shakes = ok ? 3 : 1 + Math.floor(Math.random() * 2);
   await play([{ log: 'Tu lances une Poké Ball !' }].concat(Array.from({ length: shakes }, () => ({ log: '… la Ball tremble …' }))));
-  if (ok) { await play([{ log: `Clic ! ${B.foe.sp} est capturé !` }]); B.foe.hp = Math.max(1, B.foe.hp); S.party.push(B.foe); toast(`${B.foe.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
-  await play([{ log: `Oh non ! ${B.foe.sp} s'est libéré.` }]);
-  await play(attack(B.foe, me(), foeChoice(), B.st.foe, B.st.me, 'foe'));
-  if (me().hp <= 0) return faint();
-  B.busy = false; drawActions();
+  if (ok) { await play([{ log: `Clic ! ${f.sp} est capturé !` }]); f.hp = Math.max(1, f.hp); S.party.push(f); toast(`${f.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
+  turn([{ log: `Oh non ! ${f.sp} s'est libéré.` }]);
 }
 function doSwitch(i) {
   const forced = me().hp <= 0;
-  S.active = i; B.st.me = { atk: 1, def: 1, acc: 1 }; B.menu = 'moves';
+  S.active = i; B.st.me = newSt(); B.menu = 'moves';
   if (forced) { play([{ log: `Vas-y, ${mname(me())} !` }, { redraw: true }]).then(() => { B.busy = false; drawActions(); }); B.busy = true; drawActions(); return; }
   turn([{ log: `Reviens ! Vas-y, ${mname(me())} !` }, { redraw: true }]);
 }
@@ -1110,27 +1309,30 @@ async function gainXp(amount) {
   }
 }
 async function win() {
-  await play([{ log: B.trainer ? `${B.foe.sp} est K.O. ! Tu as gagné.` : `${B.foe.sp} sauvage est K.O. !` }]);
-  await gainXp(B.trainer ? B.trainer.xp : 10 + 3 * B.foe.lvl);
+  const f = B.foes[0].m;
+  await play([{ log: B.foes.length > 1 ? 'Tous les adversaires sont K.O. ! Vous avez gagné.' : B.trainer ? `${f.sp} est K.O. ! Tu as gagné.` : `${f.sp} sauvage est K.O. !` }]);
+  await gainXp(B.trainer ? B.trainer.xp : 10 + 3 * f.lvl);
   B.result = 'win'; B.over = true; B.busy = false; drawActions();
 }
 async function faint() {
   await play([{ log: `${mname(me())} est K.O.…` }]);
   if (S.party.some(m => m.hp > 0)) { B.busy = false; B.menu = 'team'; drawActions(); await play([{ log: 'Choisis le Pokémon suivant.' }]); return; }
-  if (B.trainer) { if (B.trainer.loseXp) await gainXp(B.trainer.loseXp); await play([{ log: `${B.trainer.name} a gagné.` }]); }
+  if (B.trainer) { if (B.trainer.loseXp) await gainXp(B.trainer.loseXp); await play([{ log: B.ally ? `Ton équipe est K.O. ${B.ally.name} rappelle son Pokémon : c'est perdu.` : `${B.trainer.name} a gagné.` }]); }
   else await play([{ log: 'Tu n\'as plus de Pokémon en état de combattre. Tu te replies en courant…' }]);
   B.result = 'lose'; B.over = true; B.busy = false; drawActions();
 }
 function endBattle() {
-  const r = B.result, tr = B.trainer; B = null;
+  const r = B.result, tr = B.trainer, ret = B.ret || 'c21'; B = null;
   if (tr) { tr.end(r); return; }
   if (r === 'lose') {
     const lost = Math.floor(S.money * 0.25); S.money -= lost; healAll(); fx({ brume: 1, lien: -1 });
     if (lost) toast(`Tu as perdu ${lost} P$ dans ta fuite.`, true);
-    S.res = { html: P(`Tu fuis à toutes jambes, ${pk()} dans les bras, jusqu'à Bruine-sur-Mer. Dans la panique, ta bourse s'est ouverte : ${lost} P$ perdus dans les herbes.`) + SAY('Odile', '« Encore toi ? Pose-le près du feu. Et la prochaine fois, sache quand t\'arrêter. »') + P('Quand tu reprends enfin le sentier, la brume a gagné du terrain, et ton Pokémon te regarde avec un peu moins d\'assurance.'), go: 'c21' };
+    S.res = ret === 'c21'
+      ? { html: P(`Tu fuis à toutes jambes, ${pk()} dans les bras, jusqu'à Bruine-sur-Mer. Dans la panique, ta bourse s'est ouverte : ${lost} P$ perdus dans les herbes.`) + SAY('Odile', '« Encore toi ? Pose-le près du feu. Et la prochaine fois, sache quand t\'arrêter. »') + P('Quand tu reprends enfin le sentier, la brume a gagné du terrain, et ton Pokémon te regarde avec un peu moins d\'assurance.'), go: ret }
+      : { html: P(`Tu fuis entre les arbres, ${pk()} dans les bras, jusqu'à l'auberge de l'orée. Dans la panique, ${lost} P$ sont tombés de ta bourse.`) + SAY('Aubergiste', '« Encore un qui a voulu jouer au héros dans le bois. Reposez-vous. »') + P('Quand tu repars, la brume s\'est épaissie, et ton Pokémon te regarde avec un peu moins d\'assurance.'), go: ret };
     go('__res'); return;
   }
-  go('c21');
+  go(ret);
 }
 
 /* ================= Sac (hors combat) ================= */
@@ -1182,7 +1384,7 @@ function renderSlots() {
   }));
   $('#slots').querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
     const d = migrate(store.get(SLOT(b.dataset.load))); if (!d) return;
-    S = d; B = null; $('#dlgSave').close(); toast('Partie chargée.'); go(S.scene === 'battle' ? 'c21' : S.scene);
+    S = d; B = null; $('#dlgSave').close(); toast('Partie chargée.'); go(S.scene === 'battle' ? (S.bret || 'c21') : S.scene);
   }));
   try { $('#code').value = playing && !inBattle ? btoa(unescape(encodeURIComponent(JSON.stringify(S)))) : ''; } catch (e) {}
 }
@@ -1197,7 +1399,7 @@ $('#btnImport').addEventListener('click', () => {
   try {
     const d = migrate(JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim())))));
     if (!d || !d.scene) throw 0;
-    S = d; B = null; $('#dlgSave').close(); toast('Partie chargée depuis le code.'); go(S.scene === 'battle' ? 'c21' : S.scene);
+    S = d; B = null; $('#dlgSave').close(); toast('Partie chargée depuis le code.'); go(S.scene === 'battle' ? (S.bret || 'c21') : S.scene);
   } catch (e) { toast('Ce code n\'est pas valide. Vérifie qu\'il est copié en entier.', true); }
 });
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
