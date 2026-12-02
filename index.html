@@ -89,7 +89,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter b { color: var(--ink); font-size: 20px; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
-.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; }
+.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
 .sprite.big { width: 96px; height: 96px; }
 
@@ -283,7 +283,9 @@ const MOVES = {
   'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90, st: { s: 'brl', p: 0.1 } }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85, st: { s: 'brl', p: 0.1 } },
   'Léchouille': { c: 'phy', p: 30, t: 'Spectre', a: 100, st: { s: 'par', p: 0.3 } }, 'Hypnose': { fx: 'slp', a: 60 }, 'Ombre Nocturne': { c: 'spe', p: 45, t: 'Spectre', a: 95 },
   'Pistolet à O': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Écume': { c: 'spe', p: 40, t: 'Eau', a: 90 }, 'Dard-Venin': { c: 'phy', p: 35, t: 'Poison', a: 95, st: { s: 'psn', p: 0.3 } },
-  'Jet-Pierres': { c: 'phy', p: 50, t: 'Roche', a: 90 }, 'Poudreuse': { c: 'spe', p: 40, t: 'Glace', a: 100 }, 'Écras\'Face': { c: 'phy', p: 40, t: 'Normal', a: 100 }
+  'Jet-Pierres': { c: 'phy', p: 50, t: 'Roche', a: 90 }, 'Poudreuse': { c: 'spe', p: 40, t: 'Glace', a: 100 }, 'Laser Glace': { c: 'spe', p: 60, t: 'Glace', a: 95 }, 'Draco-Rage': { c: 'spe', p: 55, t: 'Dragon', a: 95 },
+  'Plaquage': { c: 'phy', p: 65, t: 'Normal', a: 95, st: { s: 'par', p: 0.2 } }, 'Repos': { fx: 'rest' }, 'Lance-Flammes': { c: 'spe', p: 65, t: 'Feu', a: 95, st: { s: 'brl', p: 0.1 } },
+  'Hydrocanon': { c: 'spe', p: 75, t: 'Eau', a: 85 }, 'Tranch\'Herbe': { c: 'phy', p: 60, t: 'Plante', a: 95 }, 'Écras\'Face': { c: 'phy', p: 40, t: 'Normal', a: 100 }
 };
 const SPECIES = {
   'Bulbizarre': { type: 'Plante', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine' }, spr: { t: 'bulbi' } },
@@ -298,9 +300,9 @@ const SPECIES = {
   'Caninos': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4d58a' } } },
   'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } },
   'Fantominus': { type: 'Spectre', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#3b2b5a', c: '#b98ad6' } } },
-  'Herbizarre': { type: 'Plante', moves: ['Charge', 'Rugissement', 'Fouet Lianes', 'Vampigraine'], spr: { t: 'bulbi', pal: { b: '#4f9c8e', G: '#e07aa0', g: '#2e6b3a' } } },
-  'Reptincel': { type: 'Feu', moves: ['Griffe', 'Rugissement', 'Flammèche', 'Crocs Feu'], spr: { t: 'sala', pal: { o: '#c2412c' } } },
-  'Carabaffe': { type: 'Eau', moves: ['Charge', 'Mimi-Queue', 'Pistolet à O', 'Morsure'], spr: { t: 'cara', pal: { b: '#4a74c9' } } },
+  'Herbizarre': { type: 'Plante', moves: ['Charge', 'Rugissement', 'Fouet Lianes', 'Vampigraine'], learn: { 16: 'Tranch\'Herbe' }, spr: { t: 'bulbi', pal: { b: '#4f9c8e', G: '#e07aa0', g: '#2e6b3a' } } },
+  'Reptincel': { type: 'Feu', moves: ['Griffe', 'Rugissement', 'Flammèche', 'Crocs Feu'], learn: { 16: 'Lance-Flammes' }, spr: { t: 'sala', pal: { o: '#c2412c' } } },
+  'Carabaffe': { type: 'Eau', moves: ['Charge', 'Mimi-Queue', 'Pistolet à O', 'Morsure'], learn: { 16: 'Hydrocanon' }, spr: { t: 'cara', pal: { b: '#4a74c9' } } },
   'Roucoups': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Tornade'], spr: { t: 'bird', pal: { B: '#8a5f3a', c: '#e9d3a5', y: '#e06257' } } },
   'Rattatac': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Morsure'], spr: { t: 'quad', pal: { B: '#b08a5a', c: '#f0e2c0' } } },
   'Nidorina': { type: 'Poison', moves: ['Griffe', 'Rugissement', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#6f93c9', c: '#e06257' } } },
@@ -312,6 +314,17 @@ const SPECIES = {
   'Tartard': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#3b63b0', c: '#f2f2f2' } } },
   'Arcanin': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e07a2a', c: '#f4e0a0' } } },
   'Têtarte': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#4f7fc9', c: '#f2f2f2' } } },
+  'Florizarre': { type: 'Plante', moves: ['Charge', 'Fouet Lianes', 'Vampigraine', 'Tranch\'Herbe'], spr: { t: 'bulbi', pal: { b: '#3e8a7a', G: '#e06257', g: '#2e6b3a' } } },
+  'Dracaufeu': { type: 'Feu', moves: ['Griffe', 'Flammèche', 'Crocs Feu', 'Lance-Flammes'], spr: { t: 'sala', pal: { o: '#e0602c', y: '#f4d58a' } } },
+  'Tortank': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Morsure', 'Hydrocanon'], spr: { t: 'cara', pal: { b: '#2f5aa8' } } },
+  'Ronflex': { type: 'Normal', moves: ['Plaquage', 'Repos', 'Morsure'], spr: { t: 'poli', pal: { B: '#2e4a5a', c: '#efe1b8' } } },
+  'Lokhlass': { type: 'Glace', moves: ['Laser Glace', 'Hydrocanon', 'Hypnose'], spr: { t: 'shell', pal: { B: '#4f8fd0', c: '#e9e4dc' } } },
+  'Dracolosse': { type: 'Dragon', moves: ['Draco-Rage', 'Plaquage', 'Lance-Flammes'], spr: { t: 'bird', pal: { B: '#e8a03a', c: '#f4d58a', y: '#3b8a6a' } } },
+  'Rafflesia': { type: 'Plante', moves: ['Tranch\'Herbe', 'Dard-Venin', 'Vampigraine'], spr: { t: 'bulbi', pal: { G: '#c0504d', g: '#8a2a2a', b: '#5a4a8a' } } },
+  'Minidraco': { type: 'Dragon', moves: ['Charge', 'Mimi-Queue', 'Draco-Rage'], spr: { t: 'quad', pal: { B: '#5a7fd0', c: '#f2f2f2' } } },
+  'Tentacool': { type: 'Eau', moves: ['Dard-Venin', 'Pistolet à O', 'Écume'], spr: { t: 'ghost', pal: { B: '#4f9fd0', c: '#c0504d' } } },
+  'Évoli': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Morsure'], spr: { t: 'quad', pal: { B: '#a8683a', c: '#efe1b8' } } },
+  'Tauros': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Plaquage'], spr: { t: 'quad', pal: { B: '#8a5a30', c: '#3a2a20' } } },
   'Racaillou': { type: 'Roche', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock', pal: { B: '#9a8a72', c: '#b8a890' } } },
   'Otaria': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Poudreuse'], spr: { t: 'poli', pal: { B: '#e9eef2', c: '#a8c8d8' } } },
   'Lippoutou': { type: 'Glace', moves: ['Écras\'Face', 'Hypnose', 'Poudreuse'], spr: { t: 'ghost', pal: { B: '#c0504d', c: '#f4d58a' } } },
@@ -329,7 +342,8 @@ const BASE = {
   'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
   'Herbizarre': [62, 63, 80, 80, 60], 'Reptincel': [64, 58, 80, 65, 80], 'Carabaffe': [63, 80, 65, 80, 58], 'Roucoups': [60, 55, 50, 50, 71], 'Rattatac': [81, 60, 50, 70, 97],
   'Nidorina': [62, 67, 55, 55, 56], 'Nidorino': [72, 57, 55, 55, 65], 'Nosferalto': [80, 70, 65, 75, 90], 'Spectrum': [50, 45, 115, 55, 95], 'Ectoplasma': [65, 60, 130, 75, 110],
-  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Racaillou': [80, 100, 30, 30, 20], 'Otaria': [45, 55, 45, 70, 45], 'Lippoutou': [50, 35, 115, 95, 95], 'Akwakwak': [82, 78, 95, 80, 85], 'Artikodin': [85, 100, 95, 125, 85], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
+  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Racaillou': [80, 100, 30, 30, 20], 'Florizarre': [82, 83, 100, 100, 80], 'Dracaufeu': [84, 78, 109, 85, 100], 'Tortank': [83, 100, 85, 105, 78], 'Ronflex': [110, 65, 65, 110, 30], 'Lokhlass': [85, 80, 85, 95, 60],
+  'Dracolosse': [134, 95, 100, 100, 80], 'Rafflesia': [80, 85, 110, 90, 50], 'Minidraco': [64, 45, 50, 50, 50], 'Tentacool': [40, 35, 50, 100, 70], 'Évoli': [55, 50, 45, 65, 55], 'Tauros': [100, 95, 40, 70, 110], 'Otaria': [45, 55, 45, 70, 45], 'Lippoutou': [50, 35, 115, 95, 95], 'Akwakwak': [82, 78, 95, 80, 85], 'Artikodin': [85, 100, 95, 125, 85], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
 };
 const STATN = ['Atq', 'Déf', 'Atq Spé', 'Déf Spé', 'Vit'];
 /* Chaque Pokémon, starter compris, reçoit à sa naissance une variation aléatoire de -10 à +10 sur chaque stat. */
@@ -341,15 +355,15 @@ const statsHTML = m => `<span class="lien stats">${STATN.map((n, i) => `${n.repl
 const EVO = {
   'Bulbizarre': { to: 'Herbizarre', lvl: 12, lien: 10 }, 'Salamèche': { to: 'Reptincel', lvl: 12, lien: 10 }, 'Carapuce': { to: 'Carabaffe', lvl: 12, lien: 10 },
   'Nidoran♀': { to: 'Nidorina', lvl: 10 }, 'Nidoran♂': { to: 'Nidorino', lvl: 10 }, 'Roucool': { to: 'Roucoups', lvl: 11 }, 'Rattata': { to: 'Rattatac', lvl: 12 },
-  'Nosferapti': { to: 'Nosferalto', lvl: 13 }, 'Fantominus': { to: 'Spectrum', lvl: 15 },
+  'Nosferapti': { to: 'Nosferalto', lvl: 13 }, 'Herbizarre': { to: 'Florizarre', lvl: 18, lien: 16 }, 'Reptincel': { to: 'Dracaufeu', lvl: 18, lien: 16 }, 'Carabaffe': { to: 'Tortank', lvl: 18, lien: 16 }, 'Fantominus': { to: 'Spectrum', lvl: 15 },
   'Kokiyas': { to: 'Crustabri', item: 'pierreeau' }, 'Têtarte': { to: 'Tartard', item: 'pierreeau' }, 'Caninos': { to: 'Arcanin', item: 'pierrefeu' }, 'Spectrum': { to: 'Ectoplasma', item: 'fil' }
 };
 const evoReady = m => { const e = EVO[m.sp]; if (!e || !e.lvl || m.evoNo === m.lvl || m.hp <= 0) return false; return m.lvl >= e.lvl || (e.lien && m === S.party[0] && m.lvl >= e.lien && S.lien >= 6); };
 /* Altérations d'état */
 const STATUS = { psn: { n: 'empoisonné', c: 'PSN' }, brl: { n: 'brûlé', c: 'BRL' }, par: { n: 'paralysé', c: 'PAR' }, slp: { n: 'endormi', c: 'SOM' } };
 const stChip = m => m.status ? `<span class="stchip st-${m.status}" title="${STATUS[m.status].n}">${STATUS[m.status].c}</span>` : '';
-const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre', 'Herbizarre': 'Salamèche', 'Reptincel': 'Carapuce', 'Carabaffe': 'Bulbizarre' };
-const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante', 'Glace'], Roche: ['Feu', 'Glace'], Glace: ['Plante'] };
+const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre', 'Herbizarre': 'Salamèche', 'Reptincel': 'Carapuce', 'Carabaffe': 'Bulbizarre', 'Florizarre': 'Salamèche', 'Dracaufeu': 'Carapuce', 'Tortank': 'Bulbizarre' };
+const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante', 'Glace'], Roche: ['Feu', 'Glace'], Glace: ['Plante', 'Dragon'], Dragon: ['Dragon'] };
 const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 6;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
@@ -368,6 +382,7 @@ const ITEMS = {
   baie: { n: 'Baie Oran', d: 'Soigne 10 PV.', heal: 10 },
   repousse: { n: 'Repousse', d: 'Évite les Pokémon sauvages un moment.' },
   superpotion: { n: 'Super Potion', d: 'Soigne 50 PV.', heal: 50 },
+  hyperpotion: { n: 'Hyper Potion', d: 'Soigne 200 PV.', heal: 200 },
   antidote: { n: 'Antidote', d: 'Soigne le poison.', cure: ['psn'] },
   totalsoin: { n: 'Total Soin', d: 'Soigne poison, brûlure, paralysie et sommeil.', cure: ['psn', 'brl', 'par', 'slp'] },
   pierrefeu: { n: 'Pierre Feu', d: 'Rare. Fait évoluer certains Pokémon Feu (Caninos).', evo: true },
@@ -466,7 +481,7 @@ function note(f, g, dur, type) {
   o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn); gn.connect(SND.master); gn.connect(SND.echo); o.start(t); o.stop(t + dur + 0.1);
 }
-const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a', Glace: '#9fd0e0' };
+const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a', Glace: '#9fd0e0', Dragon: '#8a7fe0' };
 /* Petits sons de combat (seulement si le son est activé) */
 function sfx(kind) {
   if (!SND.on || !SND.ctx) return;
@@ -560,7 +575,8 @@ const DEXZONES = [
   { n: 'Bourg-Lanterne', node: 'bourg', sp: ['Rattatac', 'Nosferalto', 'Nidorino', 'Gravalanch', 'Stari', 'Staross', 'Spectrum'] },
   { n: 'Grotte des Murmures', node: 'grotte', sp: ['Nosferapti', 'Nosferalto', 'Racaillou', 'Otaria', 'Lippoutou'] },
   { n: 'Pic Givrin', node: 'pic', sp: ['Spectrum', 'Akwakwak', 'Ectoplasma', 'Artikodin'] },
-  { n: 'Évolutions', node: 'bruine', sp: ['Herbizarre', 'Reptincel', 'Carabaffe', 'Roucoups', 'Rattatac', 'Nidorina', 'Nidorino', 'Nosferalto', 'Spectrum', 'Ectoplasma', 'Crustabri', 'Tartard', 'Arcanin'] }
+  { n: 'Îles Écumes', node: 'bruine', sp: ['Tentacool', 'Évoli', 'Tauros', 'Akwakwak', 'Minidraco', 'Lokhlass'] },
+  { n: 'Évolutions', node: 'bruine', sp: ['Florizarre', 'Dracaufeu', 'Tortank', 'Herbizarre', 'Reptincel', 'Carabaffe', 'Roucoups', 'Rattatac', 'Nidorina', 'Nidorino', 'Nosferalto', 'Spectrum', 'Ectoplasma', 'Crustabri', 'Tartard', 'Arcanin'] }
 ];
 function dexHTML() {
   const d = S.dex || { seen: {}, caught: {} }, caught = sp => d.caught[sp] || S.party.some(m => m.sp === sp), seen = sp => d.seen[sp] || caught(sp);
@@ -602,6 +618,8 @@ const PEOPLE = {
   pecheur: ['barbe', { H: '#9a9a9a', W: '#bdbdbd', s: '#d0a070', C: '#e9c23b' }], colporteur: ['court', { H: '#2a2a2a', s: '#c99a70', C: '#6b5a3e' }], infirmiere: ['long', { H: '#e07aa0', s: '#f0c8a0', C: '#f2f2f2' }],
   brask: ['barbe', { H: '#3a3a3a', W: '#3a3a3a', s: '#c99a70', C: '#6b7280' }], yann: ['court', { H: '#c4612e', s: '#e8b890', C: '#5a4a38' }], corentin: ['court', { H: '#2a4a7a', s: '#e0b890', C: '#3b63b0' }],
   annaig: ['long', { H: '#2a4a7a', s: '#f0c8a0', C: '#e9e4dc' }], ysolde: ['capuche', { H: '#4a2f72', s: '#d9c8e0', k: '#e06257', C: '#3b2b5a' }],
+  dovhakiin: ['court', { H: '#c0392b', s: '#e0b890', C: '#1a2226', k: '#f0b54d' }], gwen: ['long', { H: '#1a2a3a', s: '#d9a77a', C: '#3b63b0' }], arbitre: ['court', { H: '#9a9a9a', s: '#e0b890', C: '#f2f2f2' }],
+  vendeur: ['capuche', { H: '#3a2a20', s: '#e0b890', C: '#3a2a20' }],
   bucheron: ['barbe', { H: '#6a3a1a', W: '#6a3a1a', s: '#d9a07a', C: '#a03a2a' }], moi: ['court', { H: '#2e2a26', s: '#e0b890', C: '#4a7fd0' }]
 };
 const faceCache = {};
@@ -933,10 +951,10 @@ const SC = {
     choices: [{ k: '→', label: 'Descendre vers Bourg-Lanterne', go: 'c41' }]
   }),
   suite: () => ({
-    chapter: 'À suivre', bg: 'quai', place: 'Péninsule d\'Aurelle', title: 'La suite arrive prochainement…',
+    chapter: 'Après la fin', bg: 'quai', place: 'Bruine-sur-Mer', title: 'Une lettre sous la porte',
     html: `<p class="poem">Qui garde la lumière garde la route…</p>` + P('<b>L\'histoire d\'Aurelle est terminée.</b> Ouvre le carnet des fins sur l\'écran titre pour voir ce qu\'il te reste à découvrir : deux autres fins, et des fatalités.') +
       P('Quelques jours plus tard, une lettre glissée sous ta porte : « Belle partie. Vraiment. Viens donc à la Fête des Lanternes, je t\'y attends. — D. »') + P('Merci d\'avoir joué ! Garde ta sauvegarde : tes choix compteront pour la suite.'),
-    choices: [{ k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }]
+    choices: [{ k: '→', label: 'Aller à la Fête des Lanternes', go: 'c61' }, { k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }]
   })
 };
 
@@ -1135,6 +1153,108 @@ function summary() {
 
 /* ================= Moteur ================= */
 const main = $('#main');
+/* ================= Chapitres 6 et 7 : après la fin ================= */
+const CH6 = 'Chapitre 6 · La Fête des Lanternes', CH7 = 'Chapitre 7 · Le Tournoi des Lanternes';
+const starterType = () => ['Plante', 'Feu', 'Eau'].find(t => S.party.some(m => LINE[t].includes(m.sp))) || 'Feu';
+function rollWildIles() {
+  const t = [['Tentacool', 30], ['Évoli', 20], ['Tauros', 20], ['Akwakwak', 15], ['Minidraco', 10], ['Lokhlass', 5]];
+  const tot = t.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
+  for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 15 + Math.floor(Math.random() * 3)); }
+  return mkMon('Tentacool', 15);
+}
+function vendeurSait() { const f = S.flags;
+  return f.ABANDON_LOIC ? 'Toi, tu es celui qui a laissé Loïc avec les Nosferapti. Non, non, je ne juge pas.' : f.LOIC_AMI ? 'Toi, tu as sauvé Loïc et tu as refusé sa récompense. C\'est mignon.' :
+    f.PACTE_GRIS ? 'Toi, tu as signé le Pacte Gris. Et tu es quand même là. Intéressant.' : f.BRASK_DESERTE ? 'Toi, tu as rendu sa lettre à Brask. Joli coup.' : 'Toi, tu as hésité longtemps devant la grève. Je me trompe ?'; }
+/* Les répliques de Dovhakiin */
+const DOV = {
+  start: () => `Ah, t'es là, toi ? J'espère que t'as les fesses bien serrées, ça risque d'être dur pour toi.`,
+  send: { Ectoplasma: 'Dors bien. Moi je joue.', Crustabri: 'Tu vas taper dans ce mur pendant dix tours. Je chronomètre.', Ronflex: 'Il dort, il se soigne, il recommence. Comme toi devant le jeu, mais en efficace.',
+    Lokhlass: 'Il vient du Pic. Toi, tu viens de où, déjà ? Ah oui, du bas du classement.', Arcanin: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.', Rafflesia: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.', Tartard: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.',
+    Dracolosse: 'Bon. On arrête de rigoler. Enfin, moi j\'arrête. Toi, t\'as jamais commencé.' },
+  ko: () => [`Si c'est comme ça que tu joues ${mname(me())}, pas étonnant que tu sois aussi nul.`, 'Il s\'est couché tout seul ou tu l\'as aidé ?', `${mname(me())} demande à changer de dresseur. Je transmets.`, 'Tu veux que je te laisse un Rappel ? Non, je rigole, j\'en ai pas pour toi.'],
+  potion: ['Toi t\'as une Potion de 20 PV. Moi j\'ai un budget.', 'Oh, une Hyper Potion. Tu croyais que j\'allais jouer fair-play ? Lis le titre : boss secret.'],
+  miss: ['Même ton attaque a honte de toi.', 'Jet de Sable ? Non non, ça c\'est juste toi.'],
+  sup: ['Super efficace. Comme mes vannes.']
+};
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+Object.assign(SC, {
+  c61: () => { const f = S.flags;
+    return { chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · le port en fête', title: 'La Fête des Lanternes',
+      html: (f.FETE_VUE ? P('Les lanternes se balancent au-dessus du port. Ça sent la crêpe et le poisson grillé.') :
+        P('Une semaine a passé. Pour la première fois depuis sept ans, Bruine-sur-Mer fait la fête. Des lanternes en papier partout, des stands sur le quai, de la musique.') +
+        P('Sur chaque mur, la même affiche : « Grande Fête des Lanternes, offerte par un généreux mécène. Tournoi amical à la clôture. » Signé, simplement : <b>D.</b>') +
+        SAY('Odile', `« Personne ne sait qui c'est, ce D. Il a tout payé. Bah, profite, ${esc(S.name)}. Tu l'as bien mérité. »`)) +
+        (f.ILES_FAIT ? P('Sur un toit, un Ectoplasma te regarde en souriant. Quand tu cligne des yeux, il n\'y a plus rien.') : ''),
+      choices: [
+        { k: '♥', label: 'Passer au stand de soins', go: 'c61', run: healAll, if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', res: [P('Une infirmière en costume de fête soigne ton équipe en chantonnant.')] },
+        { k: '$', label: 'Le stand du vendeur bizarre', go: 'c61v' },
+        f.LOIC6 ? null : { k: '⚔', label: f.ABANDON_LOIC ? 'Loïc veut un combat. Il n\'a pas oublié.' : 'Loïc te propose un combat amical', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'loic' }) },
+        { k: '⛵', label: f.ILES_FAIT ? 'Retourner aux Îles Écumes' : 'Prendre le bateau pour les Îles Écumes', go: 'c62' },
+        f.ILES_FAIT ? { k: '★', label: 'S\'inscrire au Tournoi des Lanternes', go: 'c71' } : null
+      ].filter(Boolean) }; },
+  c61v: () => ({ chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · un stand un peu à l\'écart', title: 'Le vendeur bizarre',
+    html: P('Un vendeur en long manteau, capuche baissée. Il ne regarde jamais ses clients, mais il sait toujours ce qu\'ils veulent.') +
+      SAY('Vendeur', `« ${vendeurSait()} »`) + SAY('Vendeur', '« Comment je le sais ? Disons que j\'ai lu ta sauvegarde. Hé hé. Bon, tu achètes ? »') + P(`Tu as <b>${S.money} P$</b>.`),
+    choices: [buy('A', 'potion', 150, null, 'c61v'), buy('B', 'superpotion', 350, null, 'c61v'), buy('C', 'hyperpotion', 800, null, 'c61v'), buy('D', 'ball', 200, null, 'c61v'), buy('R', 'rappel', 500, null, 'c61v', 'RAPPEL_CH6'), buy('G', 'totalsoin', 300, null, 'c61v'),
+      { k: '→', label: 'Retourner à la fête', go: 'c61' }] }),
+  c62: () => { const f = S.flags;
+    return { chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes', title: 'Les Îles Écumes',
+      html: P('Un chapelet d\'îlots au large de Bruine, couverts d\'herbes folles et de rochers blancs. Avant la brume, personne n\'y allait. Maintenant, des Pokémon qu\'on n\'avait jamais vus sur la péninsule s\'y prélassent au soleil.') +
+        (S.iles ? P(`${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) : ''),
+      choices: [
+        { k: '~', label: `Explorer les îlots (${5 - (S.iles || 0)} restants)`, go: 'battle', if: () => (S.iles || 0) < 5 && debout(), why: (S.iles || 0) >= 5 ? 'Tu as exploré tous les îlots' : 'Toute ton équipe est K.O.', run: () => { S.iles = (S.iles || 0) + 1; startBattle({ wild: rollWildIles(), bg: 'greve', where: 'des herbes folles', ret: 'c62' }); } },
+        f.GWEN ? null : { k: '⚔', label: 'Défier Gwen, une plongeuse qui garde le phare des îles', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'gwen' }) },
+        f.PHARE_ILES ? null : { k: '?', label: 'Visiter le vieux phare des îles', go: 'c62', flag: 'PHARE_ILES', run: () => { addItem('superbonbon'); addItem('superbonbon'); addItem(Math.random() < 0.5 ? 'pierrefeu' : 'pierreeau'); },
+          res: [P('Le phare est abandonné depuis longtemps. En haut, une caisse avec deux Super Bonbons et une pierre d\'évolution. Et une carte, posée bien en évidence :'), `<p class="poem">« Pour t'aider à arriver jusqu'au bout. Ce serait dommage que tu arrives trop faible. — D. »</p>`, P('Tu regardes autour de toi. Personne.')] },
+        { k: '⛵', label: 'Rentrer à Bruine-sur-Mer', go: 'c61', run: () => { S.flags.ILES_FAIT = true; } }
+      ].filter(Boolean) }; },
+  c71: () => ({ chapter: CH7, bg: 'quai', time: 'nuit', place: 'Bruine-sur-Mer · l\'arène du port', title: 'Le Tournoi des Lanternes',
+    html: P('Sur le port, on a monté une arène en bois sous des centaines de lanternes. Toute la péninsule est venue. Sur les gradins, tu reconnais des visages : Odile, Marrec, Loïc, la Marchande de Bourg-Lanterne…') +
+      SAY('Arbitre', '« Le tournoi se joue en quatre manches. Le vainqueur affrontera… notre mécène lui-même, qui arrivera pour la finale ! »') +
+      P('Une loge, tout en haut des gradins, reste vide. Sur la porte, une seule lettre : D.'),
+    choices: [{ k: '→', label: 'Entrer dans l\'arène', go: 'c72' }] }),
+  c72: () => { const r = S.r7 || 0, R = R7()[r];
+    return { chapter: CH7, bg: 'quai', time: 'nuit', place: `Le Tournoi des Lanternes · ${R.round}`, title: R.title,
+      html: R.html() + P('Entre deux manches, l\'infirmière du tournoi soigne ton équipe.'),
+      choices: [
+        { k: '⚔', label: 'Combattre', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: R.tr }) },
+        { k: '♥', label: 'Faire soigner ton équipe', go: 'c72', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll }
+      ] }; },
+  c76: () => ({ chapter: CH7, bg: 'quai', time: 'nuit', place: 'Le Tournoi des Lanternes · la finale', title: 'Le mécène', sound: 'bell',
+    html: (S.flags.DOV_VU ? P('Dovhakiin t\'attend au milieu de l\'arène, les bras croisés.') + SAY('Dovhakiin', '« Déjà de retour ? J\'ai même pas fini mon café. »') :
+      P('Toutes les lanternes s\'éteignent d\'un coup. Silence. Puis une seule se rallume, au milieu de l\'arène. Quelqu\'un est assis dessous, sur une chaise de camping, un gobelet de café à la main.') +
+      SAY('Dovhakiin', `« Salut, ${esc(S.name)}. Moi, c'est Dovhakiin. Le mécène, le vendeur, l'Ectoplasma sur les toits, les lettres signées D. C'était moi. »`) +
+      SAY('Dovhakiin', '« Et pour être tout à fait honnête : Aurelle, la brume, Artikodin, Ysolde, tout ça… c\'est moi qui l\'ai écrit. Je suis le créateur du jeu. »') +
+      SAY('Dovhakiin', '« J\'ai regardé ta sauvegarde. On va dire que j\'ai eu le temps de prendre un café entre deux de tes choix. »') +
+      SAY('Dovhakiin', '« Franchement, j\'avais pas prévu que quelqu\'un arrive jusqu\'ici. Alors on va régler ça. Six Pokémon, deux Hyper Potions, zéro pitié. Et toi, t\'as quoi ? Une Baie Oran et de l\'espoir ? »')),
+    choices: [{ k: '⚔', label: 'Affronter le créateur', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => { S.flags.DOV_VU = true; healAll(); startBattle({ trainer: 'dovhakiin' }); } },
+      { k: '♥', label: 'Faire soigner ton équipe d\'abord', go: 'c76', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll }] }),
+  c77: () => ({ chapter: CH7, bg: 'quai', time: 'aube', place: 'Le Tournoi des Lanternes', title: 'Tu as battu le créateur',
+    enter: () => { carnetMark('fins', 'createur'); carnetMark('chap', 6); carnetMark('chap', 7); },
+    html: P('Le Dracolosse de Dovhakiin s\'effondre. Silence total sur les gradins. Puis la foule explose.') +
+      SAY('Dovhakiin', '« … Ok. Bug. C\'est un bug. Je patche ça demain. »') +
+      SAY('Dovhakiin', '« Bon. Bien joué. Je le dirai qu\'une fois, et je nierai l\'avoir dit. »') +
+      P('Il se lève, plie sa chaise de camping, et te tend la main. Dans l\'autre, son gobelet de café, vide.') +
+      SAY('Dovhakiin', '« Merci d\'avoir joué jusqu\'au bout. Vraiment. Et maintenant, va-t\'en, j\'ai une région 2 à écrire. »') +
+      P('<b>Ligne secrète débloquée dans le carnet des fins : « Tu as battu le créateur ».</b>'),
+    choices: [{ k: '→', label: 'Générique', go: 'credits' }] }),
+  credits: () => ({ chapter: 'Fin', bg: 'quai', time: 'aube', place: 'Péninsule d\'Aurelle', title: 'Les Brumes d\'Aurelle',
+    html: `<p class="poem">Qui garde la lumière garde la route…</p>` + P('<b>Une histoire écrite par Dovhakiin.</b>') + P('Merci à tous ceux qui ont testé le jeu, remonté les bugs et râlé contre l\'équilibrage.') +
+      P('Région 1 terminée. Artikodin, la Plume de givre et les commanditaires des Veilleurs attendent la région 2.'),
+    choices: [{ k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }] })
+});
+const R7 = () => [
+  { round: 'premier tour', title: S.flags.BRASK_DESERTE ? 'Brask' : 'Gaël', tr: S.flags.BRASK_DESERTE ? 'brask7' : 'gael7',
+    html: () => S.flags.BRASK_DESERTE ? P('En face de toi, sans masque : Brask. Lila crie son nom depuis les gradins.') + SAY('Brask', '« Cette fois, c\'est pour le plaisir. Mais je ne vais pas te faire de cadeau. »') : P('En face de toi, Gaël, le pêcheur des rochers du sentier. Il s\'est beaucoup entraîné depuis.') + SAY('Gaël', '« Tu te souviens de moi ? Moi, je me souviens de toi. »') },
+  { round: 'quart de finale', title: 'Corentin', tr: 'corentin7', html: () => P('Corentin entre dans l\'arène sous les applaudissements. Annaïg agite un drapeau bleu dans les gradins.') + SAY('Corentin', '« J\'ai entendu dire que tu avais rallumé tout ce qui pouvait l\'être. Voyons si tu sais aussi éteindre mes Pokémon. »') },
+  { round: 'demi-finale', title: 'Nell et Yann', tr: 'nellyann', html: () => P('Nell et Yann entrent ensemble, main dans la main. Ils se relaient : Yann d\'abord, puis Nell.') + SAY('Nell', '« On s\'est entraînés tous les matins ! Têtarte a évolué, tu vas voir ! »') },
+  { round: 'finale des joueurs', title: 'Maël', tr: 'mael7', html: () => P('Le dernier adversaire avant la finale : Maël.') + SAY('Maël', S.flags.MAEL_AMI ? '« On en rêvait quand on était petits, tu te souviens ? Toi contre moi, sous les lanternes. »' : '« J\'ai eu le temps de réfléchir, depuis le Pic. Cette fois, je me bats pour moi. »') }
+];
+function next7(r) {
+  if (r !== 'win') { halfHp(); S.res = { html: P('Tu perds la manche. Mais l\'arbitre lève la main : « Le règlement autorise un repêchage ! » Ton équipe est soignée, et tu peux retenter ta chance.'), go: 'c72' }; healAll(); go('__res'); return; }
+  S.r7 = (S.r7 || 0) + 1; healAll();
+  S.res = { html: P('Tu remportes la manche ! La foule scande ton nom.'), go: S.r7 >= 4 ? 'c76' : 'c72' }; go('__res');
+}
 /* ================= Chapitre 5 : Le Pic Givrin ================= */
 const CH5 = 'Chapitre 5 · Le Pic Givrin';
 function rollWildGrotte() {
@@ -1259,7 +1379,7 @@ Object.assign(SC, {
 });
 /* ================= Chapitre 4 : Bourg-Lanterne ================= */
 const CH4 = 'Chapitre 4 · Bourg-Lanterne';
-const LINE = { Plante: ['Bulbizarre', 'Herbizarre'], Feu: ['Salamèche', 'Reptincel'], Eau: ['Carapuce', 'Carabaffe'] };
+const LINE = { Plante: ['Bulbizarre', 'Herbizarre', 'Florizarre'], Feu: ['Salamèche', 'Reptincel', 'Dracaufeu'], Eau: ['Carapuce', 'Carabaffe', 'Tortank'] };
 const lineMon = t => S.party.find(m => LINE[t].includes(m.sp) && m.hp > 0);
 const hasKey = k => S.keys.includes(k);
 const debout = () => S.party.some(m => m.hp > 0);
@@ -1462,6 +1582,8 @@ function go(id) {
   if (id === 'fin4') carnetMark('chap', 4);
   if (id === 'c51' && S.chapter !== 'ch5') { S.chapter = 'ch5'; if (!S.visited.includes('grotte')) S.visited.push('grotte'); if (lineMon('Plante')) { if (hasItem('couverture')) { S.flags.COUVERTURE_PIC = true; fx({ lien: 1 }); } else fx({ lien: -1 }); } }
   if (id === 'c53' && !S.visited.includes('pic')) S.visited.push('pic');
+  if (id === 'c61' && S.chapter !== 'ch6' && S.chapter !== 'ch7') { S.chapter = 'ch6'; healAll(); }
+  if (id === 'c71' && S.chapter !== 'ch7') { S.chapter = 'ch7'; S.r7 = 0; carnetMark('chap', 6); }
   if (id === 'c55') S.flags.DIAPASON_BRISE = true;
   if (id === 'gev') { if (!S.gevId) { const pool = [1, 2, 3, 4, 5, 6].filter(n => !(S.gevSeen || []).includes(n)).concat(S.brume >= 6 ? [7] : []); S.gevId = pool[Math.floor(Math.random() * pool.length)] || 4; S.gevSeen = (S.gevSeen || []).concat(S.gevId); S.gevN = (S.gevN || 0) + 1; } }
   else if (id !== 'battle' && id !== '__res') S.gevId = 0;
@@ -1538,7 +1660,7 @@ const FINS = [['aube', 'L\'Aube claire', 'La bonne fin'], ['brouillard', 'Le Bro
 const FATALS = [['F1', 'brume', 'Perdu dans la Brume', 'Chapitre 3', 'Tu as suivi les voix. On dit qu\'une voix de plus appelle les marcheurs dans le Bois de Ferlune.'],
   ['F2', 'maree', 'La Marée', 'Chapitre 2', 'La mer a repris la grève. Des jours plus tard, une Poké Ball s\'est échouée à Bruine-sur-Mer.'],
   ['F3', 'pacte', 'Le Pacte Gris', 'Chapitres 4 et 5', 'Aurelle vit sous une brume éternelle. Tu portes le manteau gris.'], ['F4', 'cales', 'Dans les cales', 'Chapitre 4', 'Tu as taillé la glace du Pic pendant des années, sans que personne le sache.'], ['F5', 'froid', 'Seul dans le froid', 'Chapitre 5', 'Au printemps, on retrouve une Poké Ball vide à côté de toi.'], ['F6', 'givre', 'Givre éternel', 'Chapitre 5', 'Une statue de givre au cœur du sanctuaire, la main encore tendue.']];
-const CHAPS = ['Prologue et chapitre 1', 'Chapitre 2 · Le Sentier des Salicornes', 'Chapitre 3 · Le Bois de Ferlune', 'Chapitre 4 · Bourg-Lanterne', 'Chapitre 5 · Le Pic Givrin'];
+const CHAPS = ['Prologue et chapitre 1', 'Chapitre 2 · Le Sentier des Salicornes', 'Chapitre 3 · Le Bois de Ferlune', 'Chapitre 4 · Bourg-Lanterne', 'Chapitre 5 · Le Pic Givrin', 'Chapitre 6 · La Fête des Lanternes', 'Chapitre 7 · Le Tournoi des Lanternes'];
 const carnet = () => Object.assign({ fins: {}, fatal: {}, chap: {} }, store.get(CARNET) || {});
 function carnetMark(kind, key) { const c = carnet(); if (c[kind][key]) return; c[kind][key] = true; store.set(CARNET, c); }
 function carnetCount() { const c = carnet(); return `${Object.keys(c.fins).length} fin${Object.keys(c.fins).length > 1 ? 's' : ''} sur 3 · ${Object.keys(c.fatal).length} fatalité${Object.keys(c.fatal).length > 1 ? 's' : ''} sur 6`; }
@@ -1547,10 +1669,11 @@ function renderCarnet() {
   $('#carnetBody').innerHTML = `<p class="note">Ce carnet se remplit d'une partie à l'autre. ${carnetCount()}.</p>
   <h3 class="carnet-h">Chapitres terminés</h3><ul class="carnet">${CHAPS.map((n, i) => `<li class="${c.chap[i + 1] ? 'ok' : ''}">${c.chap[i + 1] ? '✓' : '○'} ${n}</li>`).join('')}</ul>
   <h3 class="carnet-h">Les trois fins</h3><ul class="carnet">${FINS.map(([k, n, d]) => `<li class="${c.fins[k] ? 'ok' : ''}">${c.fins[k] ? `★ <b>${n}</b> · ${d}` : `☆ ??? · ${d} <small>(chapitre 5)</small>`}</li>`).join('')}</ul>
-  <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}</small>`}</li>`).join('')}</ul>`;
+  <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}</small>`}</li>`).join('')}</ul>
+  <h3 class="carnet-h">???</h3><ul class="carnet"><li class="${c.fins.createur ? 'ok' : ''}">${c.fins.createur ? '★ <b>Tu as battu le créateur</b><small>Dovhakiin a dit « bien joué ». Une seule fois.</small>' : '☆ ???'}</li></ul>`;
 }
 function renderTitle() {
-  setChap('Prologue et chapitres 1 à 5');
+  setChap('Prologue, chapitres 1 à 5 et après la fin');
   const auto = migrate(store.get(AUTO));
   main.innerHTML = scenery('quai') + `<div class="place">Péninsule d'Aurelle</div><h1>Les Brumes d'Aurelle</h1>
   <div class="story">${P('Tous les sept ans, une brume recouvre Aurelle. Cette fois, elle est grise, elle arrive trop tôt, et des gens disparaissent.')}</div>
@@ -1628,6 +1751,7 @@ function scaleFoes(T, arr) {
   const top = Math.max(...arr.map(m => m.lvl)), off = T.off === undefined ? -2 : T.off;
   arr.forEach(m => setLvl(m, Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
 }
+function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v = k === 'ko' ? pickOne(T.say.ko()) : k === 'potion' ? pickOne(T.say.potion) : k === 'miss' ? pickOne(T.say.miss) : T.say.send[k]; return v ? [{ log: `${T.name} : « ${v} »` }] : []; }
 function startBattle(o) {
   const T = o.trainer ? TRAINERS[o.trainer] : null;
   const team = T && T.team ? T.team() : null, fm = team ? [team[0]] : T ? [].concat(T.mon()) : [o.wild];
@@ -1642,6 +1766,7 @@ function startBattle(o) {
   fm.forEach(m => dexSeen(m.sp)); if (B.ally) dexSeen(B.ally.m.sp);
   const first = S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
   B.log.push(T ? `${T.name} ${T.name.startsWith('Les ') ? 'envoient' : 'envoie'} ${fm.map(m => m.sp).join(' et ')} !` : `Un ${fm[0].sp} sauvage (Nv ${fm[0].lvl}) surgit ${o.where || 'des herbes'} !`);
+  if (T && T.say) { B.log.push(`${T.name} : « ${T.say.start()} »`); if (T.say.send[fm[0].sp]) B.log.push(`${T.name} : « ${T.say.send[fm[0].sp]} »`); }
   if (B.ally) B.log.push(`${B.ally.name} envoie ${B.ally.m.sp} à tes côtés !`);
   B.log.push(`Vas-y, ${mname(S.party[S.active])} !`);
 }
@@ -1703,6 +1828,24 @@ const TRAINERS = {
       if (r === 'win') S.res = { html: S.flags.BRASK_DESERTE ? P('Son Spectrum tombe. Ysolde recule d\'un pas, et Brask a raison : il lui faut ses deux mains pour le Diapason. Tu fonces et tu le lui arraches. Il se brise sur la roche.') : P('Son dernier Pokémon s\'effondre. Ysolde lève le Diapason pour la dernière note, mais ses mains tremblent trop. Il lui échappe et se brise sur la roche.'), go: 'c55' };
       else { halfHp(); fx({ brume: 2 }); S.res = { html: P('Ton équipe tombe. Ysolde joue la dernière note, et la brume roule vers la vallée comme une vague.') + P('Mais la note est trop forte : le Diapason se fend entre ses mains, puis éclate. Artikodin ouvre un œil.'), go: 'c55' }; }
       go('__res'); } },
+  loic: { name: 'Loïc', who: 'LOÏC', chap: 'Combat facultatif · La fête', title: 'Combat contre Loïc', bg: 'quai', xp: 60, loseXp: 15,
+    team: () => [mkMon('Roucoups', 15), mkMon('Krabby', 15)], end: r => { S.flags.LOIC6 = true; if (r === 'win') { S.money += 300; toast('+300 P$'); } else halfHp();
+      S.res = { html: S.flags.ABANDON_LOIC ? SAY('Loïc', r === 'win' ? '« … Tu es fort. Ça ne change rien à ce que tu as fait. Mais tu es fort. »' : '« Voilà. Maintenant on est quittes. »') : SAY('Loïc', r === 'win' ? '« Trop fort ! Je le dirai à tout le monde, encore ! »' : '« J\'ai gagné contre mon héros ! Personne va me croire ! »'), go: 'c61' }; go('__res'); } },
+  gwen: { name: 'Gwen', who: 'PLONGEUSE GWEN', chap: 'Combat facultatif · Le phare des îles', title: 'Combat contre Gwen', bg: 'greve', xp: 70, loseXp: 15,
+    team: () => [mkMon('Tentacool', 16), mkMon('Akwakwak', 17)], end: r => { S.flags.GWEN = true; if (r === 'win') { S.money += 400; toast('+400 P$'); } else halfHp();
+      S.res = { html: SAY('Gwen', r === 'win' ? '« Pas mal du tout. Un type en manteau m\'a payée pour te tester, tu sais. Il avait l\'air content. »' : '« Les îles, c\'est pas pour les touristes. Reviens plus fort. »'), go: 'c62' }; go('__res'); } },
+  gael7: { name: 'Gaël', who: 'GAËL', chap: 'Tournoi · Premier tour', title: 'Combat contre Gaël', bg: 'quai', xp: 80, loseXp: 20, team: () => [mkMon('Crustabri', 17), mkMon('Krabby', 17)], end: next7 },
+  brask7: { name: 'Brask', who: 'BRASK', chap: 'Tournoi · Premier tour', title: 'Combat contre Brask', bg: 'quai', xp: 80, loseXp: 20, team: () => [mkMon('Gravalanch', 17), mkMon('Nosferalto', 18)], end: next7 },
+  corentin7: { name: 'Corentin', who: 'CORENTIN', chap: 'Tournoi · Quart de finale', title: 'Combat contre Corentin', bg: 'quai', xp: 90, loseXp: 20, off: -1, team: () => [mkMon('Stari', 17), mkMon('Staross', 19)], end: next7 },
+  nellyann: { name: 'Nell et Yann', who: 'NELL ET YANN', chap: 'Tournoi · Demi-finale', title: 'Combat contre Nell et Yann', bg: 'quai', xp: 100, loseXp: 20, off: -2, team: () => [mkMon('Krabby', 17), mkMon('Tartard', 18)], end: next7 },
+  mael7: { name: 'Maël', who: 'MAËL', chap: 'Tournoi · Finale des joueurs', title: 'Combat contre Maël', bg: 'quai', xp: 110, loseXp: 25, off: -1, team: () => [mkMon('Roucoups', 17), mkMon('Nosferalto', 17), mkMon(({ 'Bulbizarre': 'Florizarre', 'Salamèche': 'Dracaufeu', 'Carapuce': 'Tortank' })[rivalPk()], 19)], end: next7 },
+  dovhakiin: { name: 'Dovhakiin', who: 'DOVHAKIIN', chap: 'Combat secret · Le créateur', title: 'Combat contre Dovhakiin', bg: 'quai', xp: 200, loseXp: 40, off: 2, potions: 2, say: DOV,
+    team: () => { const c = { Plante: 'Arcanin', Eau: 'Rafflesia', Feu: 'Tartard' }[starterType()], t = [mkMon('Ectoplasma', 19), mkMon('Crustabri', 19), mkMon('Ronflex', 20), mkMon('Lokhlass', 20), mkMon(c, 20), mkMon('Dracolosse', 22)];
+      t[1].moves.push('Laser Glace'); if (c === 'Arcanin') t[4].moves = ['Morsure', 'Lance-Flammes', 'Crocs Feu', 'Rugissement']; if (c === 'Tartard') t[4].moves = ['Hydrocanon', 'Écume', 'Hypnose', 'Mimi-Queue']; return t; },
+    end: r => { if (r === 'win') { go('c77'); return; } healAll(); const f = S.flags;
+      S.res = { html: SAY('Dovhakiin', '« GG. Enfin, G pour moi, et un deuxième G pour moi aussi. »') +
+        SAY('Dovhakiin', f.ABANDON_LOIC ? '« T\'as abandonné Loïc, maintenant c\'est ton équipe qui t\'abandonne. Justice. »' : f.PACTE_GRIS ? '« T\'as même signé chez les méchants, et t\'arrives encore à perdre contre moi. »' : S.lien <= 3 ? `« Ton ${pk()} t'aime pas. Franchement, je le comprends. »` : '« Recommence. J\'ai que ça à faire, c\'est mon jeu. »') +
+        P('Il se rassoit sur sa chaise de camping et reprend son café. Ton équipe a été soignée par l\'infirmière du tournoi.'), go: 'c76' }; go('__res'); } },
   fantos: { name: 'La nuée', who: 'FANTOMINUS', chap: 'Combat à enjeu · L\'assaut des Fantominus', title: 'L\'assaut des Fantominus', bg: 'bois', xp: 50, loseXp: 0,
     mon: () => S.flags.NELL_ENLEVEE ? [mkMon('Fantominus', 6)] : [mkMon('Fantominus', 6), mkMon('Fantominus', 5)],
     ally: () => S.flags.NELL_SUIT && !S.flags.NELL_ENLEVEE ? { name: 'Nell', who: 'NELL', m: mkMon('Têtarte', 6), loyal: 1 } : null,
@@ -1719,6 +1862,7 @@ function attack(aU, dU, mvName) {
   /* Précision : précision de l'attaque × étage de précision, -10 si épuisé (moins de 25 % des PV), +5 pour le starter à 3 cœurs ou plus. */
   const tired = a.hp < maxHp(a) * 0.25, acc = (m.a || 100) * (aSt.acc || 1) - (tired ? 10 : 0) + (aU.id === 'me' && a === lead() && S.lien >= 6 ? 5 : 0), r = Math.random() * 100;
   if (r >= acc) { out[0] = { log: tired && r < acc + 10 ? `${mname(a)} est trop épuisé… son attaque échoue.` : `${mname(a)} utilise ${mvName}… mais rate sa cible !` }; return out; }
+  if (m.fx === 'rest') { a.hp = maxHp(a); a.status = 'slp'; a.sleep = 2; out.push({ log: `${mname(a)} s'endort et récupère tous ses PV !` }, { hit: aU.id, heal: true }, { redraw: true }); return out; }
   if (m.fx === 'slp') { if (d.status) out.push({ log: 'Mais cela échoue…' }); else { d.status = 'slp'; d.sleep = 1 + Math.floor(Math.random() * 3); out.push({ log: `${mname(d)} s'endort !` }, { redraw: true }); } return out; }
   if (m.fx === 'acc') { dSt.acc = Math.max(0.7, (dSt.acc || 1) * 0.85); out.push({ log: `La précision de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'atk') { dSt.atk = Math.max(0.67, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
@@ -1775,7 +1919,7 @@ function drawFighters() {
   $('#arena').innerHTML = B.duo ? `<div class="duo">${foes}</div><div class="duo">${mine}</div>` : foes + mine;
 }
 function scrollLog() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
-function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : m.fx === 'slp' ? 'Endort l\'adversaire · précision ' + (m.a || 100) + ' %' : 'Baisse la défense'; }
+function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : m.fx === 'rest' ? 'Dort deux tours et récupère tous ses PV' : m.fx === 'slp' ? 'Endort l\'adversaire · précision ' + (m.a || 100) + ' %' : 'Baisse la défense'; }
 function drawActions() {
   const a = $('#act'), dis = B.busy ? 'disabled' : '';
   if (B.over) { a.innerHTML = `<div class="choices"><button class="choice" type="button" id="bEnd"><span class="k">→</span><span>Continuer</span></button></div>`; $('#bEnd').addEventListener('click', endBattle); $('#bEnd').focus(); return; }
@@ -1812,7 +1956,7 @@ async function check() {
   if (!foeAlive().length && B.reserve && B.reserve.length) {
     const nx = B.reserve.shift(); await gainXp(15);
     B.foes[0] = { id: 'f0', m: nx, st: newSt(), ai: 0 }; B.target = 0; dexSeen(nx.sp);
-    await play([{ log: `${B.trainer.name} envoie ${nx.sp} !` }, { redraw: true }]);
+    await play([{ log: `${B.trainer.name} envoie ${nx.sp} !` }, { redraw: true }].concat(tw(nx.sp)));
     B.busy = false; B.menu = 'moves'; drawActions(); return true;
   }
   if (!foeAlive().length) { await win(); return true; }
@@ -1834,8 +1978,9 @@ async function turn(pre, mv) {
     if (u.m.status === 'slp') { if (--u.m.sleep > 0) { await play([{ log: `${mname(u.m)} dort profondément.` }]); continue; } u.m.status = null; await play([{ log: `${mname(u.m)} se réveille !` }, { redraw: true }]); }
     if (u.m.status === 'par' && Math.random() < 0.25) { await play([{ log: `${mname(u.m)} est paralysé ! Il ne peut pas bouger.` }]); continue; }
     let steps;
-    if (x.u === 'me') { const t = up(B.foes[B.target]) ? B.foes[B.target] : foeAlive()[0]; if (!t) break; steps = attack(u, t, x.mv); }
+    if (x.u === 'me') { const t = up(B.foes[B.target]) ? B.foes[B.target] : foeAlive()[0]; if (!t) break; steps = attack(u, t, x.mv); if (/rate sa cible/.test(steps[0].log || '') && Math.random() < 0.7) steps = steps.concat(tw('miss')); }
     else if (x.u === 'al') steps = allyTurn(u);
+    else if (B.trainer && B.trainer.potions && (B.potUsed || 0) < B.trainer.potions && u.m.hp < maxHp(u.m) * 0.3) { B.potUsed = (B.potUsed || 0) + 1; u.m.hp = maxHp(u.m); steps = [{ log: `${B.trainer.name} utilise une Hyper Potion sur ${mname(u.m)} !` }, { hit: u.id, heal: true }].concat(tw('potion')); }
     else { const t = foeTarget(); if (!t) break; steps = attack(u, t, foeChoice(u)); }
     await play(steps);
     if (await check()) return;
@@ -1900,7 +2045,7 @@ async function addXp(m, amount, say) {
     m.xp -= xpNeed(m.lvl); m.lvl++; m.hp = Math.min(maxHp(m), m.hp + 2);
     await play([{ log: `${mname(m)} monte au niveau ${m.lvl} !` }, { redraw: true }]);
     const mv = (SPECIES[m.sp].learn || {})[m.lvl];
-    if (mv && !m.moves.includes(mv) && m.moves.length < 4) { m.moves.push(mv); await play([{ log: `${mname(m)} apprend ${mv} !` }]); toast(`${mname(m)} apprend ${mv} !`); }
+    if (canLearn(m, mv)) { m.moves.push(mv); await play([{ log: `${mname(m)} apprend ${mv} !` }]); toast(`${mname(m)} apprend ${mv} !`); }
   }
 }
 async function win() {
@@ -1910,7 +2055,7 @@ async function win() {
   B.result = 'win'; B.over = true; B.busy = false; drawActions();
 }
 async function faint() {
-  await play([{ log: `${mname(me())} est K.O.…` }]);
+  await play([{ log: `${mname(me())} est K.O.…` }].concat(tw('ko')));
   if (S.party.some(m => m.hp > 0)) { B.busy = false; B.menu = 'team'; drawActions(); await play([{ log: 'Choisis le Pokémon suivant.' }]); return; }
   if (B.trainer) { if (B.trainer.loseXp) await gainXp(B.trainer.loseXp); await play([{ log: B.ally ? `Ton équipe est K.O. ${B.ally.name} rappelle son Pokémon : c'est perdu.` : `${B.trainer.name} a gagné.` }]); }
   else await play([{ log: 'Tu n\'as plus de Pokémon en état de combattre. Tu te replies en courant…' }]);
@@ -1932,11 +2077,16 @@ function endBattle() {
 }
 
 /* ================= Sac (hors combat) ================= */
+function canLearn(m, mv) {
+  if (!mv || m.moves.includes(mv)) return false;
+  if (m.moves.length >= 4) { let wi = 0, wv = 1e9; m.moves.forEach((n, i) => { const v = MOVES[n].p || 0; if (v < wv) { wv = v; wi = i; } }); m.moves.splice(wi, 1); }
+  return true;
+}
 function levelUp(m) {
   m.lvl++; if (m.hp > 0) m.hp = Math.min(maxHp(m), m.hp + 2);
   toast(`${mname(m)} monte au niveau ${m.lvl} !`);
   const mv = (SPECIES[m.sp].learn || {})[m.lvl];
-  if (mv && !m.moves.includes(mv) && m.moves.length < 4) { m.moves.push(mv); toast(`${mname(m)} apprend ${mv} !`); }
+  if (canLearn(m, mv)) { m.moves.push(mv); toast(`${mname(m)} apprend ${mv} !`); }
 }
 function renderBag() {
   const slots = [];
