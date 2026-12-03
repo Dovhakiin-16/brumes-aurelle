@@ -536,6 +536,17 @@ const chanceVol = () => Math.max(0.2, 0.7 - 0.1 * S.alerte);
 const volKey = d => 'VOLB_' + d + '_' + S.chapter, fermeKey = d => 'FERMEB_' + d + '_' + S.chapter;
 const boutiqueFermee = d => !!S.flags[fermeKey(d)];
 const terreur = () => S.rep <= -6;
+/* Voie des Veilleurs : missions faites ou sabotées */
+const sabots = () => { const f = S.flags; return [f.MISSION1 === 'sabote', f.VGRIS4 && f.GWELTAZ_AIDE, f.MISSION3 === 'sabote'].filter(Boolean).length; };
+function registre(f) {
+  return f.VGRIS4 && !f.MISSION3 ? [
+        { k: 'R', label: 'Voler le registre du courrier (mission, +300 P$)', go: 'c4poste', run: () => { f.MISSION3 = 'fait'; S.money += 300; toast('+300 P$'); fx({ rep: -1, brume: 1 }); },
+          res: [P('Pendant que Margot cherche un timbre dans l\'arrière-boutique, tu glisses le gros registre relié sous ton manteau. Tous les noms, toutes les adresses, toutes les lettres parties vers le continent.'), P('Le soir même, le contact te paie 300 P$. Le lendemain, trois familles du port reçoivent la visite des Veilleurs. Margot, elle, ne comprend pas. <b>Réputation −1.</b>')] },
+        { k: 'F', label: 'Recopier un faux registre pour les Veilleurs (sabotage)', go: 'c4poste', run: () => { f.MISSION3 = 'sabote'; },
+          res: [P('Tu passes la nuit à recopier un registre, avec des noms inventés et des adresses qui n\'existent pas. Au matin, tu le remets au contact.'), SAY('Contact', '« Parfait. Ysolde sera contente. »'), P('Les Veilleurs vont passer des semaines à chercher des gens qui n\'existent pas. <b>Mission sabotée.</b>')] },
+  ] : [];
+}
+const loyaux = () => { const f = S.flags; return [f.MISSION1 === 'fait', f.GWELTAZ_LIVRE, f.MISSION3 === 'fait'].filter(Boolean).length; };
 function volBoutique(dest, ids) {
   const deja = S.flags[volKey(dest)];
   return { k: 'V', label: `Voler un objet en douce (environ ${Math.round(chanceVol() * 100)} % de chances)`, go: dest, if: () => !deja && (S.sac.length < 8 || ids.some(hasItem)), why: deja ? 'On garde maintenant un œil sur toi' : 'Ton sac est plein',
@@ -742,6 +753,8 @@ const QUESTS = () => {
       d: f.CLOCHE ? 'Avec Gwen, tu as remonté la cloche d\'Aourell, la première gardienne. Elle veille sur l\'arène du tournoi.' : 'Gwen veut remonter la cloche du premier phare, coincée dans une épave gardée par un Tentacruel. Il faut un Pokémon Eau ou une Corde.' },
     { t: 'La comptine oubliée', on: f.AUBERGE_VU, st: f.COMPTINE_FINI ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.COMPTINE_FINI ? 'Tu as rendu sa chanson à Mathurin. Il t\'a offert une Pierre Lune.' : apres4 ? 'Mathurin cherche toujours la fin de sa comptine.' : 'Mathurin, à l\'auberge du Hareng Fumé, a oublié la dernière ligne de la comptine du Souffle.' },
+    ...(f.TRAITRE ? [{ t: 'Les ordres du manteau gris', on: true, st: f.TRAHISON || f.PACTE_GRIS ? 'fini' : 'cours',
+      d: `Tu es une recrue des Veilleurs : une solde à chaque chapitre, et le receleur t'ouvre sa porte. Missions accomplies : ${loyaux()}, sabotées : ${sabots()}.` + (f.TRAHISON ? ' Tu as trahi Ysolde au sommet du Pic.' : f.PACTE_GRIS ? ' Tu es devenu le lieutenant d\'Ysolde.' : '') }] : []),
     { t: 'Le Roucool de la factrice', on: f.POSTE_VU, st: f.PLUME ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.PLUME ? 'Tu as ramené Plume à Margot. Il portait la liste des prisonniers des cales.' : apres4 ? 'Plume n\'est jamais rentré.' : 'Plume, le Roucool de Margot, a disparu sur les toits des entrepôts, là où nichent les Nosferalto.' },
     { t: 'Une perle pour Maïwenn', on: f.PONTON_VU, st: f.ECHANGE_ERWAN ? 'fini' : apres4 ? 'rate' : 'cours',
@@ -1018,7 +1031,7 @@ const SC = {
   c27: () => (bouche(), {
     chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'centre', time: 'soir', place: 'Ferlune-l\'Orée · l\'auberge du hameau', title: 'On parle de toi',
     html: P('Ferlune-l\'Orée, le dernier hameau avant le bois. Au loin, on devine la silhouette éteinte du Grand Phare de Bourg-Lanterne. Devant l\'auberge, les gens se taisent quand tu passes, puis chuchotent.') + rumeursBourg() + aubergeTxt(),
-    choices: auberge()
+    choices: [S.flags.TRAITRE && !S.flags.MISSION1 ? { k: 'G', label: 'Un homme en manteau gris t\'attend derrière l\'auberge', go: 'vm1' } : null, ...auberge()]
   }),
   c31: () => ({
     chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', time: 'aube', place: 'Bois de Ferlune · l\'orée', title: 'L\'orée dans la brume',
@@ -1175,6 +1188,7 @@ const EV = {
     choices: [
       { k: 'A', label: 'Les affronter', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Ton équipe est trop affaiblie pour se battre', run: () => { startBattle({ trainer: 'veilleur' }); } },
       { k: 'B', label: 'Te cacher dans les hautes herbes', go: 'c22', run: hide },
+      ...(S.flags.TRAITRE ? [{ k: 'G', label: 'Montrer ton manteau gris', go: 'c22', res: [P('Les deux Veilleurs aperçoivent ton manteau et te saluent d\'un signe de tête.'), SAY('Veilleur', '« Rien à signaler, collègue ? Bon. Fais attention aux gamins du coin, ils posent trop de questions. »'), P('Ils passent leur chemin.')] }] : []),
       ...(terreur() ? [{ k: 'C', label: 'Les fixer sans un mot (ta réputation te précède)', go: 'c22', fx: { alerte: 1 }, res: [P('Les deux Veilleurs s\'arrêtent net. L\'un d\'eux murmure ton nom à l\'oreille de l\'autre. Ils font demi-tour sans demander leur reste.'), P('Même les Veilleurs préfèrent éviter les gens comme toi. Mais ils feront leur rapport.')] }] : [])
     ] }),
   7: () => ({ title: 'Le Centre Pokémon ambulant', bg: 'centre', html: P('Au détour du sentier, une roulotte rouge et blanche est garée sous un pin, ses fenêtres allumées. Une infirmière et son Leveinard accueillent les dresseurs que la brume a surpris.') +
@@ -1594,8 +1608,9 @@ Object.assign(SC, {
         pacte ? null : { k: 'B', label: 'La convaincre avec le Journal du gardien', go: 'c55', if: () => conv, why: 'Il faudrait le Journal du gardien, et qu\'Armand se soit souvenu ou une très bonne réputation (6)',
           run: () => { f.YSOLDE_CONVAINCUE = f.DIAPASON_BRISE = true; }, res: [P('Tu ouvres le Journal et tu lis à voix haute les mots d\'Armand sur le pacte : la lumière, le sommeil, les marins sauvés.'), SAY('Ysolde', '« Il… il avait tout écrit. Il voulait que je garde le phare après lui. »'), P('Ses mains tremblent. Le Diapason glisse, tombe sur la roche, et se brise en mille éclats de givre.')] },
         { k: 'C', label: 'Prendre le Diapason pour toi', go: 'fatal', run: () => { S.fatal = 'givre'; } },
-        pacte ? { k: 'D', label: 'L\'aider à finir le rituel', go: 'fatal', run: () => { S.fatal = 'pacte'; } } : null,
-        pacte ? { k: 'E', label: 'La trahir au dernier moment', go: 'c54', fx: { alerte: 5 }, run: () => { f.TRAHISON = true; f.MAEL_VEILLEUR = f.MAEL_VEILLEUR || !f.MAEL_AMI; }, res: [P('Tu retires le manteau gris et le jettes dans la neige.'), SAY('Ysolde', '« Toi aussi ? Très bien. Maël, avec moi ! »')] } : null
+        pacte ? (f.TRAITRE ? { k: 'D', label: 'L\'aider à finir le rituel (devenir sa main droite)', go: 'finGris' } : { k: 'D', label: 'L\'aider à finir le rituel', go: 'fatal', run: () => { S.fatal = 'pacte'; } }) : null,
+        pacte ? { k: 'E', label: 'La trahir au dernier moment', go: 'c54', fx: { alerte: 5 }, if: () => !f.TRAITRE || sabots() >= 2, why: 'Ysolde ne te quitte pas des yeux. Il aurait fallu préparer ta trahison en sabotant au moins 2 missions des Veilleurs.',
+          run: () => { f.TRAHISON = true; f.MAEL_VEILLEUR = f.MAEL_VEILLEUR || !f.MAEL_AMI; }, res: [P('Tu retires le manteau gris et le jettes dans la neige.'), ...(f.TRAITRE ? [SAY('Ysolde', '« La caisse perdue dans le ravin… le déserteur envolé… le registre plein de noms inventés… C\'était toi. Depuis le début. »'), P('Derrière elle, deux Veilleurs échangent un regard, puis reculent d\'un pas. Ils ne la suivront pas.')] : []), SAY('Ysolde', '« Toi aussi ? Très bien. Maël, avec moi ! »')] } : null
       ].filter(Boolean) }; },
   c55: () => { const f = S.flags, L = S.lien, al = allie5();
     const c = [];
@@ -1823,7 +1838,7 @@ Object.assign(SC, {
         SAY('Ysolde', '« Tu as du talent. Rejoins-nous, et plus personne à Aurelle n\'aura faim. »'),
       choices: [
         { k: 'A', label: 'Refuser', go: 'fin4', res: [SAY('Ysolde', '« Dommage. Alors on se verra au sommet. »'), P('Le Spectrum se dissout dans la lumière du phare.')] },
-        { k: 'B', label: 'Accepter le Pacte Gris', go: 'fin4', flag: 'PACTE_GRIS', fx: { brume: 1, lien: -1 }, res: [SAY('Ysolde', '« Bien. Viens au Pic. Je t\'y attendrai. »'), P(`Le Spectrum disparaît. À côté de toi, ${pk()} détourne les yeux.`)] }
+        { k: 'B', label: S.flags.TRAITRE ? 'Accepter le Pacte Gris (devenir le lieutenant d\'Ysolde)' : 'Accepter le Pacte Gris', go: 'fin4', flag: 'PACTE_GRIS', fx: { brume: 1, lien: -1, mael: -2 }, res: [SAY('Ysolde', '« Bien. Viens au Pic. Je t\'y attendrai. »'), P(`Le Spectrum disparaît. À côté de toi, ${pk()} détourne les yeux.`)] }
       ] }; },
   fin4: () => ({
     chapter: CH4, bg: 'phare', time: S.flags.PHARE_RALLUME ? 'aube' : 'nuit', place: 'Bourg-Lanterne', title: 'Fin du chapitre 4',
@@ -1846,7 +1861,7 @@ function go(id) {
   if (id === 'c51' && S.chapter !== 'ch5') { S.chapter = 'ch5'; if (!S.visited.includes('grotte')) S.visited.push('grotte'); if (lineMon('Plante')) { if (hasItem('couverture')) { S.flags.COUVERTURE_PIC = true; fx({ lien: 1 }); } else fx({ lien: -1 }); } }
   if (id === 'c53' && !S.visited.includes('pic')) S.visited.push('pic');
   if (id === 'c61' && S.chapter !== 'ch6' && S.chapter !== 'ch7') { S.chapter = 'ch6'; healAll(); }
-  { const ch = { c31: 'CH3', cap1: 'CAP', c41: 'CH4', c51: 'CH5', c71: 'CH7' }[id]; if (ch && !S.flags['SOIN_' + ch]) { S.flags['SOIN_' + ch] = true; healAll(); toast('Nouveau chapitre : ton équipe a repris des forces.'); } }
+  { const ch = { c31: 'CH3', cap1: 'CAP', c41: 'CH4', c51: 'CH5', c71: 'CH7' }[id]; if (ch && !S.flags['SOIN_' + ch]) { S.flags['SOIN_' + ch] = true; healAll(); toast('Nouveau chapitre : ton équipe a repris des forces.'); if (S.flags.TRAITRE && !S.flags.TRAHISON) { S.money += 200; toast('Solde des Veilleurs : +200 P$'); } } }
   if (id === 'c33') S.flags.PASSEUR_VU = true;
   if (id === 'cap1' && !S.visited.includes('cap')) S.visited.push('cap');
   if (id === 'c77') S.flags.DOV_BATTU = true;
@@ -1929,19 +1944,19 @@ function render(animate) {
 
 /* ================= Carnet des fins (gardé d'une partie à l'autre) ================= */
 const CARNET = 'aurelle.carnet';
-const FINS = [['aube', 'L\'Aube claire', 'La bonne fin'], ['brouillard', 'Le Brouillard demeure', 'La fin neutre'], ['gardien', 'Gardien du Souffle', 'La fin secrète']];
+const FINS = [['aube', 'L\'Aube claire', 'La bonne fin'], ['brouillard', 'Le Brouillard demeure', 'La fin neutre'], ['gardien', 'Gardien du Souffle', 'La fin secrète'], ['maingrise', 'La Main grise', 'La fin des Veilleurs']];
 const FATALS = [['F1', 'brume', 'Perdu dans la Brume', 'Chapitre 3', 'Tu as suivi les voix. On dit qu\'une voix de plus appelle les marcheurs dans le Bois de Ferlune.'],
   ['F2', 'maree', 'La Marée', 'Chapitre 2', 'La mer a repris la grève. Des jours plus tard, une Poké Ball s\'est échouée à Bruine-sur-Mer.'],
   ['F3', 'pacte', 'Le Pacte Gris', 'Chapitres 4 et 5', 'Aurelle vit sous une brume éternelle. Tu portes le manteau gris.'], ['F4', 'cales', 'Dans les cales', 'Chapitre 4', 'Tu as taillé la glace du Pic pendant des années, sans que personne le sache.'], ['F5', 'froid', 'Seul dans le froid', 'Chapitre 5', 'Au printemps, on retrouve une Poké Ball vide à côté de toi.'], ['F6', 'givre', 'Givre éternel', 'Chapitre 5', 'Une statue de givre au cœur du sanctuaire, la main encore tendue.']];
 const CHAPS = ['Prologue et chapitre 1', 'Chapitre 2 · Le Sentier des Salicornes', 'Chapitre 3 · Le Bois de Ferlune', 'Chapitre 4 · Bourg-Lanterne', 'Chapitre 5 · Le Pic Givrin', 'Chapitre 6 · La Fête des Lanternes', 'Chapitre 7 · Le Tournoi des Lanternes'];
 const carnet = () => Object.assign({ fins: {}, fatal: {}, chap: {} }, store.get(CARNET) || {});
 function carnetMark(kind, key) { const c = carnet(); if (c[kind][key]) return; c[kind][key] = true; store.set(CARNET, c); }
-function carnetCount() { const c = carnet(); return `${Object.keys(c.fins).length} fin${Object.keys(c.fins).length > 1 ? 's' : ''} sur 3 · ${Object.keys(c.fatal).length} fatalité${Object.keys(c.fatal).length > 1 ? 's' : ''} sur 6`; }
+function carnetCount() { const c = carnet(), nf = FINS.filter(x => c.fins[x[0]]).length; return `${nf} fin${nf > 1 ? 's' : ''} sur ${FINS.length} · ${Object.keys(c.fatal).length} fatalité${Object.keys(c.fatal).length > 1 ? 's' : ''} sur 6`; }
 function renderCarnet() {
   const c = carnet();
   $('#carnetBody').innerHTML = `<p class="note">Ce carnet se remplit d'une partie à l'autre. ${carnetCount()}.</p>
   <h3 class="carnet-h">Chapitres terminés</h3><ul class="carnet">${CHAPS.map((n, i) => `<li class="${c.chap[i + 1] ? 'ok' : ''}">${c.chap[i + 1] ? '✓' : '○'} ${n}</li>`).join('')}</ul>
-  <h3 class="carnet-h">Les trois fins</h3><ul class="carnet">${FINS.map(([k, n, d]) => `<li class="${c.fins[k] ? 'ok' : ''}">${c.fins[k] ? `★ <b>${n}</b> · ${d}` : `☆ ??? · ${d} <small>(chapitre 5)</small>`}</li>`).join('')}</ul>
+  <h3 class="carnet-h">Les fins</h3><ul class="carnet">${FINS.map(([k, n, d]) => `<li class="${c.fins[k] ? 'ok' : ''}">${c.fins[k] ? `★ <b>${n}</b> · ${d}` : `☆ ??? · ${d} <small>(chapitre 5)</small>`}</li>`).join('')}</ul>
   <h3 class="carnet-h">Les six fatalités</h3><ul class="carnet">${FATALS.map(([code, k, n, ch, ep]) => `<li class="${c.fatal[k] ? 'ok' : ''}">${c.fatal[k] ? `✝ <b>${code} · ${n}</b><small>${ep}</small>` : `✝ ${code} · ??? <small>${ch}</small>`}</li>`).join('')}</ul>
   <h3 class="carnet-h">???</h3><ul class="carnet"><li class="${c.fins.createur ? 'ok' : ''}">${c.fins.createur ? '★ <b>Tu as battu le créateur</b><small>Dovhakiin a dit « bien joué ». Une seule fois.</small>' : '☆ ???'}</li></ul>`;
 }
@@ -2495,6 +2510,40 @@ function plumeLibre(lumiere) {
   return 'res';
 }
 Object.assign(SC, {
+  vm1: () => ({ chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'bois', time: 'soir', place: 'Ferlune-l\'Orée · derrière l\'auberge', title: 'Le contact',
+    html: P('Derrière l\'auberge, un homme en manteau gris fume adossé aux tonneaux. À ses pieds, une caisse cerclée de fer, couverte de givre.') +
+      SAY('Contact', '« Ah, la nouvelle recrue. Une caisse de cristaux du Pic, à déposer au relais de l\'orée, dans le bois. Tu ne l\'ouvres pas, tu ne poses pas de questions. 250 P$ à la livraison. »') +
+      P('La caisse est glacée. Tu sens la brume grise suinter entre les planches.'),
+    choices: [
+      { k: 'A', label: 'Livrer la caisse (+250 P$)', go: 'c27', run: () => { S.flags.MISSION1 = 'fait'; S.money += 250; toast('+250 P$'); fx({ brume: 1 }); },
+        res: [P('Tu portes la caisse jusqu\'au relais, une cabane de bûcheron au bord du bois. Un Veilleur te compte 250 P$ sans un mot.'), P('Sur le chemin du retour, la brume te semble plus épaisse. <b>Brume +1.</b>')] },
+      { k: 'B', label: 'La jeter dans le ravin en chemin (sabotage)', go: 'c27', run: () => { S.flags.MISSION1 = 'sabote'; fx({ brume: -1 }); },
+        res: [P('À mi-chemin, tu fais basculer la caisse dans le ravin. Les cristaux éclatent sur les rochers, et un peu de brume se dissipe autour de toi. <b>Brume −1.</b>'), SAY('Contact', '« Un Fantominus t\'a attaqué ? Ça arrive. La prochaine fois, fais plus attention. »'), P('Il t\'a cru. Pour l\'instant.')] },
+      { k: '←', label: 'Refuser', go: 'c27', run: () => { S.flags.MISSION1 = 'refus'; fx({ alerte: 1 }); }, res: [SAY('Contact', '« Comme tu veux. Ysolde n\'aime pas les recrues qui choisissent leurs missions. »')] }
+    ] }),
+  vgris4: () => { const f = S.flags;
+    return { chapter: CH4, bg: 'port', time: 'nuit', place: 'Bourg-Lanterne · un entrepôt désaffecté', title: 'Le contact', enter: () => { f.VGRIS4 = true; },
+      html: P('Dans un entrepôt désaffecté, le contact t\'attend entre deux piles de casiers à homards.') +
+        SAY('Contact', f.MISSION1 === 'fait' ? '« Bon travail pour la caisse. Ysolde a entendu parler de toi. »' : f.MISSION1 === 'sabote' ? '« La caisse perdue, c\'était pas brillant. Rattrape-toi. »' : '« Te voilà enfin. »') +
+        SAY('Contact', '« Deux choses. Un déserteur, Gweltaz, se cache dans les ruelles et veut prendre le bateau de l\'aube. Livre-le-nous. Et la factrice, Margot : son registre du courrier nous dira qui écrit au continent. Rapporte-le. 300 P$ chacun. »') +
+        P(`Missions déjà accomplies : <b>${loyaux()}</b>.`),
+      choices: [{ k: '←', label: 'Retourner dans les ruelles', go: 'c4h' }] }; },
+  finGris: () => { const f = S.flags;
+    return { chapter: 'Fin', bg: 'pic', time: 'nuit', place: 'Pic Givrin · le sanctuaire', title: 'La Main grise',
+      enter: () => { carnetMark('fins', 'maingrise'); carnetMark('chap', 5); },
+      html: P('Tu tiens les cristaux pendant qu\'Ysolde joue la dernière note. Le Diapason chante, les cristaux s\'allument, et Artikodin pousse un long soupir avant de sombrer dans un sommeil sans fin.') +
+        SAY('Ysolde', '« Voilà. Plus rien ne passe sur cette mer sans qu\'on le décide. » Elle te tend le Diapason. « Garde-le. Désormais, tu es ma main droite. »') +
+        P('<b>Épilogue</b>') + '<ul>' + [
+          'La brume grise ne s\'est jamais levée. Chaque bateau qui entre dans la baie paie son passage aux Veilleurs, et c\'est toi qui fixes le prix.',
+          `Tu portes le manteau gris à galons d'argent. On baisse les yeux quand tu passes sur le port.${loyaux() >= 2 ? ' Ysolde ne prend plus aucune décision sans toi.' : ''}`,
+          f.MAEL_AMI ? 'Maël a quitté Aurelle sur le dernier bateau libre. Il ne t\'a pas dit au revoir.' : 'Maël porte lui aussi le manteau gris. Vous ne vous parlez plus que pour les ordres.',
+          'À Bruine-sur-Mer, Odile a fermé ses volets. Elle ne les a jamais rouverts.',
+          `${pk()} est toujours à tes côtés. Mais il ne regarde plus la mer.`
+        ].map(x => `<li>${x}</li>`).join('') + '</ul>' + P('Fin débloquée dans le carnet : <b>La Main grise</b>.'),
+      choices: [
+        { k: '↺', label: 'Revenir à l\'entrée de la grotte', go: S.cpAt || 'c51', if: () => !!S.cp, why: 'Pas de point de reprise' },
+        { k: '+', label: 'Recommencer une nouvelle partie', go: '__new' }
+      ] }; },
   noir: () => { const ret = S.noirRet || 'c4h', o = SC[ret](), ch = S.chapter, f = S.flags;
     return { chapter: o.chapter, bg: 'port', time: 'nuit', place: 'Une arrière-cour sans lanterne', title: 'Le receleur', enter: () => { f.NOIR_VU = true; },
       html: P('Trois coups secs, puis deux. La porte s\'entrouvre sur un homme maigre au visage creusé, qui vérifie la ruelle derrière toi avant de te laisser entrer.') +
@@ -2513,6 +2562,7 @@ Object.assign(SC, {
         { k: '3', label: f.ECHANGE_ERWAN ? 'Le ponton des pêcheurs' : 'Le ponton, où un pêcheur parle tout seul', go: 'c4ponton' },
         { k: '4', label: f.ORPHELIN || f.ORPHELIN_LAISSE ? 'La ruelle des enfants' : 'Une impasse d\'où viennent des chuchotements', go: 'c4enf' },
         f.GWELTAZ_DENONCE || f.GWELTAZ_AIDE || f.GWELTAZ_PARLE ? null : { k: '5', label: 'Une silhouette grise, sous un porche', go: 'c4porche' },
+        f.TRAITRE && !f.TRAHISON && !f.VGRIS4 ? { k: 'G', label: 'Un signe discret depuis un entrepôt (ton contact gris)', go: 'vgris4' } : null,
         noirChoice('c4h'),
         { k: '→', label: 'Retourner sur le port', go: 'c41' }
       ].filter(Boolean) }; },
@@ -2554,11 +2604,13 @@ Object.assign(SC, {
           SAY('Margot', '« La dernière fois, on l\'a vu sur les toits des entrepôts. C\'est là que nichent les Nosferalto, depuis que le phare est éteint. Moi, j\'ai le vertige. Et peur des chauves-souris. Et du noir. »') +
           (f.NOM_YSOLDE ? P('Tu repenses au Roucool messager du sentier, avec son tube scellé d\'un phare gris. Les Veilleurs, eux aussi, se servent des oiseaux.') : ''),
       choices: f.PLUME ? [
+        ...registre(f),
         f.ORPH_QUETE && !f.ORPH_SAUVE && !f.MIEL_DONNE && !f.LETTRE_LIVREE && !hasKey('lettreMai') ? { k: 'M', label: 'Demander du miel de lande pour le petit Pokémon de l\'impasse', go: 'c4poste', run: () => addKey('lettreMai'),
           res: [SAY('Margot', '« Pour la fièvre de brume ? Pauvre petit. J\'ai un pot, oui, mais il me reste le dernier de l\'hiver. Rends-moi d\'abord un service. »'), SAY('Margot', '« Cette lettre est pour Erwan, au ponton. De la part de Maïwenn. Plume ne vole pas au-dessus de l\'eau, et moi, le ponton me donne le mal de mer. Rapporte-moi sa réponse, et le miel est à toi. »')] } : null,
         f.LETTRE_LIVREE && !f.MIEL_DONNE ? { k: 'M', label: 'Rapporter la réponse d\'Erwan', go: 'c4poste', run: () => { f.MIEL_DONNE = true; addKey('miel'); },
           res: [P('Margot glisse le petit mot d\'Erwan dans une enveloppe neuve, avec un sourire en coin.'), SAY('Margot', '« Il a mis le temps, celui-là. Tiens, voilà le miel. Une cuillère matin et soir, et pas de bêtises. »')] } : null,
         back4] : [
+        ...registre(f),
         { k: 'A', label: 'Grimper sur les toits et affronter les Nosferalto', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.',
           run: () => startBattle({ wild: mkMon('Nosferalto', 10), bg: 'port', where: 'd\'une cheminée', onEnd: r => { if (r === 'win' || r === 'catch') { plumeLibre(false); go('__res'); return; }
             healAll(); S.res = { html: P('Les Nosferalto te chassent des toits à grands coups d\'ailes. Tu redescends par une gouttière, couvert de suie.') + SAY('Margot', '« Ça va ? Tu es tout noir ! Reviens quand tu veux, Plume tiendra bien un peu… j\'espère. »'), go: 'c4h' }; go('__res'); } }) },
@@ -2633,6 +2685,8 @@ Object.assign(SC, {
         { k: 'B', label: '« Parle-moi des Veilleurs, et je ne dirai rien. »', go: 'c4h', flag: 'GWELTAZ_PARLE', fx: { alerte: -1 },
           res: [SAY('Gweltaz', '« D\'accord. Mais vite. » Il baisse la voix. « Brask commande les cales. Il est dur, mais il n\'a jamais levé la main sur un prisonnier. On dit qu\'il a une fille, quelque part. Ysolde est au Pic, avec le Diapason. Elle ne descend plus. »'),
             SAY('Gweltaz', '« Et si tu montes au phare, passe par la jetée après minuit. Les gardes de nuit dorment debout. »'), P('<b>Alerte des Veilleurs −1.</b>')] },
+        f.VGRIS4 ? { k: 'G', label: 'Le livrer aux Veilleurs (mission, +300 P$)', go: 'c4h', run: () => { f.GWELTAZ_DENONCE = f.GWELTAZ_LIVRE = true; S.money += 300; toast('+300 P$'); fx({ rep: -2 }); },
+          res: [P('Tu siffles deux fois. Deux manteaux gris sortent de l\'ombre et encadrent Gweltaz. Il ne se débat même pas.'), SAY('Gweltaz', '« Toi aussi, alors. J\'aurais dû m\'en douter, à ta façon de regarder les bateaux. »'), P('Le contact te glisse une bourse : 300 P$. Une fenêtre se referme brusquement au-dessus de toi. Quelqu\'un a tout vu. <b>Réputation −2.</b>')] } : null,
         { k: 'C', label: 'Le dénoncer à la garde du port', go: 'c4h', flag: 'GWELTAZ_DENONCE', fx: { rep: 1, alerte: 1 },
           res: [P('Tu siffles les gardes du port. Gweltaz te regarde, sans même essayer de s\'enfuir. On l\'emmène.'), P('Les habitants qui ont vu la scène te saluent. Mais plus loin, sur le port, une lanterne grise se tourne lentement vers toi.'), P('<b>Réputation +1, Alerte des Veilleurs +1.</b>')] },
         back4
