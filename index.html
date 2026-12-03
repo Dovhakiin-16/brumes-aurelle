@@ -2161,7 +2161,7 @@ async function addXp(m, amount, say) {
     await play([{ log: `${mname(m)} monte au niveau ${m.lvl} !` }, { redraw: true }]);
     const mv = (SPECIES[m.sp].learn || {})[m.lvl];
     if (canLearn(m, mv)) { m.moves.push(mv); await play([{ log: `${mname(m)} apprend ${mv} !` }]); toast(`${mname(m)} apprend ${mv} !`); }
-    else if (m.want && m.want.includes(mv)) { await play([{ log: wantMsg(m, mv) }]); toast(wantMsg(m, mv)); }
+    else if (m.want && m.want.includes(mv)) await askLearn(m, mv);
   }
 }
 async function win() {
@@ -2200,6 +2200,21 @@ function canLearn(m, mv) {
   if (!mv || m.moves.includes(mv)) return false;
   if (m.moves.length >= 4) { m.want = m.want || []; if (!m.want.includes(mv)) m.want.push(mv); return false; }
   return true;
+}
+/* En combat : on demande tout de suite quelle attaque oublier. */
+function askLearn(m, mv) {
+  const a = $('#act'); if (!a || !B) { toast(wantMsg(m, mv)); return Promise.resolve(); }
+  return new Promise(res => {
+    const info = MOVES[mv];
+    a.innerHTML = `<div class="learn" style="margin:0"><b>${esc(mname(m))} veut apprendre ${esc(mv)}</b> <span class="tag t-${info.t}">${info.t}</span><small>${moveInfo(info)}</small><small>Quelle attaque oublier ?</small>
+      <span class="learn-b">${m.moves.map((n, j) => `<button class="btn" type="button" data-fg="${j}">${esc(n)}<small>${MOVES[n].p ? 'puiss. ' + MOVES[n].p : 'effet'}</small></button>`).join('')}<button class="btn" type="button" data-fg="-1">Ne pas l'apprendre</button></span></div>`;
+    a.querySelectorAll('[data-fg]').forEach(b => b.addEventListener('click', async () => {
+      const j = +b.dataset.fg; m.want = (m.want || []).filter(x => x !== mv);
+      if (j >= 0) { const old = m.moves[j]; m.moves[j] = mv; a.innerHTML = ''; await play([{ log: `1, 2, 3… Tada ! ${mname(m)} oublie ${old} et apprend ${mv} !` }]); }
+      else { a.innerHTML = ''; await play([{ log: `${mname(m)} n'apprend pas ${mv}.` }]); }
+      res();
+    }));
+  });
 }
 const wantMsg = (m, mv) => `${mname(m)} veut apprendre ${mv}, mais connaît déjà 4 attaques. Ouvre le Sac pour choisir.`;
 function levelUp(m) {
