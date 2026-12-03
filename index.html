@@ -1987,7 +1987,7 @@ function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v 
 /* Les dresseurs envoient de préférence un Pokémon avantagé contre le tien (le dernier, leur meilleur, reste pour la fin). */
 function bestVs(list, foeOf) {
   if (!foeOf || list.length < 2) return 0;
-  const n = list.length > 2 ? list.length - 1 : list.length;
+  const n = list.length - 1; /* le dernier (l'as du dresseur) sort toujours en dernier */
   let bi = 0, bv = -1;
   for (let i = 0; i < n; i++) { const v = Math.max(...typesOf(list[i].sp).map(t => eff(t, foeOf.sp))) / Math.max(0.5, Math.max(...typesOf(foeOf.sp).map(t => eff(t, list[i].sp)))); if (v > bv + 0.01) { bv = v; bi = i; } }
   return bi;
