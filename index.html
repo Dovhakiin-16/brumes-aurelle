@@ -2308,7 +2308,7 @@ async function addXp(m, amount, say) {
   while (m.xp >= xpNeed(m.lvl)) {
     m.xp -= xpNeed(m.lvl); m.lvl++; m.hp = Math.min(maxHp(m), m.hp + 2);
     await play([{ log: `${mname(m)} monte au niveau ${m.lvl} !` }, { redraw: true }]);
-    const mv = (SPECIES[m.sp].learn || {})[m.lvl];
+    const mv = learnAt(m, m.lvl);
     if (canLearn(m, mv)) { m.moves.push(mv); await play([{ log: `${mname(m)} apprend ${mv} !` }]); toast(`${mname(m)} apprend ${mv} !`); }
     else if (m.want && m.want.includes(mv)) await askLearn(m, mv);
   }
@@ -2506,10 +2506,10 @@ Object.assign(SC, {
               SAY('Pol', `« Il ne mange rien. On n'a que du pain. Tu as un Pokémon, toi… Tu sais ce qu'ils mangent, les ${sp} ? »`)),
       choices: f.ORPHELIN || f.ORPHELIN_LAISSE || mefiants ? [back4] : [
         { k: 'A', label: 'Lui donner une Baie Oran', go: 'c4h', if: () => hasItem('baie'), why: 'Il te faudrait une Baie Oran', flag: 'ORPHELIN', fx: { rep: 1 },
-          run: () => { useItem('baie'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; m.hp = maxHp(m); addMon(m); dexCatch(sp); },
+          run: () => { useItem('baie'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; if (sp === 'Bulbizarre') { m.moves = ['Charge', 'Rugissement', 'Fouet Lianes', 'Tranch\'Herbe'].filter(x => m.moves.includes(x) || x === 'Charge'); m.learnX = { 18: 'Vampigraine' }; } m.hp = maxHp(m); addMon(m); dexCatch(sp); },
           res: [P(`Le petit ${sp} renifle la baie, la grignote, puis la dévore. Il lève vers toi des yeux immenses.`), SAY('Soazig', '« Il t\'aime bien ! Prends-le avec toi. Nous, on ne peut pas le garder. Si nos parents le voient… »'), SAY('Pol', '« Mais tu reviendras nous le montrer, hein ? »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
         { k: 'B', label: 'Le soigner avec une Potion', go: 'c4h', if: () => hasItem('potion') || hasItem('superpotion'), why: 'Il te faudrait une Potion', flag: 'ORPHELIN', fx: { rep: 1 },
-          run: () => { useItem(hasItem('potion') ? 'potion' : 'superpotion'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; m.hp = maxHp(m); addMon(m); dexCatch(sp); },
+          run: () => { useItem(hasItem('potion') ? 'potion' : 'superpotion'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; if (sp === 'Bulbizarre') { m.moves = ['Charge', 'Rugissement', 'Fouet Lianes', 'Tranch\'Herbe'].filter(x => m.moves.includes(x) || x === 'Charge'); m.learnX = { 18: 'Vampigraine' }; } m.hp = maxHp(m); addMon(m); dexCatch(sp); },
           res: [P(`Tu vaporises doucement la Potion. Le petit ${sp} cesse de trembler et se blottit contre ${pk()}.`), SAY('Soazig', '« Regarde, ils sont copains ! Prends-le. Ici, il finirait par se faire attraper. »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
         { k: 'C', label: 'Leur expliquer comment s\'en occuper, et le leur laisser', go: 'c4h', flag: 'ORPHELIN_LAISSE', fx: { rep: 1, lien: 1 },
           res: [P(`Tu leur montres comment ${pk()} aime être gratté derrière l'oreille, ce qu'il mange, comment le garder au chaud. Ils t'écoutent comme si tu étais un professeur.`), SAY('Pol', '« On va s\'en occuper super bien. Promis. »')] },
@@ -2558,10 +2558,12 @@ function askLearn(m, mv) {
   });
 }
 const wantMsg = (m, mv) => `${mname(m)} veut apprendre ${mv}, mais connaît déjà 4 attaques. Ouvre le Sac pour choisir.`;
+/* Attaque apprise à un niveau : réglage propre au Pokémon (m.learnX) d'abord, sinon celui de l'espèce. */
+function learnAt(m, lvl) { return (m.learnX && m.learnX[lvl]) || (SPECIES[m.sp].learn || {})[lvl]; }
 function levelUp(m) {
   m.lvl++; if (m.hp > 0) m.hp = Math.min(maxHp(m), m.hp + 2);
   toast(`${mname(m)} monte au niveau ${m.lvl} !`);
-  const mv = (SPECIES[m.sp].learn || {})[m.lvl];
+  const mv = learnAt(m, m.lvl);
   if (canLearn(m, mv)) { m.moves.push(mv); toast(`${mname(m)} apprend ${mv} !`); }
   else if (m.want && m.want.includes(mv)) toast(wantMsg(m, mv));
 }
