@@ -89,7 +89,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter b { color: var(--ink); font-size: 20px; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
-.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; } .t-Électrik { color: #f4d03f; } .t-Ténèbres { color: #8a7a6a; }
+.t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; } .t-Électrik { color: #f4d03f; } .t-Ténèbres { color: #8a7a6a; } .t-Vol { color: #a8b8f0; } .t-Sol { color: #d0a860; } .t-Psy { color: #f07aa8; } .t-Combat { color: #d0603a; }
 .learn { display: block; margin: -4px 0 10px; font-size: 13px; padding: 8px; border: 1px solid var(--lamp); border-radius: 8px; } .learn small { display: block; } .learn-b { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .learn-b .btn { padding: 4px 8px; font-size: 11px; min-height: 0; }
 .eff { font-size: 10px; padding: 1px 5px; border-radius: 6px; margin-left: 4px; background: rgba(255,255,255,.08); white-space: nowrap; } .effp { color: #7fd08a; } .effm { color: #e0a060; } .eff0 { color: #e06257; }
 .acts { display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex: 0 0 auto; max-width: 40%; } .acts .btn, .acts .chip { padding: 4px 8px; font-size: 11px; min-height: 0; }
@@ -317,73 +317,73 @@ const MOVES = {
   'Hydrocanon': { c: 'spe', p: 75, t: 'Eau', a: 85 }, 'Tranch\'Herbe': { c: 'phy', p: 60, t: 'Plante', a: 95 }, 'Écras\'Face': { c: 'phy', p: 40, t: 'Normal', a: 100 }
 };
 const SPECIES = {
-  'Bulbizarre': { type: 'Plante', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine' }, spr: { t: 'bulbi' } },
-  'Salamèche': { type: 'Feu', talent: 'Sa flamme éclaire la brume.', moves: ['Griffe', 'Rugissement', 'Flammèche'], learn: { 7: 'Crocs Feu' }, spr: { t: 'sala' } },
-  'Carapuce': { type: 'Eau', talent: 'Nage et sent les marées.', moves: ['Charge', 'Mimi-Queue', 'Pistolet à O'], learn: { 7: 'Morsure' }, spr: { t: 'cara' } },
-  'Roucool': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Tornade'], spr: { t: 'bird', pal: { B: '#a07a52', c: '#e9d3a5' } } },
+  'Bulbizarre': { type: 'Plante', type2: 'Poison', talent: 'Sent les plantes et calme les Pokémon.', moves: ['Charge', 'Rugissement', 'Fouet Lianes'], learn: { 7: 'Vampigraine', 8: 'Tranch\'Herbe' }, spr: { t: 'bulbi' } },
+  'Salamèche': { type: 'Feu', talent: 'Sa flamme éclaire la brume.', moves: ['Griffe', 'Rugissement', 'Flammèche'], learn: { 7: 'Crocs Feu', 14: 'Lance-Flammes' }, spr: { t: 'sala' } },
+  'Carapuce': { type: 'Eau', talent: 'Nage et sent les marées.', moves: ['Charge', 'Mimi-Queue', 'Pistolet à O'], learn: { 7: 'Morsure', 20: 'Hydrocanon' }, spr: { t: 'cara' } },
+  'Roucool': { type: 'Normal', type2: 'Vol', moves: ['Charge', 'Jet de Sable', 'Tornade'], spr: { t: 'bird', pal: { B: '#a07a52', c: '#e9d3a5' } } },
   'Rattata': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Morsure'], spr: { t: 'quad', pal: { B: '#8e6cb0', c: '#f0e2c0' } } },
-  'Nidoran♀': { type: 'Poison', moves: ['Griffe', 'Rugissement', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#86a9d6', c: '#e06257' } } },
+  'Nidoran♀': { type: 'Poison', moves: ['Griffe', 'Rugissement', 'Dard-Venin'], learn: { 18: 'Morsure' }, spr: { t: 'quad', pal: { B: '#86a9d6', c: '#e06257' } } },
   'Nidoran♂': { type: 'Poison', moves: ['Charge', 'Groz\'Yeux', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#c487c9', c: '#e06257' } } },
-  'Kokiyas': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'shell', pal: { B: '#8a6fc0', c: '#f0e2c0' } } },
+  'Kokiyas': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], learn: { 24: 'Laser Glace', 29: 'Hydrocanon' }, spr: { t: 'shell', pal: { B: '#8a6fc0', c: '#f0e2c0' } } },
   'Krabby': { type: 'Eau', moves: ['Griffe', 'Groz\'Yeux', 'Écume'], spr: { t: 'crab', pal: { B: '#e0733f', c: '#f4d58a' } } },
-  'Caninos': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4d58a' } } },
+  'Caninos': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], learn: { 14: 'Crocs Feu', 24: 'Lance-Flammes' }, spr: { t: 'quad', pal: { B: '#e8873a', c: '#f4d58a' } } },
   'Miaouss': { type: 'Normal', moves: ['Griffe', 'Rugissement', 'Morsure'], spr: { t: 'quad', pal: { B: '#efe1b8', c: '#f0b54d' } } },
-  'Fantominus': { type: 'Spectre', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#3b2b5a', c: '#b98ad6' } } },
-  'Herbizarre': { type: 'Plante', moves: ['Charge', 'Rugissement', 'Fouet Lianes', 'Vampigraine'], learn: { 16: 'Tranch\'Herbe' }, spr: { t: 'herbi', pal: { b: '#4f9c8e', G: '#e07aa0', g: '#2e6b3a', r: '#8a2a2a' } } },
+  'Fantominus': { type: 'Spectre', type2: 'Poison', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost', pal: { B: '#3b2b5a', c: '#b98ad6' } } },
+  'Herbizarre': { type: 'Plante', type2: 'Poison', moves: ['Charge', 'Rugissement', 'Fouet Lianes', 'Vampigraine'], learn: { 16: 'Tranch\'Herbe' }, spr: { t: 'herbi', pal: { b: '#4f9c8e', G: '#e07aa0', g: '#2e6b3a', r: '#8a2a2a' } } },
   'Reptincel': { type: 'Feu', moves: ['Griffe', 'Rugissement', 'Flammèche', 'Crocs Feu'], learn: { 16: 'Lance-Flammes' }, spr: { t: 'rept', pal: { o: '#c2412c', r: '#7a2418' } } },
   'Carabaffe': { type: 'Eau', moves: ['Charge', 'Mimi-Queue', 'Pistolet à O', 'Morsure'], learn: { 16: 'Hydrocanon' }, spr: { t: 'carab', pal: { b: '#4a74c9', r: '#c0504d' } } },
-  'Roucoups': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Tornade'], spr: { t: 'bird2', pal: { B: '#8a5f3a', c: '#e9d3a5', y: '#e06257' } } },
+  'Roucoups': { type: 'Normal', type2: 'Vol', moves: ['Charge', 'Jet de Sable', 'Tornade'], spr: { t: 'bird2', pal: { B: '#8a5f3a', c: '#e9d3a5', y: '#e06257' } } },
   'Rattatac': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Morsure'], spr: { t: 'quad', pal: { B: '#b08a5a', c: '#f0e2c0' } } },
-  'Nidorina': { type: 'Poison', moves: ['Griffe', 'Rugissement', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#6f93c9', c: '#e06257' } } },
+  'Nidorina': { type: 'Poison', moves: ['Griffe', 'Rugissement', 'Dard-Venin'], learn: { 22: 'Morsure' }, spr: { t: 'quad', pal: { B: '#6f93c9', c: '#e06257' } } },
   'Nidorino': { type: 'Poison', moves: ['Charge', 'Groz\'Yeux', 'Dard-Venin'], spr: { t: 'quad', pal: { B: '#b06fb8', c: '#e06257' } } },
-  'Nosferalto': { type: 'Poison', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bat2', pal: { B: '#3e4f96', c: '#8a2a4a' } } },
-  'Spectrum': { type: 'Spectre', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost2', pal: { B: '#4a2f72', c: '#d0a0f0' } } },
-  'Ectoplasma': { type: 'Spectre', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ecto', pal: { B: '#5a3a8a', r: '#e06257' } } },
-  'Crustabri': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'shell2', pal: { B: '#5a4a8a', c: '#d0d0e0' } } },
-  'Tartard': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'frog2', pal: { B: '#3b63b0', c: '#f2f2f2' } } },
+  'Nosferalto': { type: 'Poison', type2: 'Vol', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bat2', pal: { B: '#3e4f96', c: '#8a2a4a' } } },
+  'Spectrum': { type: 'Spectre', type2: 'Poison', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ghost2', pal: { B: '#4a2f72', c: '#d0a0f0' } } },
+  'Ectoplasma': { type: 'Spectre', type2: 'Poison', moves: ['Léchouille', 'Hypnose', 'Ombre Nocturne'], spr: { t: 'ecto', pal: { B: '#5a3a8a', r: '#e06257' } } },
+  'Crustabri': { type: 'Eau', type2: 'Glace', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'shell2', pal: { B: '#5a4a8a', c: '#d0d0e0' } } },
+  'Tartard': { type: 'Eau', type2: 'Combat', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'frog2', pal: { B: '#3b63b0', c: '#f2f2f2' } } },
   'Arcanin': { type: 'Feu', moves: ['Morsure', 'Rugissement', 'Flammèche'], spr: { t: 'dog2', pal: { B: '#e07a2a', c: '#f4e0a0', r: '#7a2418' } } },
-  'Têtarte': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], spr: { t: 'poli', pal: { B: '#4f7fc9', c: '#f2f2f2' } } },
-  'Florizarre': { type: 'Plante', moves: ['Charge', 'Fouet Lianes', 'Vampigraine', 'Tranch\'Herbe'], spr: { t: 'flori', pal: { b: '#3e8a7a', G: '#e06257', g: '#2e6b3a', r: '#8a2a2a' } } },
-  'Dracaufeu': { type: 'Feu', moves: ['Griffe', 'Flammèche', 'Crocs Feu', 'Lance-Flammes'], spr: { t: 'draca', pal: { o: '#e0602c', y: '#f4d58a', c: '#2f8a8a', r: '#7a2418' } } },
+  'Têtarte': { type: 'Eau', moves: ['Pistolet à O', 'Mimi-Queue', 'Écume'], learn: { 19: 'Plaquage', 29: 'Hydrocanon' }, spr: { t: 'poli', pal: { B: '#4f7fc9', c: '#f2f2f2' } } },
+  'Florizarre': { type: 'Plante', type2: 'Poison', moves: ['Charge', 'Fouet Lianes', 'Vampigraine', 'Tranch\'Herbe'], spr: { t: 'flori', pal: { b: '#3e8a7a', G: '#e06257', g: '#2e6b3a', r: '#8a2a2a' } } },
+  'Dracaufeu': { type: 'Feu', type2: 'Vol', moves: ['Griffe', 'Flammèche', 'Crocs Feu', 'Lance-Flammes'], spr: { t: 'draca', pal: { o: '#e0602c', y: '#f4d58a', c: '#2f8a8a', r: '#7a2418' } } },
   'Tortank': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Morsure', 'Hydrocanon'], spr: { t: 'tort', pal: { b: '#2f5aa8', c: '#9aa4ae' } } },
   'Ronflex': { type: 'Normal', moves: ['Plaquage', 'Repos', 'Morsure'], spr: { t: 'poli', pal: { B: '#2e4a5a', c: '#efe1b8' } } },
-  'Lokhlass': { type: 'Glace', moves: ['Laser Glace', 'Hydrocanon', 'Hypnose'], spr: { t: 'shell', pal: { B: '#4f8fd0', c: '#e9e4dc' } } },
-  'Dracolosse': { type: 'Dragon', moves: ['Draco-Rage', 'Plaquage', 'Lance-Flammes'], spr: { t: 'drago', pal: { B: '#e8a03a', c: '#f4d58a', y: '#3b8a6a' } } },
-  'Rafflesia': { type: 'Plante', moves: ['Tranch\'Herbe', 'Dard-Venin', 'Vampigraine'], spr: { t: 'raff', pal: { G: '#c0504d', y: '#f4d58a', c: '#5a2a2a', g: '#2e6b3a', b: '#5a4a8a' } } },
+  'Lokhlass': { type: 'Glace', type2: 'Eau', moves: ['Laser Glace', 'Hydrocanon', 'Hypnose'], learn: { 24: 'Plaquage' }, spr: { t: 'shell', pal: { B: '#4f8fd0', c: '#e9e4dc' } } },
+  'Dracolosse': { type: 'Dragon', type2: 'Vol', moves: ['Draco-Rage', 'Plaquage', 'Lance-Flammes'], spr: { t: 'drago', pal: { B: '#e8a03a', c: '#f4d58a', y: '#3b8a6a' } } },
+  'Rafflesia': { type: 'Plante', type2: 'Poison', moves: ['Tranch\'Herbe', 'Dard-Venin', 'Vampigraine'], spr: { t: 'raff', pal: { G: '#c0504d', y: '#f4d58a', c: '#5a2a2a', g: '#2e6b3a', b: '#5a4a8a' } } },
   'Minidraco': { type: 'Dragon', moves: ['Charge', 'Mimi-Queue', 'Draco-Rage'], spr: { t: 'quad', pal: { B: '#5a7fd0', c: '#f2f2f2' } } },
-  'Tentacool': { type: 'Eau', moves: ['Dard-Venin', 'Pistolet à O', 'Écume'], spr: { t: 'ghost', pal: { B: '#4f9fd0', c: '#c0504d' } } },
+  'Tentacool': { type: 'Eau', type2: 'Poison', moves: ['Dard-Venin', 'Pistolet à O', 'Écume'], learn: { 29: 'Hydrocanon' }, spr: { t: 'ghost', pal: { B: '#4f9fd0', c: '#c0504d' } } },
   'Évoli': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Morsure'], spr: { t: 'quad', pal: { B: '#a8683a', c: '#efe1b8' } } },
-  'Tauros': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Plaquage'], spr: { t: 'quad', pal: { B: '#8a5a30', c: '#3a2a20' } } },
-  'Pyroli': { type: 'Feu', evoMv: ['Lance-Flammes'], moves: ['Charge', 'Flammèche', 'Morsure', 'Lance-Flammes'], spr: { t: 'eevee2', pal: { B: '#e8873a', c: '#f4e0a0', r: '#7a2418' } } },
+  'Tauros': { type: 'Normal', moves: ['Charge', 'Mimi-Queue', 'Plaquage'], learn: { 24: 'Repos' }, spr: { t: 'quad', pal: { B: '#8a5a30', c: '#3a2a20' } } },
+  'Pyroli': { type: 'Feu', evoMv: ['Lance-Flammes'], moves: ['Charge', 'Flammèche', 'Morsure', 'Lance-Flammes'], learn: { 18: 'Crocs Feu' }, spr: { t: 'eevee2', pal: { B: '#e8873a', c: '#f4e0a0', r: '#7a2418' } } },
   'Aquali': { type: 'Eau', evoMv: ['Hydrocanon'], moves: ['Charge', 'Pistolet à O', 'Morsure', 'Hydrocanon'], spr: { t: 'aqua', pal: { B: '#4f8fd0', c: '#e9e4dc' } } },
   'Voltali': { type: 'Électrik', evoMv: ['Tonnerre'], moves: ['Charge', 'Éclair', 'Morsure', 'Tonnerre'], spr: { t: 'volt', pal: { B: '#f4d03f', c: '#f2f2f2', r: '#a07a20' } } },
-  'Roucarnage': { type: 'Normal', moves: ['Charge', 'Jet de Sable', 'Tornade', 'Plaquage'], spr: { t: 'bird2', pal: { B: '#7a4f2a', c: '#e9d3a5', y: '#f0b54d' } } },
-  'Nidoqueen': { type: 'Poison', moves: ['Griffe', 'Dard-Venin', 'Plaquage', 'Morsure'], spr: { t: 'nidoB', pal: { B: '#4f7fb0', c: '#e9d3a5' } } },
-  'Nidoking': { type: 'Poison', moves: ['Charge', 'Dard-Venin', 'Plaquage', 'Jet-Pierres'], spr: { t: 'nidoB', pal: { B: '#8a4f9a', c: '#c9a0d6' } } },
+  'Roucarnage': { type: 'Normal', type2: 'Vol', moves: ['Charge', 'Jet de Sable', 'Tornade', 'Plaquage'], spr: { t: 'bird2', pal: { B: '#7a4f2a', c: '#e9d3a5', y: '#f0b54d' } } },
+  'Nidoqueen': { type: 'Poison', type2: 'Sol', moves: ['Griffe', 'Dard-Venin', 'Plaquage', 'Morsure'], spr: { t: 'nidoB', pal: { B: '#4f7fb0', c: '#e9d3a5' } } },
+  'Nidoking': { type: 'Poison', type2: 'Sol', moves: ['Charge', 'Dard-Venin', 'Plaquage', 'Jet-Pierres'], spr: { t: 'nidoB', pal: { B: '#8a4f9a', c: '#c9a0d6' } } },
   'Krabboss': { type: 'Eau', moves: ['Griffe', 'Écume', 'Groz\'Yeux', 'Hydrocanon'], spr: { t: 'crab2', pal: { B: '#c0412c', c: '#f4d58a' } } },
   'Persian': { type: 'Normal', moves: ['Griffe', 'Morsure', 'Plaquage'], spr: { t: 'dog2', pal: { B: '#f0e2c0', c: '#e8d098', r: '#e06257' } } },
-  'Grolem': { type: 'Roche', moves: ['Charge', 'Jet-Pierres', 'Plaquage'], spr: { t: 'golem', pal: { B: '#8a7a62', c: '#6f6450', r: '#5a4a3a' } } },
-  'Lamantine': { type: 'Glace', moves: ['Charge', 'Poudreuse', 'Laser Glace', 'Pistolet à O'], spr: { t: 'seal2', pal: { B: '#f2f2f2', c: '#d8e8f0', r: '#e06257' } } },
-  'Tentacruel': { type: 'Eau', moves: ['Dard-Venin', 'Écume', 'Hydrocanon'], spr: { t: 'jelly2', pal: { B: '#3f7fc0', c: '#e06257' } } },
+  'Grolem': { type: 'Roche', type2: 'Sol', moves: ['Charge', 'Jet-Pierres', 'Plaquage'], spr: { t: 'golem', pal: { B: '#8a7a62', c: '#6f6450', r: '#5a4a3a' } } },
+  'Lamantine': { type: 'Glace', type2: 'Eau', moves: ['Charge', 'Poudreuse', 'Laser Glace', 'Pistolet à O'], learn: { 13: 'Repos' }, spr: { t: 'seal2', pal: { B: '#f2f2f2', c: '#d8e8f0', r: '#e06257' } } },
+  'Tentacruel': { type: 'Eau', type2: 'Poison', moves: ['Dard-Venin', 'Écume', 'Hydrocanon'], spr: { t: 'jelly2', pal: { B: '#3f7fc0', c: '#e06257' } } },
   'Draco': { type: 'Dragon', moves: ['Charge', 'Mimi-Queue', 'Draco-Rage', 'Plaquage'], spr: { t: 'serp', pal: { B: '#7aa8f0', c: '#f2f2f2' } } },
-  'Racaillou': { type: 'Roche', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock', pal: { B: '#9a8a72', c: '#b8a890' } } },
-  'Otaria': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Poudreuse'], spr: { t: 'poli', pal: { B: '#e9eef2', c: '#a8c8d8' } } },
-  'Lippoutou': { type: 'Glace', moves: ['Écras\'Face', 'Hypnose', 'Poudreuse'], spr: { t: 'ghost', pal: { B: '#c0504d', c: '#f4d58a' } } },
-  'Akwakwak': { type: 'Eau', moves: ['Griffe', 'Pistolet à O', 'Écume', 'Groz\'Yeux'], spr: { t: 'bird', pal: { B: '#3b63b0', c: '#e9d36b', y: '#e0733f' } } },
-  'Artikodin': { type: 'Glace', moves: ['Poudreuse', 'Tornade'], spr: { t: 'bird', pal: { B: '#7cc4e8', c: '#d8f0fa', y: '#3b63b0' } } },
-  'Stari': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], spr: { t: 'star', pal: { B: '#c9a35a', r: '#e06257' } } },
-  'Staross': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O', 'Écume'], spr: { t: 'star2', pal: { B: '#8a6fc0', c: '#6a4fa0', r: '#e06257' } } },
-  'Gravalanch': { type: 'Roche', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock2', pal: { B: '#8a7a62', c: '#b0a088', r: '#5a4a3a' } } },
-  'Nosferapti': { type: 'Poison', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#5b6fb0', c: '#b98ad6', y: '#5b6fb0' } } }
+  'Racaillou': { type: 'Roche', type2: 'Sol', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock', pal: { B: '#9a8a72', c: '#b8a890' } } },
+  'Otaria': { type: 'Eau', moves: ['Charge', 'Pistolet à O', 'Poudreuse'], learn: { 13: 'Repos', 28: 'Laser Glace' }, spr: { t: 'poli', pal: { B: '#e9eef2', c: '#a8c8d8' } } },
+  'Lippoutou': { type: 'Glace', type2: 'Psy', moves: ['Écras\'Face', 'Hypnose', 'Poudreuse'], spr: { t: 'ghost', pal: { B: '#c0504d', c: '#f4d58a' } } },
+  'Akwakwak': { type: 'Eau', moves: ['Griffe', 'Pistolet à O', 'Écume', 'Groz\'Yeux'], learn: { 24: 'Hydrocanon' }, spr: { t: 'bird', pal: { B: '#3b63b0', c: '#e9d36b', y: '#e0733f' } } },
+  'Artikodin': { type: 'Glace', type2: 'Vol', moves: ['Poudreuse', 'Tornade'], learn: { 27: 'Laser Glace' }, spr: { t: 'bird', pal: { B: '#7cc4e8', c: '#d8f0fa', y: '#3b63b0' } } },
+  'Stari': { type: 'Eau', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O'], learn: { 34: 'Hydrocanon' }, spr: { t: 'star', pal: { B: '#c9a35a', r: '#e06257' } } },
+  'Staross': { type: 'Eau', type2: 'Psy', moves: ['Charge', 'Groz\'Yeux', 'Pistolet à O', 'Écume'], spr: { t: 'star2', pal: { B: '#8a6fc0', c: '#6a4fa0', r: '#e06257' } } },
+  'Gravalanch': { type: 'Roche', type2: 'Sol', moves: ['Charge', 'Jet de Sable', 'Jet-Pierres'], spr: { t: 'rock2', pal: { B: '#8a7a62', c: '#b0a088', r: '#5a4a3a' } } },
+  'Nosferapti': { type: 'Poison', type2: 'Vol', moves: ['Morsure', 'Jet de Sable', 'Dard-Venin'], spr: { t: 'bird', pal: { B: '#5b6fb0', c: '#b98ad6', y: '#5b6fb0' } } }
 };
 /* Stats de base : Attaque, Défense, Atq. Spé., Déf. Spé., Vitesse (inspirées des jeux) */
 const BASE = {
   'Bulbizarre': [49, 49, 65, 65, 45], 'Salamèche': [52, 43, 60, 50, 65], 'Carapuce': [48, 65, 50, 64, 43],
   'Roucool': [45, 40, 35, 35, 56], 'Rattata': [56, 35, 25, 35, 72], 'Nidoran♀': [47, 52, 40, 40, 41], 'Nidoran♂': [57, 40, 40, 40, 50],
-  'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [95, 80, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 90, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
+  'Kokiyas': [65, 100, 45, 25, 40], 'Krabby': [105, 90, 25, 25, 50], 'Caninos': [70, 45, 70, 50, 60], 'Miaouss': [45, 35, 40, 40, 90], 'Nosferapti': [45, 35, 30, 40, 55], 'Fantominus': [35, 30, 100, 35, 80], 'Têtarte': [65, 65, 50, 50, 90],
   'Herbizarre': [62, 63, 80, 80, 60], 'Reptincel': [64, 58, 80, 65, 80], 'Carabaffe': [63, 80, 65, 80, 58], 'Roucoups': [60, 55, 50, 50, 71], 'Rattatac': [81, 60, 50, 70, 97],
   'Nidorina': [62, 67, 55, 55, 56], 'Nidorino': [72, 57, 55, 55, 65], 'Nosferalto': [80, 70, 65, 75, 90], 'Spectrum': [50, 45, 115, 55, 95], 'Ectoplasma': [65, 60, 130, 75, 110],
-  'Crustabri': [95, 150, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [90, 95, 45, 45, 35], 'Racaillou': [80, 100, 30, 30, 20], 'Pyroli': [130, 60, 95, 110, 65], 'Aquali': [65, 60, 110, 95, 65], 'Voltali': [65, 60, 110, 95, 130], 'Roucarnage': [80, 75, 70, 70, 101],
+  'Crustabri': [95, 180, 85, 45, 70], 'Stari': [45, 55, 70, 55, 85], 'Staross': [75, 85, 100, 85, 115], 'Gravalanch': [95, 115, 45, 45, 35], 'Racaillou': [80, 100, 30, 30, 20], 'Pyroli': [130, 60, 95, 110, 65], 'Aquali': [65, 60, 110, 95, 65], 'Voltali': [65, 60, 110, 95, 130], 'Roucarnage': [80, 75, 70, 70, 101],
   'Nidoqueen': [92, 87, 75, 85, 76], 'Nidoking': [102, 77, 85, 75, 85], 'Krabboss': [130, 115, 50, 50, 75], 'Persian': [70, 60, 65, 65, 115], 'Grolem': [120, 130, 55, 65, 45], 'Lamantine': [70, 80, 70, 95, 70],
   'Tentacruel': [70, 65, 80, 120, 100], 'Draco': [84, 65, 70, 70, 70], 'Florizarre': [82, 83, 100, 100, 80], 'Dracaufeu': [84, 78, 109, 85, 100], 'Tortank': [83, 100, 85, 105, 78], 'Ronflex': [110, 65, 65, 110, 30], 'Lokhlass': [85, 80, 85, 95, 60],
   'Dracolosse': [134, 95, 100, 100, 80], 'Rafflesia': [80, 85, 110, 90, 50], 'Minidraco': [64, 45, 50, 50, 50], 'Tentacool': [40, 35, 50, 100, 70], 'Évoli': [55, 50, 45, 65, 55], 'Tauros': [100, 95, 40, 70, 110], 'Otaria': [45, 55, 45, 70, 45], 'Lippoutou': [50, 35, 115, 95, 95], 'Akwakwak': [82, 78, 95, 80, 85], 'Artikodin': [85, 100, 95, 125, 85], 'Tartard': [95, 95, 70, 90, 70], 'Arcanin': [110, 80, 100, 80, 95]
@@ -419,19 +419,19 @@ const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce'
 const CHART = {
   Normal: { nve: ['Roche'], imm: ['Spectre'] },
   Feu: { se: ['Plante', 'Glace'], nve: ['Feu', 'Eau', 'Roche', 'Dragon'] },
-  Eau: { se: ['Feu', 'Roche'], nve: ['Eau', 'Plante', 'Dragon'] },
-  Plante: { se: ['Eau', 'Roche'], nve: ['Feu', 'Plante', 'Poison', 'Dragon'] },
-  Électrik: { se: ['Eau'], nve: ['Électrik', 'Plante', 'Dragon'] },
-  Glace: { se: ['Plante', 'Dragon'], nve: ['Feu', 'Eau', 'Glace'] },
-  Poison: { se: ['Plante'], nve: ['Poison', 'Roche', 'Spectre'] },
-  Roche: { se: ['Feu', 'Glace'] },
-  Spectre: { se: ['Spectre'], nve: ['Ténèbres'], imm: ['Normal'] },
+  Eau: { se: ['Feu', 'Roche', 'Sol'], nve: ['Eau', 'Plante', 'Dragon'] },
+  Plante: { se: ['Eau', 'Roche', 'Sol'], nve: ['Feu', 'Plante', 'Poison', 'Dragon', 'Vol'] },
+  Électrik: { se: ['Eau', 'Vol'], nve: ['Électrik', 'Plante', 'Dragon'], imm: ['Sol'] },
+  Glace: { se: ['Plante', 'Dragon', 'Vol', 'Sol'], nve: ['Feu', 'Eau', 'Glace'] },
+  Poison: { se: ['Plante'], nve: ['Poison', 'Roche', 'Spectre', 'Sol'] },
+  Roche: { se: ['Feu', 'Glace', 'Vol'], nve: ['Sol', 'Combat'] },
+  Spectre: { se: ['Spectre', 'Psy'], nve: ['Ténèbres'], imm: ['Normal'] },
   Dragon: { se: ['Dragon'] },
-  Ténèbres: { se: ['Spectre'], nve: ['Ténèbres'] }
+  Ténèbres: { se: ['Spectre', 'Psy'], nve: ['Ténèbres', 'Combat'] }
 };
 const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 6;
-function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
+function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); if (m.moves.length > 4) m.moves = m.moves.slice(-4); m.hp = maxHp(m); return m; }
 const mname = m => m.nick || m.sp;
 /* Ajoute un Pokémon capturé : dans l'équipe s'il reste de la place, sinon au PC. */
 function addMon(m) { if (S.party.length < 6) { S.party.push(m); return true; } (S.pc = S.pc || []).push(m); toast(`Équipe complète : ${m.sp} est envoyé au PC.`); return false; }
@@ -1829,9 +1829,9 @@ function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v 
 /* Les dresseurs envoient de préférence un Pokémon avantagé contre le tien (le dernier, leur meilleur, reste pour la fin). */
 function bestVs(list, foeOf) {
   if (!foeOf || list.length < 2) return 0;
-  const pt = SPECIES[foeOf.sp].type, n = list.length > 2 ? list.length - 1 : list.length;
+  const n = list.length > 2 ? list.length - 1 : list.length;
   let bi = 0, bv = -1;
-  for (let i = 0; i < n; i++) { const t = SPECIES[list[i].sp].type, v = mult(t, pt) / Math.max(0.5, mult(pt, t)); if (v > bv + 0.01) { bv = v; bi = i; } }
+  for (let i = 0; i < n; i++) { const v = Math.max(...typesOf(list[i].sp).map(t => eff(t, foeOf.sp))) / Math.max(0.5, Math.max(...typesOf(foeOf.sp).map(t => eff(t, list[i].sp)))); if (v > bv + 0.01) { bv = v; bi = i; } }
   return bi;
 }
 function startBattle(o) {
@@ -1936,6 +1936,9 @@ const TRAINERS = {
     end: r => { S.flags.FANTOS_GAGNE = r === 'win'; if (r !== 'win') { halfHp(); fx({ brume: 1 }); } go('c34b'); } }
 };
 const me = () => S.party[S.active];
+const typeTags = sp => typesOf(sp).map(t => `<span class="tag t-${t}">${t}</span>`).join(' ');
+const typesOf = sp => SPECIES[sp].type2 ? [SPECIES[sp].type, SPECIES[sp].type2] : [SPECIES[sp].type];
+const eff = (t, sp) => typesOf(sp).reduce((a, x) => a * mult(t, x), 1);
 const mult = (t, d) => { const c = CHART[t] || {}; return (c.imm || []).includes(d) ? 0 : (c.se || []).includes(d) ? 1.5 : (c.nve || []).includes(d) ? 0.67 : 1; };
 const unit = id => id === 'me' ? { id: 'me', m: me(), st: B.st.me } : id === 'al' ? B.ally : B.foes[+id.slice(1)];
 const up = u => !!u && u.m.hp > 0;
@@ -1949,7 +1952,7 @@ function attack(aU, dU, mvName) {
   if (m.fx === 'rest') { a.hp = maxHp(a); a.status = 'slp'; a.sleep = 2; out.push({ log: `${mname(a)} s'endort et récupère tous ses PV !` }, { hit: aU.id, heal: true }, { redraw: true }); return out; }
   if (m.fx === 'slp') { if (d.status) out.push({ log: 'Mais cela échoue…' }); else { d.status = 'slp'; d.sleep = 1 + Math.floor(Math.random() * 3); out.push({ log: `${mname(d)} s'endort !` }, { redraw: true }); } return out; }
   if (m.fx === 'seed') {
-    if (SPECIES[d.sp].type === 'Plante') out.push({ log: `Ça n'affecte pas ${mname(d)}…` });
+    if (typesOf(d.sp).includes('Plante')) out.push({ log: `Ça n'affecte pas ${mname(d)}…` });
     else if (B.seeds.some(x => x.m === d)) out.push({ log: `${mname(d)} est déjà infecté.` });
     else { B.seeds.push({ m: d, by: aU.id }); out.push({ log: `Une graine est plantée sur ${mname(d)} !` }); }
     return out;
@@ -1958,15 +1961,15 @@ function attack(aU, dU, mvName) {
   if (m.fx === 'atk') { dSt.atk = Math.max(0.67, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'def') { dSt.def = Math.max(0.67, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
   /* Immunités : Normal ne touche pas Spectre, Spectre ne touche pas Normal. */
-  if (mult(m.t, SPECIES[d.sp].type) === 0) { out.push({ log: `Ça n'affecte pas ${mname(d)}… L'attaque passe à travers lui.` }); return out; }
-  const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
+  if (eff(m.t, d.sp) === 0) { out.push({ log: `Ça n'affecte pas ${mname(d)}… L'attaque passe à travers lui.` }); return out; }
+  const stab = typesOf(a.sp).includes(m.t) ? 1.5 : 1, mu = eff(m.t, d.sp), crit = Math.random() < 1 / 12 ? 1.5 : 1;
   const phy = m.c === 'phy', sr = clamp((pow(a, phy ? 0 : 2) + 50) / (pow(d, phy ? 1 : 3) + 50), 0.7, 1.4);
   let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * sr * (aSt.atk / dSt.def) * (phy && a.status === 'brl' ? 0.5 : 1) * (0.85 + Math.random() * 0.15) * crit));
   if (dU.id === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dU.id }, { log: `${mname(d)} tient bon pour toi !` }); }
   else { d.hp = Math.max(0, d.hp - dmg); out.push({ hit: dU.id, t: m.t, crit: crit > 1, sup: mu > 1 }); }
   if (crit > 1) out.push({ log: 'Coup critique !' });
   if (mu > 1) out.push({ log: 'C\'est super efficace !' }); else if (mu < 1) out.push({ log: 'Ce n\'est pas très efficace…' });
-  if (m.st && d.hp > 0 && !d.status && Math.random() < m.st.p && !(m.st.s === 'psn' && SPECIES[d.sp].type === 'Poison') && !(m.st.s === 'brl' && SPECIES[d.sp].type === 'Feu')) { d.status = m.st.s; out.push({ log: `${mname(d)} est ${STATUS[m.st.s].n} !` }, { redraw: true }); }
+  if (m.st && d.hp > 0 && !d.status && Math.random() < m.st.p && !(m.st.s === 'psn' && typesOf(d.sp).includes('Poison')) && !(m.st.s === 'brl' && typesOf(d.sp).includes('Feu'))) { d.status = m.st.s; out.push({ log: `${mname(d)} est ${STATUS[m.st.s].n} !` }, { redraw: true }); }
   if (m.drain) { const h = Math.max(1, Math.floor(dmg / 2)); a.hp = Math.min(maxHp(a), a.hp + h); out.push({ hit: aU.id, heal: true }, { log: `${mname(a)} récupère ${h} PV.` }); }
   if (B.duo && d.hp <= 0 && dU.id !== 'me') out.push({ log: dU.id === 'al' ? `${mname(d)}, le Pokémon de ${B.ally.name}, est K.O. !` : `${label(dU)} est K.O. !` });
   return out;
@@ -1987,13 +1990,13 @@ function allyTurn(u) {
   const foes = foeAlive(); if (!foes.length) return [];
   if (Math.random() > (u.loyal || 1)) return [{ log: `${u.name} hésite… ${mname(u.m)} ne bouge pas.` }];
   const t = foes[Math.floor(Math.random() * foes.length)];
-  const score = n => { const m = MOVES[n]; if (!m.p) return 0; return m.p * (m.t === SPECIES[u.m.sp].type ? 1.5 : 1) * mult(m.t, SPECIES[t.m.sp].type) * (m.a || 100) / 100; };
+  const score = n => { const m = MOVES[n]; if (!m.p) return 0; return m.p * (typesOf(u.m.sp).includes(m.t) ? 1.5 : 1) * eff(m.t, t.m.sp) * (m.a || 100) / 100; };
   const best = u.m.moves.slice().sort((x, y) => score(y) - score(x))[0];
   return attack(u, t, best);
 }
 function fighterHTML(u, who) {
   const m = u.m, side = u.id === 'me' || u.id === 'al' ? 'me' : 'foe', pct = Math.round(100 * m.hp / maxHp(m)), cls = pct < 25 ? 'low' : pct < 55 ? 'mid' : '';
-  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}${stChip(m)}</b><span class="hptxt">${SPECIES[m.sp].type} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp <= 0 ? 'K.O.' : m.hp + ' / ' + maxHp(m) + ' PV'}</span>${u.id === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}${u.id === 'me' && m === lead() ? lienHTML() : ''}</div>`;
+  const meta = `<div class="meta"><span class="who">${who}</span><b class="t-${SPECIES[m.sp].type}">${esc(mname(m))}${stChip(m)}</b><span class="hptxt">${typesOf(m.sp).join('/')} · Nv ${m.lvl}</span><div class="hp ${cls}"><i style="width:${pct}%"></i></div><span class="hptxt">${m.hp <= 0 ? 'K.O.' : m.hp + ' / ' + maxHp(m) + ' PV'}</span>${u.id === 'me' ? `<div class="xp" title="Expérience"><i style="width:${Math.round(100 * m.xp / xpNeed(m.lvl))}%"></i></div>` : ''}${u.id === 'me' && m === lead() ? lienHTML() : ''}</div>`;
   return `<div class="fighter ${side}${m.hp <= 0 ? ' down' : ''}" id="f-${u.id}">${side === 'me' ? spr(m.sp, '', true) + meta : meta + spr(m.sp)}</div>`;
 }
 function renderBattle() {
@@ -2013,7 +2016,7 @@ function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + 
 function effTag(m) {
   if (!m.t || !(m.p || m.fx === 'seed')) return '';
   const fs = foeAlive(); if (!fs.length) return '';
-  const v = fs.map(f => mult(m.t, SPECIES[f.m.sp].type)), best = Math.max(...v), worst = Math.min(...v);
+  const v = fs.map(f => eff(m.t, f.m.sp)), best = Math.max(...v), worst = Math.min(...v);
   const x = fs.length > 1 && best !== worst ? null : best;
   return x === null ? ' <span class="eff">selon la cible</span>' : x === 0 ? ' <span class="eff eff0">aucun effet</span>' : x > 1 ? ' <span class="eff effp">super efficace</span>' : x < 1 ? ' <span class="eff effm">peu efficace</span>' : '';
 }
@@ -2233,7 +2236,7 @@ function renderBag() {
     else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
     else if (S.party.length > 1 && S.scene !== 'battle') act = i === (S.first || 0) ? '<span class="chip">⚑ En tête</span>' : `<button class="btn" type="button" data-first="${i}">Mettre en tête</button>`;
     if (!It2 && S.scene !== 'battle') act = bagRen === i ? `<form class="row" data-renf="${i}" style="margin:0;gap:6px"><input type="text" maxlength="12" autocomplete="off" value="${esc(m.nick)}" placeholder="${esc(m.sp)}" style="flex:1 1 110px;min-width:0"><button class="btn primary" type="submit">OK</button></form>` : `<span class="acts">${act}<button class="btn" type="button" data-ren="${i}">Renommer</button>${i > 0 ? (bagRel === i ? `<button class="btn primary" type="button" data-rel="${i}">Oui, relâcher</button>` : `<button class="btn" type="button" data-relask="${i}">Relâcher</button>`) : ''}</span>`;
-    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span>${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>${!pending && m.want && m.want.length && S.scene !== 'battle' ? learnHTML(m, i) : ''}`;
+    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} ${typeTags(m.sp)}${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>${!pending && m.want && m.want.length && S.scene !== 'battle' ? learnHTML(m, i) : ''}`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].evo ? `Sur quel Pokémon utiliser ${ITEMS[pending].n} ?` : ITEMS[pending].cure ? `Qui veux-tu soigner avec ${ITEMS[pending].n} ?` : ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
   (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
@@ -2272,7 +2275,7 @@ function renderBag() {
 }
 function renderPC() {
   const pc = S.pc = S.pc || [];
-  const line = (m, btns) => `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small></span><span class="acts">${btns}</span></div>`;
+  const line = (m, btns) => `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} ${typeTags(m.sp)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small></span><span class="acts">${btns}</span></div>`;
   $('#bagBody').innerHTML = `<p class="note" style="color:var(--lamp)">PC de stockage : dépose ou retire des Pokémon. Ton starter reste toujours avec toi.</p>
   <p class="note">Équipe (${S.party.length} / 6)</p><div class="party" style="margin-bottom:14px">${S.party.map((m, i) => line(m, i > 0 ? `<button class="btn" type="button" data-dep="${i}">Déposer</button>` : '<span class="chip">Starter</span>')).join('')}</div>
   <p class="note">Boîte du PC (${pc.length})</p><div class="party">${pc.length ? pc.map((m, i) => line(m, `<button class="btn primary" type="button" data-wd="${i}"${S.party.length >= 6 ? ' disabled' : ''}>Prendre</button>${bagRel === 'pc' + i ? `<button class="btn primary" type="button" data-pcrel="${i}">Oui, relâcher</button>` : `<button class="btn" type="button" data-pcrelask="${i}">Relâcher</button>`}`)).join('') : '<span class="note">La boîte est vide.</span>'}</div>
