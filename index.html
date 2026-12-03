@@ -531,6 +531,25 @@ function vol(o) {
   else { S.flags[o.flag + '_PRIS'] = true; const a = Math.min(S.money, o.amende); S.money -= a; fx({ rep: -3 }); if (a) toast(`Amende : -${a} P$`, true); S.res = { html: P(o.pris) + P(`Tu dois payer ${a} P$ pour qu'on te lâche. La nouvelle va vite courir.`), go: o.go }; }
   return 'res';
 }
+/* ================= Côté voyou ================= */
+const chanceVol = () => Math.max(0.2, 0.7 - 0.1 * S.alerte);
+const volKey = d => 'VOLB_' + d + '_' + S.chapter, fermeKey = d => 'FERMEB_' + d + '_' + S.chapter;
+const boutiqueFermee = d => !!S.flags[fermeKey(d)];
+const terreur = () => S.rep <= -6;
+function volBoutique(dest, ids) {
+  const deja = S.flags[volKey(dest)];
+  return { k: 'V', label: `Voler un objet en douce (environ ${Math.round(chanceVol() * 100)} % de chances)`, go: dest, if: () => !deja && (S.sac.length < 8 || ids.some(hasItem)), why: deja ? 'On garde maintenant un œil sur toi' : 'Ton sac est plein',
+    run: () => { S.flags[volKey(dest)] = true;
+      if (Math.random() < chanceVol()) { const pool = ids.filter(id => hasItem(id) || S.sac.length < 8), id = pickOne(pool); addItem(id); fx({ rep: -1 });
+        S.res = { html: P(`Le comptoir reste sans surveillance une seconde. Une seule. ${ITEMS[id].n} glisse dans ta manche, et personne n'a rien vu.`) + P('<b>Réputation −1</b> : ce genre de chose finit toujours par se savoir.'), go: dest }; }
+      else { const a = Math.min(S.money, 200); S.money -= a; S.flags[fermeKey(dest)] = true; fx({ rep: -1, alerte: 1 }); if (a) toast(`Amende : -${a} P$`, true);
+        S.res = { html: P('« Hé ! Repose ça ! » Une main se referme sur ton poignet. On appelle la garde.') + P(`Tu paies ${a} P$ d'amende pour éviter la cellule, et on te jette dehors. <b>Cette boutique t'est fermée jusqu'au prochain chapitre.</b>`), go: dest }; }
+      return 'res'; } };
+}
+const fermeHTML = () => P('Derrière l\'étal, on te reconnaît tout de suite et on te montre la porte. « Toi, tu ne remets pas les pieds ici avant longtemps. »');
+const noirChoice = ret => S.rep <= -4 || S.flags.TRAITRE ? { k: '¤', label: 'Frapper à la porte sans enseigne (le receleur)', go: 'noir', run: () => { S.noirRet = ret; } } : null;
+let RACKET = null;
+const RACKETS = { 'PÊCHEUR GAËL': 150, 'GRIMPEUSE MORGANE': 220, 'CAMPEUSE LOU': 200, 'PÊCHEUR YVON': 250, 'LOÏC': 300, 'PLONGEUSE GWEN': 400 };
 const hasItem = id => S.sac.some(i => i.id === id && i.q > 0);
 function addItem(id, q = 1) {
   const it = S.sac.find(i => i.id === id);
@@ -925,11 +944,12 @@ const SC = {
     return {
       chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'quai', place: 'Port-Salin · la criée', title: 'L\'étal de la criée',
       html: P('Avant la grève, quelques cabanes de pêcheurs se serrent autour d\'une criée. Entre deux caisses de poissons, une marchande vend du matériel de dresseur.') + rumeurCriee() +
-        (ferme ? SAY('Marchande', '« Toi ? Dehors. Je ne vends rien aux gens de ton espèce. »') + P('Le volet claque. Il te reste le colporteur des routes : lui ne pose pas de questions.') : P(`${repNote()} Tu as <b>${S.money} P$</b>.`)),
-      choices: ferme ? [{ k: '→', label: 'Partir vers la grève', go: 'c24' }] : [
+        (boutiqueFermee('c23') && !ferme ? fermeHTML() : ferme ? SAY('Marchande', '« Toi ? Dehors. Je ne vends rien aux gens de ton espèce. »') + P('Le volet claque. Il te reste le colporteur des routes : lui ne pose pas de questions.') : P(`${repNote()} Tu as <b>${S.money} P$</b>.`)),
+      choices: ferme || boutiqueFermee('c23') ? [noirChoice('c23'), { k: '→', label: 'Partir vers la grève', go: 'c24' }] : [
         buy('A', 'potion', 150), buy('B', 'ball', 200), buy('C', 'superpotion', 350, refus), buy('D', 'repousse', 250), buy('R', 'rappel', 500, refus, 'c23', 'RAPPEL_CH2'), buy('F', 'antidote', 100), buy('G', 'totalsoin', 300),
         { k: 'E', label: 'Chiper une Poké Ball dans une caisse (ça semble jouable)', go: 'c23', if: () => !vu, why: 'Elle te surveille de trop près, maintenant', run: () => vol({ p: 0.6, flag: 'VOL_CRIEE', go: 'c23', amende: 250, loot: () => addItem('ball'),
           ok: 'Pendant qu\'elle pèse une sole, ta main se referme sur une Poké Ball. Personne n\'a rien vu.', pris: '« Repose ça. » La marchande ne lève même pas les yeux. Deux pêcheurs se sont déjà levés.' }) },
+        volBoutique('c23', ['potion', 'superpotion', 'antidote', 'repousse']), noirChoice('c23'),
         { k: '→', label: 'Partir vers la grève', go: 'c24' }
       ] }; },
   c24: () => ({
@@ -1154,7 +1174,8 @@ const EV = {
   6: () => ({ title: 'Patrouille grise', html: P('Deux silhouettes en manteau gris remontent le sentier, lanterne éteinte à la main. Des Veilleurs.'),
     choices: [
       { k: 'A', label: 'Les affronter', go: 'battle', if: () => S.party.some(m => m.hp > 0), why: 'Ton équipe est trop affaiblie pour se battre', run: () => { startBattle({ trainer: 'veilleur' }); } },
-      { k: 'B', label: 'Te cacher dans les hautes herbes', go: 'c22', run: hide }
+      { k: 'B', label: 'Te cacher dans les hautes herbes', go: 'c22', run: hide },
+      ...(terreur() ? [{ k: 'C', label: 'Les fixer sans un mot (ta réputation te précède)', go: 'c22', fx: { alerte: 1 }, res: [P('Les deux Veilleurs s\'arrêtent net. L\'un d\'eux murmure ton nom à l\'oreille de l\'autre. Ils font demi-tour sans demander leur reste.'), P('Même les Veilleurs préfèrent éviter les gens comme toi. Mais ils feront leur rapport.')] }] : [])
     ] }),
   7: () => ({ title: 'Le Centre Pokémon ambulant', bg: 'centre', html: P('Au détour du sentier, une roulotte rouge et blanche est garée sous un pin, ses fenêtres allumées. Une infirmière et son Leveinard accueillent les dresseurs que la brume a surpris.') +
       SAY('Infirmière', '« Entre te mettre au chaud. Tes Pokémon ont l\'air fatigués. »'),
@@ -1180,7 +1201,7 @@ function rollWild() {
   for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 3 + Math.floor(Math.random() * 3)); }
   return mkMon('Roucool', 3);
 }
-const buy = (k, id, base, refus, dest = 'c23', stock) => { const p = prix(base), vendu = stock && S.flags[stock];
+const buy = (k, id, base, refus, dest = 'c23', stock, fixe) => { const p = fixe ? base : prix(base), vendu = stock && S.flags[stock];
   return { k, label: `${ITEMS[id].n} : ${p} P$${p !== base ? ` (prix normal ${base})` : ''}${stock ? (vendu ? ' · épuisé' : ' · 1 seul en stock') : ''}`, go: dest, if: () => !refus && !vendu && S.money >= p && (hasItem(id) || S.sac.length < 8), why: refus || (vendu ? 'Il n\'y en avait qu\'un, et tu l\'as acheté' : S.money < p ? 'Pas assez d\'argent' : 'Ton sac est plein'), qty: stock ? null : { p, ok: () => !refus && (hasItem(id) || S.sac.length < 8) }, run: (n = 1) => { S.money -= p * n; addItem(id, n); if (stock) S.flags[stock] = true; } }; };
 function rumeurCriee() {
   const f = S.flags;
@@ -1237,12 +1258,20 @@ function auberge() {
 function aubergeNuit() {
   const nuit = { html: P('Tu dors d\'un sommeil sans rêves. Au matin, ton équipe est en pleine forme.'), go: 'c31' };
   if (S.rep >= 3) return [{ k: 'A', label: 'Accepter la chambre offerte', go: 'c31', run: () => { healAll(); S.res = nuit; return 'res'; } }];
-  if (S.rep <= -3) return [{ k: 'A', label: 'Dormir sous le porche de la grange', go: 'c31', run: () => { halfHp(); fx({ brume: 1 }); S.res = { html: P('Sous le porche de la grange, le froid et l\'humidité te réveillent toutes les heures. Au matin, ton équipe n\'a récupéré qu\'à moitié, et la brume a gagné du terrain.'), go: 'c31' }; return 'res'; } }];
+  if (S.rep <= -3) return [{ k: 'A', label: 'Dormir sous le porche de la grange', go: 'c31', run: () => { halfHp(); fx({ brume: 1 }); S.res = { html: P('Sous le porche de la grange, le froid et l\'humidité te réveillent toutes les heures. Au matin, ton équipe n\'a récupéré qu\'à moitié, et la brume a gagné du terrain.'), go: 'c31' }; return 'res'; } }, squat()];
   const p = prix(200);
   return [
     { k: 'A', label: `Prendre une chambre (${p} P$)`, go: 'c31', if: () => S.money >= p, why: 'Pas assez d\'argent', run: () => { S.money -= p; healAll(); S.res = nuit; return 'res'; } },
-    { k: 'B', label: 'Dormir dehors pour économiser', go: 'c31', run: () => { halfHp(); S.res = { html: P('Une nuit froide sous un porche. Ton équipe récupère à moitié.'), go: 'c31' }; return 'res'; } }
+    { k: 'B', label: 'Dormir dehors pour économiser', go: 'c31', run: () => { halfHp(); S.res = { html: P('Une nuit froide sous un porche. Ton équipe récupère à moitié.'), go: 'c31' }; return 'res'; } },
+    squat()
   ];
+}
+function squat() {
+  return { k: 'S', label: 'Forcer la porte de la grange (gratuit, mais risqué)', go: 'c31', run: () => { healAll();
+    if (Math.random() < 0.3) { const a = Math.min(S.money, 100 + Math.floor(Math.random() * 101)); S.money -= a; fx({ rep: -1 }); if (a) toast(`-${a} P$`, true);
+      S.res = { html: P('Tu crochètes le cadenas et tu dors dans le foin, bien au chaud. Ton équipe récupère complètement.') + P(`Mais au petit matin, une fourche te réveille. Le fermier te fait vider tes poches avant de te laisser partir : <b>${a} P$</b> envolés. Et il va en parler à tout le hameau.`), go: 'c31' }; }
+    else S.res = { html: P('Tu crochètes le cadenas et tu dors dans le foin, bien au chaud. Au matin, ton équipe est en pleine forme, et tu refermes la porte derrière toi. Personne n\'a rien vu.'), go: 'c31' };
+    return 'res'; } };
 }
 function soignerLamantine() {
   S.flags.LAMANTINE_SOIGNE = true; fx({ rep: 1 }); addKey('journal'); addItem('superbonbon');
@@ -1350,14 +1379,17 @@ Object.assign(SC, {
         { k: '♥', label: 'Passer au stand de soins', go: 'c61', run: healAll, if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', res: [P('Une infirmière en costume de fête soigne ton équipe en chantonnant.')] },
         { k: '▤', label: 'Utiliser le PC de stockage', go: 'c61', run: () => setTimeout(openPC, 60) },
         { k: '$', label: 'Le stand du vendeur bizarre', go: 'c61v' },
+        noirChoice('c61'),
         f.LOIC6 ? null : { k: '⚔', label: f.ABANDON_LOIC ? 'Loïc veut un combat. Il n\'a pas oublié.' : 'Loïc te propose un combat amical', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'loic' }) },
         { k: '⛵', label: f.ILES_FAIT ? 'Retourner aux Îles Écumes' : 'Prendre le bateau pour les Îles Écumes', go: 'c62' },
         f.ILES_FAIT ? { k: '★', label: 'S\'inscrire au Tournoi des Lanternes', go: 'c71' } : null
       ].filter(Boolean) }; },
-  c61v: () => ({ chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · un stand un peu à l\'écart', title: 'Le vendeur bizarre',
+  c61v: () => boutiqueFermee('c61v') ? { chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · un stand un peu à l\'écart', title: 'Le vendeur bizarre',
+    html: SAY('Vendeur', '« Tu as essayé de me voler, moi ? J\'ai ta sauvegarde, je te rappelle. Reviens au prochain chapitre. »'), choices: [{ k: '→', label: 'Retourner à la fête', go: 'c61' }] } : ({ chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · un stand un peu à l\'écart', title: 'Le vendeur bizarre',
     html: P('Un vendeur en long manteau, capuche baissée. Il ne regarde jamais ses clients, mais il sait toujours ce qu\'ils veulent.') +
       SAY('Vendeur', `« ${vendeurSait()} »`) + SAY('Vendeur', '« Comment je le sais ? Disons que j\'ai lu ta sauvegarde. Hé hé. Bon, tu achètes ? »') + P(`Tu as <b>${S.money} P$</b>.`),
     choices: [buy('A', 'potion', 150, null, 'c61v'), buy('B', 'superpotion', 350, null, 'c61v'), buy('C', 'hyperpotion', 800, null, 'c61v'), buy('D', 'ball', 200, null, 'c61v'), buy('R', 'rappel', 500, null, 'c61v', 'RAPPEL_CH6'), buy('G', 'totalsoin', 300, null, 'c61v'), buy('1', 'pierrefeu', 1500, null, 'c61v'), buy('2', 'pierreeau', 1500, null, 'c61v'), buy('3', 'pierrefoudre', 1500, null, 'c61v'), buy('4', 'pierrelune', 1500, null, 'c61v'),
+      volBoutique('c61v', ['potion', 'superpotion', 'ball', 'hyperpotion']),
       { k: '→', label: 'Retourner à la fête', go: 'c61' }] }),
   c62: () => { const f = S.flags;
     return { chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes', title: 'Les Îles Écumes',
@@ -1649,12 +1681,13 @@ Object.assign(SC, {
       chapter: CH4, bg: 'port', time: 'nuit', place: 'Bourg-Lanterne · la boutique de la Marchande', title: 'La Marchande',
       enter: () => { if (amie && !S.flags.MARCHANDE_AMIE) { S.flags.MARCHANDE_AMIE = S.flags.CALES_SU = true; fx({ alerte: -1 }); } if (ferme && !S.flags.MARCHANDE_ALERTE) { S.flags.MARCHANDE_ALERTE = true; fx({ alerte: 1 }); } },
       html: P('Une boutique minuscule, coincée entre deux entrepôts. Des bocaux de baies, des Poké Balls en vrac, et une femme aux cheveux noirs qui t\'observe par-dessus ses lunettes.') +
-        (amie ? SAY('Marchande', '« On m\'a parlé de toi. Entre, vite, avant qu\'une patrouille passe. »') + P('Elle tire le rideau derrière toi.') +
+        (boutiqueFermee('c41m') && !ferme ? SAY('Marchande', '« Toi, la voleuse de bocaux ? Dehors, avant que j\'appelle les gris. »') : amie ? SAY('Marchande', '« On m\'a parlé de toi. Entre, vite, avant qu\'une patrouille passe. »') + P('Elle tire le rideau derrière toi.') +
             SAY('Marchande', '« Les disparus ? Ils sont dans les cales, sous le phare. Les Veilleurs leur font trier de la glace qui descend du Pic. Je te fais un prix, pour la peine. »')
           : ferme ? SAY('Marchande', '« Toi ? J\'ai entendu parler de toi. Je ne vends rien aux gens comme toi. »') + P('Elle sort sur le pas de sa porte et fait un signe vers le port. Une lanterne grise se tourne dans ta direction.')
           : SAY('Marchande', '« Les gens disparaissent, et le phare s\'est éteint le même mois. Moi, je dis que ce n\'est pas un hasard. »') + P(`${repNote()} Tu as <b>${S.money} P$</b>.`)),
-      choices: ferme ? [{ k: '→', label: 'Filer avant la patrouille', go: 'c41' }] : [
+      choices: ferme || boutiqueFermee('c41m') ? [{ k: '→', label: 'Filer avant la patrouille', go: 'c41' }] : [
         buy('A', 'potion', 150, null, 'c41m'), buy('B', 'superpotion', 350, null, 'c41m'), buy('C', 'ball', 200, null, 'c41m'), buy('R', 'rappel', 500, null, 'c41m', 'RAPPEL_CH4'), buy('F', 'antidote', 100, null, 'c41m'), buy('G', 'totalsoin', 300, null, 'c41m'),
+        volBoutique('c41m', ['potion', 'superpotion', 'ball', 'totalsoin']),
         { k: '→', label: 'Retourner sur le port', go: 'c41' }
       ] }; },
   c42: () => { const f = S.flags, manteau = hasKey('manteau'), mdp = f.MOT_DE_PASSE, cara = lineMon('Eau');
@@ -1667,6 +1700,7 @@ Object.assign(SC, {
         { k: 'A', label: manteau ? 'Passer la garde avec le Manteau gris' : 'Donner le mot de passe aux gardes', go: 'c43', if: () => manteau || mdp, why: 'Il te faudrait un manteau gris ou le mot de passe des Veilleurs', fx: { alerte: -1 },
           res: manteau ? [P('Tu remontes ton col et tu passes devant les gardes d\'un pas pressé, comme quelqu\'un qu\'on attend. Ils s\'écartent sans un mot.')] : [SAY(S.name, '« Marée basse, lumière haute. »'), P('Les gardes échangent un regard, puis ouvrent la porte. Le mot de passe est toujours bon.')] },
         { k: 'B', label: 'Forcer le passage (deux combats, Alerte +2)', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', fx: { alerte: 2 }, run: () => startBattle({ trainer: 'garde1' }) },
+        terreur() ? { k: 'M', label: 'Menacer les gardes (Alerte +1)', go: 'c43', fx: { alerte: 1 }, res: [P('Tu t\'avances vers les gardes sans ralentir. « Vous savez qui je suis ? » Ils le savent. Toute la côte le sait.'), P('Ils s\'écartent en baissant les yeux. L\'un d\'eux court prévenir quelqu\'un, mais la porte est ouverte.')] } : null,
         { k: 'C', label: 'Parler à Corentin d\'abord', go: 'c42c', if: () => !f.CORENTIN_TENTE, why: 'Il ne veut plus te parler' },
         { k: 'D', label: cara ? `Passer par la mer avec ${mname(cara)}` : 'Passer par la mer à la nage', go: 'c43', if: () => !!cara, why: 'Il faudrait Carapuce (ou Carabaffe) pour nager sous le quai', fx: { lien: 1, alerte: -1 },
           res: [P(`${cara ? mname(cara) : ''} plonge sous le quai. Tu t'accroches à sa carapace et vous longez les piliers couverts d'algues, dans le noir complet. Une écoutille rouillée cède sous ses coups de tête. Vous voilà dans les cales.`)] }
@@ -1678,6 +1712,9 @@ Object.assign(SC, {
       SAY('Corentin', '« Sors-la de là, et je t\'ouvre le phare. Je te donnerai même la clé de la lanterne. Mon badge aussi, tant que j\'y suis. »'),
     choices: [
       { k: 'A', label: 'Libérer Annaïg', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'entrepot' }) },
+      terreur() ? { k: 'M', label: 'Menacer le geôlier', go: 'c43', run: () => { S.flags.CORENTIN_LIBRE = S.flags.BADGE_MAREE = true; fx({ brume: 1 }); addKey('cle'); addKey('badge'); addItem('pierreeau');
+        S.res = { html: P('Tu entres dans l\'entrepôt sans frapper. Le geôlier te reconnaît, lâche ses clés et s\'enfuit par la fenêtre. Dans l\'entrepôt, une jeune femme en ciré blanc est attachée à une chaise.') + SAY('Annaïg', '« Tu es venu pour moi ? … Toi ? On m\'a dit que tu étais pire qu\'eux. »') +
+          P('Sur la jetée, Corentin la serre contre lui, puis se tourne vers toi, mal à l\'aise.') + SAY('Corentin', '« Je ne sais pas ce que tu es. Mais tu l\'as sortie de là. La Clé du Grand Phare, mon Badge Marée, et une Pierre Eau. Prends-les et va-t\'en. »'), go: 'c43' }; return 'res'; } } : null,
       { k: 'B', label: 'Revenir à la jetée', go: 'c42' }
     ] }),
   c4cage: () => {
@@ -1731,12 +1768,13 @@ Object.assign(SC, {
       (hasKey('lettre') ? P('Dans ta poche, la lettre froissée signée Lila te paraît soudain très lourde.') : '') + P('Un Gravalanch roule hors de sa Poké Ball, et les marches tremblent.'),
     choices: [
       { k: 'A', label: 'Combattre Brask', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'brask' }) },
+      terreur() ? { k: 'M', label: 'Le menacer', go: 'c44b', flag: 'BRASK_PEUR' } : null,
       !debout() ? { k: 'B', label: 'Reprendre ton souffle un instant', go: 'c44', run: halfHp, res: [P('Tu recules de quelques marches. Brask ne te suit pas : il attend. Ton équipe reprend un peu de forces.')] } : null
     ].filter(Boolean) }),
   c44b: () => { const f = S.flags, aide = f.BRASK_AIDE;
     return {
       chapter: CH4, bg: 'phare', place: 'Le Grand Phare · l\'escalier', title: 'Brask à terre',
-      html: (aide ? P('Tes Pokémon tombent. Mais derrière toi, des pas dans l\'escalier : Yann et des prisonniers libérés. Ils se jettent sur Brask et le plaquent contre les marches.') : P('Gravalanch s\'effondre dans un bruit de pierre. Brask pose un genou à terre et retire son gant. Il attend, sans un mot.')) +
+      html: (f.BRASK_PEUR && !aide ? P('Tu montes les marches une à une, sans le quitter des yeux. Brask soutient ton regard, longtemps. Puis il rappelle Gravalanch.') + SAY('Brask', '« On m\'a parlé de toi. Je suis payé pour garder un escalier, pas pour mourir dessus. »') + P('Il pose un genou à terre et retire son gant. Il attend, sans un mot.') : aide ? P('Tes Pokémon tombent. Mais derrière toi, des pas dans l\'escalier : Yann et des prisonniers libérés. Ils se jettent sur Brask et le plaquent contre les marches.') : P('Gravalanch s\'effondre dans un bruit de pierre. Brask pose un genou à terre et retire son gant. Il attend, sans un mot.')) +
         P('Sous le masque, tu entends sa respiration. Il ne se défend plus.'),
       choices: [
         { k: 'A', label: 'Le livrer aux habitants', go: 'c45', fx: { rep: 1 }, flag: 'BRASK_LIVRE', res: [P('Tu le fais descendre jusqu\'au port. Les habitants l\'enferment dans la criée. Certains te serrent la main.')] },
@@ -1859,8 +1897,12 @@ function render(animate) {
   if (id === 'battle') return renderBattle();
   if (id === 'event' || id === 'fev') return renderEvent(animate);
   if (id === '__res') {
-    main.innerHTML = `<div class="story">${S.res.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after><button class="choice" type="button" id="cont"><span class="k">→</span><span>Continuer</span></button></div>`;
+    if (RACKET && !S.res.rk) S.res.rk = { n: RACKETS[RACKET.who], who: RACKET.name };
+    const rk = S.res.rk;
+    main.innerHTML = `<div class="story">${S.res.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after><button class="choice" type="button" id="cont"><span class="k">→</span><span>${rk ? 'Serrer la main et repartir' : 'Continuer'}</span></button>${rk ? `<button class="choice" type="button" id="rk"><span class="k">$</span><span>Racketter ${esc(rk.who)} (+${rk.n} P$, réputation −1)</span></button>` : ''}</div>`;
     $('#cont').addEventListener('click', () => go(S.res.go));
+    if (rk) $('#rk').addEventListener('click', () => { S.money += rk.n; toast(`+${rk.n} P$`); fx({ rep: -1 });
+      S.res = { html: P(`Tu attrapes ${esc(rk.who)} par le col. « Le combat, c'était pas gratuit. Vide tes poches. »`) + P(`${esc(rk.who)} te tend ${rk.n} P$ sans un mot. Derrière toi, ${pk()} détourne le regard.`) + P('<b>Réputation −1.</b> Ce genre d\'histoire fait vite le tour de la région.'), go: S.res.go }; go('__res'); });
     if (animate) showAfterType(); else $('#cont').focus();
     return;
   }
@@ -2356,7 +2398,7 @@ async function faint() {
 function endBattle() {
   const r = B.result, tr = B.trainer, ret = B.ret || 'c21', onEnd = B.onEnd; B = null;
   S.party.forEach(m => { if (m.status === 'slp') m.status = null; });
-  if (tr) { tr.end(r); return; }
+  if (tr) { RACKET = r === 'win' && RACKETS[tr.who] ? tr : null; tr.end(r); RACKET = null; return; }
   if (onEnd) { onEnd(r); return; }
   if (r === 'lose') {
     const lost = Math.floor(S.money * 0.25); S.money -= lost; healAll(); fx({ brume: 1, lien: -1 });
@@ -2453,6 +2495,13 @@ function plumeLibre(lumiere) {
   return 'res';
 }
 Object.assign(SC, {
+  noir: () => { const ret = S.noirRet || 'c4h', o = SC[ret](), ch = S.chapter, f = S.flags;
+    return { chapter: o.chapter, bg: 'port', time: 'nuit', place: 'Une arrière-cour sans lanterne', title: 'Le receleur', enter: () => { f.NOIR_VU = true; },
+      html: P('Trois coups secs, puis deux. La porte s\'entrouvre sur un homme maigre au visage creusé, qui vérifie la ruelle derrière toi avant de te laisser entrer.') +
+        (f.NOIR_VU ? SAY('Receleur', '« Encore toi. Tu commences à me plaire. »') : SAY('Receleur', '« On m\'a parlé de toi. Ici, pas de questions, pas de factures, et pas de remboursement. Les honnêtes gens n\'ont jamais vu ce que j\'ai dans ma valise. »')) +
+        P(`Il ouvre une valise doublée de velours. Tu as <b>${S.money} P$</b>.`),
+      choices: [buy('1', 'superbonbon', 700, null, 'noir', 'NOIR_SB_' + ch, true), buy('2', 'pierrefoudre', 1200, null, 'noir', 'NOIR_PF_' + ch, true), buy('3', 'rappel', 400, null, 'noir', null, true), buy('4', 'hyperpotion', 600, null, 'noir', null, true),
+        { k: '←', label: 'Ressortir discrètement', go: ret }] }; },
   c4h: () => { const f = S.flags;
     return { ...H4, place: 'Bourg-Lanterne · les ruelles', title: 'Les ruelles',
       html: P('Derrière le port, Bourg-Lanterne se resserre en ruelles pavées qui grimpent vers la falaise. Le linge pend aux fenêtres, raide de sel. Des lampes à huile brûlent derrière les volets mi-clos : ici, on a appris à vivre sans le phare.') +
@@ -2464,6 +2513,7 @@ Object.assign(SC, {
         { k: '3', label: f.ECHANGE_ERWAN ? 'Le ponton des pêcheurs' : 'Le ponton, où un pêcheur parle tout seul', go: 'c4ponton' },
         { k: '4', label: f.ORPHELIN || f.ORPHELIN_LAISSE ? 'La ruelle des enfants' : 'Une impasse d\'où viennent des chuchotements', go: 'c4enf' },
         f.GWELTAZ_DENONCE || f.GWELTAZ_AIDE || f.GWELTAZ_PARLE ? null : { k: '5', label: 'Une silhouette grise, sous un porche', go: 'c4porche' },
+        noirChoice('c4h'),
         { k: '→', label: 'Retourner sur le port', go: 'c41' }
       ].filter(Boolean) }; },
 
