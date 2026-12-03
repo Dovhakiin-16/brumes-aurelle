@@ -461,6 +461,7 @@ const ITEMS = {
   repousse: { n: 'Repousse', d: 'Évite les Pokémon sauvages un moment.' },
   superpotion: { n: 'Super Potion', d: 'Soigne 50 PV.', heal: 50 },
   hyperpotion: { n: 'Hyper Potion', d: 'Soigne 200 PV.', heal: 200 },
+  hyperpotionG: { n: 'Hyper Potion', d: 'Soigne 200 PV. Un cadeau de Gwen, pour le tournoi.', heal: 200, gwen: true },
   antidote: { n: 'Antidote', d: 'Soigne le poison.', cure: ['psn'] },
   totalsoin: { n: 'Total Soin', d: 'Soigne poison, brûlure, paralysie et sommeil.', cure: ['psn', 'brl', 'par', 'slp'] },
   pierrefeu: { n: 'Pierre Feu', d: 'Rare. Fait évoluer Caninos, et Évoli en Pyroli.', evo: true },
@@ -1428,7 +1429,7 @@ Object.assign(SC, {
       { k: 'B', label: 'Attendre qu\'il s\'éloigne (Gwen compte sur toi pour faire vite)', go: 'c65', fx: { rep: -1 },
         res: [P('Tu attends, collé à une colonne, les poumons en feu. Le Tentacruel finit par s\'éloigner vers le large. Tu fonces vers la cloche.')] }
     ] }),
-  c65: () => ({ chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes · la jetée', title: 'La cloche', enter: () => { if (!S.flags.CLOCHE) { S.flags.CLOCHE = true; addItem('hyperpotion', 2); fx({ rep: 1 }); } },
+  c65: () => ({ chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes · la jetée', title: 'La cloche', enter: () => { if (!S.flags.CLOCHE) { S.flags.CLOCHE = true; addItem('hyperpotionG', 2); fx({ rep: 1 }); } },
     html: P('Il faut vous y mettre à trois, Gwen, toi et ton Pokémon, pour hisser la cloche sur la jetée. Elle est petite, à peine plus grosse qu\'un seau, et couverte de coquillages.') +
       P('Gwen la frotte avec sa manche. Une inscription apparaît, gravée à la main dans le bronze :') +
       `<p class="poem">« À Aourell, qui garda la lumière la première. Qu'elle sonne quand il se réveille. »</p>` +
@@ -2291,6 +2292,10 @@ function doItem(id) {
     useItem(id); m.status = null; return turn([{ log: `Tu utilises ${ITEMS[id].n}. ${mname(m)} va mieux.` }, { redraw: true }]);
   }
   if (m.hp >= maxHp(m)) { toast(`${mname(m)} a déjà tous ses PV.`, true); return; }
+  if (ITEMS[id].gwen && B.trainer && B.trainer.name === 'Dovhakiin') { const deja = S.flags.GWEN_SCAM; S.flags.GWEN_SCAM = true; useItem(id); m.hp = Math.min(maxHp(m), m.hp + 1);
+    return turn([{ log: `Tu utilises l'Hyper Potion de Gwen. ${mname(m)} récupère… 1 PV ?` }, { hit: 'me', heal: true },
+      { log: deja ? 'Dovhakiin : « Encore ? T\'as pas compris la première fois ? Je t\'en revends, si tu veux. Prix d\'ami : 800 P$. »'
+        : 'Dovhakiin : « Ah, les potions de Gwen ? C\'est moi qui les lui ai vendues. Eau du port et colorant violet. 15 P$ pièce. »' }]); }
   useItem(id); m.hp = Math.min(maxHp(m), m.hp + h);
   turn([{ log: `Tu utilises ${ITEMS[id].n}. ${mname(m)} récupère des PV.` }, { hit: 'me', heal: true }]);
 }
