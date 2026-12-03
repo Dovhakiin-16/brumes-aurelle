@@ -664,7 +664,7 @@ function dexHTML() {
       ? `<div class="dexcell ${caught(sp) ? 'got' : ''}" title="${esc(sp)}">${spr(sp)}<small>${esc(sp)}${caught(sp) ? ' ●' : ''}</small></div>`
       : `<div class="dexcell unk" title="Inconnu">${spr(sp)}<small>???</small></div>`).join('')}</div>`).join('') + '</div>';
 }
-const SCENE_NODE = id => (['c51', 'c52', 'gev'].includes(id) ? 'grotte' : ['c53', 'c54', 'c55', 'c56', 'fin5'].includes(id) ? 'pic' : ['c41', 'c41m', 'c42', 'c42c', 'c4cage', 'c43', 'c44', 'c44b', 'c45', 'c46', 'c46b', 'fin4'].includes(id) ? 'bourg' : ['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
+const SCENE_NODE = id => (['c51', 'c52', 'gev'].includes(id) ? 'grotte' : ['c53', 'c54', 'c55', 'c56', 'fin5'].includes(id) ? 'pic' : ['c4h', 'c4aub', 'c4chant', 'c4poste', 'c4ponton', 'c4enf', 'c4porche', 'c41', 'c41m', 'c42', 'c42c', 'c4cage', 'c43', 'c44', 'c44b', 'c45', 'c46', 'c46b', 'fin4'].includes(id) ? 'bourg' : ['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
 function renderMap() {
   const cur = SCENE_NODE(S.scene === '__res' ? (S.res && S.res.go) || 'p1' : S.scene);
   const path = NODES.map((n, i) => (i ? 'L' : 'M') + n.x + ' ' + n.y).join(' ');
@@ -707,6 +707,16 @@ const QUESTS = () => {
         : apres4 ? 'La lettre n\'est jamais arrivée à son destinataire.' : 'Une enfant, Lila, supplie son papa de rentrer. Il « travaille pour des gens gris ».' },
     { t: 'Le champion sous pression', on: v('bourg'), st: f.CORENTIN_LIBRE ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.CORENTIN_LIBRE ? 'Corentin a retrouvé sa sœur Annaïg et t\'a confié le Badge Marée.' + (f.ARENE ? ' Vous avez disputé votre match d\'honneur.' : '') : apres4 ? 'Corentin obéit toujours aux Veilleurs.' : 'Corentin, le champion de Bourg-Lanterne, obéit aux Veilleurs. Quelque chose le retient.' },
+    { t: 'La comptine oubliée', on: f.AUBERGE_VU, st: f.COMPTINE_FINI ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.COMPTINE_FINI ? 'Tu as rendu sa chanson à Mathurin. Il t\'a offert une Pierre Lune.' : apres4 ? 'Mathurin cherche toujours la fin de sa comptine.' : 'Mathurin, à l\'auberge du Hareng Fumé, a oublié la dernière ligne de la comptine du Souffle.' },
+    { t: 'Le Roucool de la factrice', on: f.POSTE_VU, st: f.PLUME ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.PLUME ? 'Tu as ramené Plume à Margot. Il portait la liste des prisonniers des cales.' : apres4 ? 'Plume n\'est jamais rentré.' : 'Plume, le Roucool de Margot, a disparu sur les toits des entrepôts, là où nichent les Nosferalto.' },
+    { t: 'Une perle pour Maïwenn', on: f.PONTON_VU, st: f.ECHANGE_ERWAN ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.ECHANGE_ERWAN ? 'Erwan a eu son Kokiyas, et toi son Stari.' : apres4 ? 'Erwan n\'a jamais trouvé de Kokiyas.' : 'Erwan, sur le ponton, échangerait son Stari contre un Kokiyas.' },
+    { t: 'Le petit de l\'impasse', on: f.ENFANTS_VU, st: f.ORPHELIN || f.ORPHELIN_LAISSE ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.ORPHELIN ? 'Le petit Pokémon abandonné fait maintenant partie de ton équipe.' : f.ORPHELIN_LAISSE ? 'Pol et Soazig s\'occupent du petit Pokémon, grâce à tes conseils.' : apres4 ? 'Tu n\'as pas pu aider les enfants de l\'impasse.' : 'Deux enfants cachent un petit Pokémon affamé. Il lui faudrait une Baie Oran ou une Potion.' },
+    { t: 'Le Veilleur sous le porche', on: f.PORCHE_VU, st: nb('GWELTAZ_AIDE', 'GWELTAZ_PARLE', 'GWELTAZ_DENONCE') ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.GWELTAZ_AIDE ? 'Tu as payé son billet à Gweltaz. Il a quitté les Veilleurs.' : f.GWELTAZ_PARLE ? 'Gweltaz t\'a parlé des Veilleurs, en échange de ton silence.' : f.GWELTAZ_DENONCE ? 'Tu as livré Gweltaz à la garde du port.' : apres4 ? 'Gweltaz a disparu.' : 'Gweltaz, un jeune Veilleur, veut fuir sur le bateau de l\'aube. Il lui manque 300 P$.' },
     { t: 'Défis de dresseurs', on: defis.length, st: defis.every(d => f[d[1]]) ? 'fini' : 'cours',
       d: defis.map(d => `${f[d[1]] ? '✓' : '○'} ${d[0]} (${d[3]})`).join(' · ') },
     { t: 'La Fête des Lanternes', on: post, st: f.DOV_BATTU ? 'fini' : 'cours',
@@ -739,6 +749,8 @@ const PEOPLE = {
   annaig: ['long', { H: '#2a4a7a', s: '#f0c8a0', C: '#e9e4dc' }], ysolde: ['capuche', { H: '#4a2f72', s: '#d9c8e0', k: '#e06257', C: '#3b2b5a' }],
   dovhakiin: ['court', { H: '#c0392b', s: '#e0b890', C: '#1a2226', k: '#f0b54d' }], gwen: ['long', { H: '#1a2a3a', s: '#d9a77a', C: '#3b63b0' }], arbitre: ['court', { H: '#9a9a9a', s: '#e0b890', C: '#f2f2f2' }],
   vendeur: ['capuche', { H: '#3a2a20', s: '#e0b890', C: '#3a2a20' }],
+  mathurin: ['barbe', { H: '#e9e4dc', W: '#e9e4dc', s: '#d0a070', C: '#2f5aa8' }], margot: ['long', { H: '#a8683a', s: '#f0c8a0', C: '#c0504d' }], erwan: ['court', { H: '#3a2a20', s: '#c99a70', C: '#e9c23b' }],
+  pol: ['court', { H: '#e8c060', s: '#f0c8a0', C: '#79c08a' }], soazig: ['long', { H: '#2a2a2a', s: '#d9a77a', C: '#e07aa0' }], gweltaz: ['capuche', { H: '#6b7280', s: '#e0b890', k: '#e9d36b', C: '#4b5260' }],
   bucheron: ['barbe', { H: '#6a3a1a', W: '#6a3a1a', s: '#d9a07a', C: '#a03a2a' }], moi: ['court', { H: '#2e2a26', s: '#e0b890', C: '#4a7fd0' }]
 };
 const faceCache = {};
@@ -1276,7 +1288,7 @@ function summary() {
 const main = $('#main');
 /* ================= Chapitres 6 et 7 : après la fin ================= */
 const CH6 = 'Chapitre 6 · La Fête des Lanternes', CH7 = 'Chapitre 7 · Le Tournoi des Lanternes';
-const starterType = () => ['Plante', 'Feu', 'Eau'].find(t => S.party.some(m => LINE[t].includes(m.sp))) || 'Feu';
+const starterType = () => ['Plante', 'Feu', 'Eau'].find(t => S.party.some(m => !m.gift && LINE[t].includes(m.sp))) || 'Feu';
 function rollWildIles() {
   const t = [['Tentacool', 30], ['Évoli', 20], ['Tauros', 20], ['Akwakwak', 15], ['Minidraco', 10], ['Lokhlass', 5]];
   const tot = t.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
@@ -1504,7 +1516,7 @@ Object.assign(SC, {
 /* ================= Chapitre 4 : Bourg-Lanterne ================= */
 const CH4 = 'Chapitre 4 · Bourg-Lanterne';
 const LINE = { Plante: ['Bulbizarre', 'Herbizarre', 'Florizarre'], Feu: ['Salamèche', 'Reptincel', 'Dracaufeu'], Eau: ['Carapuce', 'Carabaffe', 'Tortank'] };
-const lineMon = t => S.party.find(m => LINE[t].includes(m.sp) && m.hp > 0);
+const lineMon = t => S.party.find(m => !m.gift && LINE[t].includes(m.sp) && m.hp > 0);
 const hasKey = k => S.keys.includes(k);
 const debout = () => S.party.some(m => m.hp > 0);
 const feu = () => S.party.some(m => SPECIES[m.sp].type === 'Feu' && m.hp > 0);
@@ -1542,6 +1554,7 @@ Object.assign(SC, {
           res: [SAY('Infirmière', '« Avec le phare éteint, les bateaux ne rentrent plus. On n\'a jamais eu autant de blessés. »'), P('Ton équipe est soignée.')] },
         { k: '▤', label: 'Utiliser le PC de stockage', go: 'c41', run: () => setTimeout(openPC, 60) },
         { k: 'B', label: 'Aller voir la Marchande', go: 'c41m' },
+        { k: '✦', label: 'Flâner dans les ruelles (habitants, quêtes)', go: 'c4h' },
         S.flags.YVON ? null : { k: '⚔', label: 'Défier Yvon, un vieux pêcheur qui s\'ennuie sur le quai', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'yvon' }) },
         S.flags.CORENTIN_LIBRE && !S.flags.ARENE ? { k: '★', label: 'Accepter le match d\'honneur de Corentin, à l\'arène', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'corentin' }) } : null,
         { k: 'C', label: 'Monter vers le Grand Phare', go: 'c42' }
@@ -1563,7 +1576,7 @@ Object.assign(SC, {
     return {
       chapter: CH4, bg: 'phare', time: 'nuit', place: 'Bourg-Lanterne · la jetée', title: 'Entrer dans le Phare',
       html: P('Le Grand Phare se dresse au bout de la jetée. Deux Veilleurs gardent la porte. Devant eux, un homme en ciré bleu, bras croisés, l\'air de quelqu\'un qui préférerait être n\'importe où ailleurs : Corentin, le champion de l\'arène.') +
-        (f.CALES_SU ? P('Grâce à la Marchande, tu sais que les disparus sont enfermés dans les cales, sous le phare.') : P('Sous la jetée, on entend des chaînes, et le bruit sourd de blocs qu\'on traîne.')) +
+        (f.CALES_SU ? P('Tu sais maintenant que les disparus sont enfermés dans les cales, sous le phare.') : P('Sous la jetée, on entend des chaînes, et le bruit sourd de blocs qu\'on traîne.')) +
         (f.CORENTIN_TENTE ? P('Corentin évite ton regard. Il est toujours planté là, sa sœur toujours prisonnière.') : ''),
       choices: [
         { k: 'A', label: manteau ? 'Passer la garde avec le Manteau gris' : 'Donner le mot de passe aux gardes', go: 'c43', if: () => manteau || mdp, why: 'Il te faudrait un manteau gris ou le mot de passe des Veilleurs', fx: { alerte: -1 },
@@ -2241,6 +2254,131 @@ function endBattle() {
   }
   go(ret);
 }
+
+/* ================= Bourg-Lanterne : les ruelles (quêtes secondaires) ================= */
+const H4 = { chapter: CH4, bg: 'port', time: 'nuit' };
+const back4 = { k: '←', label: 'Retourner dans les ruelles', go: 'c4h' };
+const orphelin = () => ['Bulbizarre', 'Salamèche', 'Carapuce'].find(sp => sp !== LINE[starterType()][0] && sp !== RIVAL[LINE[starterType()][0]]);
+const kokiyas = () => S.party.find(m => m.sp === 'Kokiyas' && !m.gift) || (S.pc || []).find(m => m.sp === 'Kokiyas');
+function plumeLibre(lumiere) {
+  const f = S.flags; f.PLUME = f.CALES_SU = true; fx({ rep: 1 }); addItem('superpotion', 2);
+  S.res = { html: (lumiere ? P('La lumière balaie les cheminées. Les Nosferalto piaillent, se cognent entre eux et s\'envolent vers la falaise. Au bord d\'une gouttière, un Roucool ébouriffé, une patte prise dans un vieux filet.') : P('Le dernier Nosferalto s\'enfuit vers la falaise. Au bord d\'une gouttière, un Roucool ébouriffé, une patte prise dans un vieux filet.')) +
+    P('Tu le libères. À sa patte, un petit tube de cuir. Dedans, une liste griffonnée à la hâte, qu\'il devait sûrement porter à quelqu\'un :') +
+    `<p class="poem">« Cales du phare, équipe de nuit : Yann L., Annaïg C., Loïg, Tanguy, la veuve Prigent… Tri de la glace jusqu\'à l\'aube. »</p>` +
+    P('Les disparus sont <b>dans les cales, sous le Grand Phare</b>.') +
+    SAY('Margot', '« Plume ! Mon grand… » Elle serre le Roucool contre elle, puis lit la liste et pâlit. « Annaïg… C\'est la sœur de Corentin. Tiens, prends ça. Et fais attention à toi. »'), go: 'c4h' };
+  return 'res';
+}
+Object.assign(SC, {
+  c4h: () => { const f = S.flags;
+    return { ...H4, place: 'Bourg-Lanterne · les ruelles', title: 'Les ruelles',
+      html: P('Derrière le port, Bourg-Lanterne se resserre en ruelles pavées qui grimpent vers la falaise. Le linge pend aux fenêtres, raide de sel. Des lampes à huile brûlent derrière les volets mi-clos : ici, on a appris à vivre sans le phare.') +
+        P('Les gens parlent bas. Mais certains, en te voyant passer avec ton Pokémon, ont l\'air d\'avoir quelque chose à te dire.') +
+        (f.NELL_SUIT ? SAY('Nell', '« Ils savent peut-être quelque chose sur Yann. On demande ? »') : ''),
+      choices: [
+        { k: '1', label: f.LEGENDE ? 'L\'auberge du Hareng Fumé' : 'L\'auberge du Hareng Fumé, où un vieux marin chante faux', go: 'c4aub' },
+        { k: '2', label: f.PLUME ? 'La poste (Margot et Plume)' : 'La poste, où une factrice fait les cent pas', go: 'c4poste' },
+        { k: '3', label: f.ECHANGE_ERWAN ? 'Le ponton des pêcheurs' : 'Le ponton, où un pêcheur parle tout seul', go: 'c4ponton' },
+        { k: '4', label: f.ORPHELIN || f.ORPHELIN_LAISSE ? 'La ruelle des enfants' : 'Une impasse d\'où viennent des chuchotements', go: 'c4enf' },
+        f.GWELTAZ_DENONCE || f.GWELTAZ_AIDE || f.GWELTAZ_PARLE ? null : { k: '5', label: 'Une silhouette grise, sous un porche', go: 'c4porche' },
+        { k: '→', label: 'Retourner sur le port', go: 'c41' }
+      ].filter(Boolean) }; },
+
+  c4aub: () => { const f = S.flags;
+    return { ...H4, bg: 'maison', place: 'Bourg-Lanterne · auberge du Hareng Fumé', title: 'Le Hareng Fumé', enter: () => { f.AUBERGE_VU = true; },
+      html: P('Une salle basse, enfumée, qui sent la soupe de poisson et la laine mouillée. Trois pêcheurs jouent aux dés sans conviction. Près de la cheminée, un vieux marin aux favoris blancs fredonne, s\'arrête, recommence, s\'arrête encore.') +
+        SAY('Mathurin', f.COMPTINE_FINI ? '« Ah, c\'est toi ! Assieds-toi, assieds-toi. Depuis que tu m\'as rendu ma chanson, je dors comme un Ronflex. »' : '« Sept ans il dort, sept nuits il souffle… Et après ? Bon sang, après ! Ça fait quarante ans que je la chante, cette comptine, et voilà que la fin m\'échappe. C\'est la brume, je te dis. Elle vous mange la tête. »'),
+      choices: [
+        !f.LEGENDE && { k: 'A', label: 'Lui demander de raconter la légende du Souffle', go: 'c4aub', flag: 'LEGENDE',
+          res: [SAY('Mathurin', '« La légende ? Tout le monde la connaît, mais personne ne l\'écoute. Il y a trois cents ans, les marins d\'Aurelle mouraient comme des mouches. Tempêtes, récifs, courants. Alors Artikodin est descendu du Pic. »'),
+            SAY('Mathurin', '« Il a parlé à une femme, la première gardienne de phare. Il lui a proposé un marché : tous les sept ans, il dormirait sept nuits. Son souffle glacé, en touchant la mer chaude, ferait une brume blanche qui calme les vagues et ramène le poisson. »'),
+            SAY('Mathurin', '« En échange, les hommes devaient garder la lumière allumée. Le Grand Phare, c\'est son réveil, tu comprends ? Sans lumière, il ne trouve pas le chemin du retour. Il reste là-haut, à moitié endormi, à mal respirer. »'),
+            P('Il boit une gorgée, regarde par la fenêtre. Le phare est toujours noir.'),
+            SAY('Mathurin', '« Avant, la brume sentait le sel. Celle-là sent la cave. Ce n\'est pas Artikodin qui respire. C\'est quelqu\'un qui lui serre la gorge. »')] },
+        !f.COMPTINE_FINI && { k: 'B', label: 'L\'aider à retrouver la fin de la comptine', go: 'c4chant' },
+        f.COMPTINE_FINI && { k: 'C', label: 'Partager sa soupe de poisson (soigne ton équipe)', go: 'c4aub', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll,
+          res: [P('La soupe est brûlante et beaucoup trop salée. C\'est la meilleure que tu aies jamais mangée.'), P('Ton équipe est soignée.')] },
+        back4
+      ].filter(Boolean) }; },
+  c4chant: () => ({ ...H4, bg: 'maison', place: 'Bourg-Lanterne · auberge du Hareng Fumé', title: 'La comptine',
+    html: P('Mathurin tape la mesure sur la table, les yeux fermés.') +
+      `<p class="poem">Sept ans il dort, sept nuits il souffle,<br>la mer s'apaise et les phares veillent.<br>Qui garde la lumière garde la route,<br>…</p>` +
+      SAY('Mathurin', '« Et la dernière ligne ? Ta grand-mère devait te la chanter, non ? »'),
+    choices: [
+      { k: 'A', label: '« …qui perd la lumière perd sa route. »', go: 'c4aub', res: [SAY('Mathurin', '« Non, non. Ça tourne en rond, ça. Elle finissait sur quelque chose de froid, je m\'en souviens. Réfléchis. »')] },
+      { k: 'B', label: '« …qui vole le souffle devient glace. »', go: 'c4aub', flag: 'COMPTINE_FINI', fx: { rep: 1 }, run: () => { addItem('pierrelune'); },
+        res: [SAY('Mathurin', '« Qui vole le souffle devient glace ! C\'est ça ! » Il frappe la table si fort que les dés sautent.'), SAY('Mathurin', '« Tu sais ce que ça veut dire, hein ? Celui qui vole le souffle d\'Artikodin finit gelé. Les anciens n\'écrivaient pas des comptines pour amuser les enfants. »'),
+          P('Il fouille dans sa vareuse et pose sur la table une pierre grise, criblée de petits éclats.'), SAY('Mathurin', '« Une Pierre Lune. Je l\'ai trouvée dans un filet, il y a trente ans. Elle fait des choses bizarres aux Nidoran, paraît-il. Prends-la, je suis trop vieux pour la magie. »')] },
+      { k: 'C', label: '« …qui dort trop longtemps ne voit pas l\'aube. »', go: 'c4aub', res: [SAY('Mathurin', '« Joli. Mais non. Ça, c\'est ce que dirait ma femme quand je fais la sieste. »')] }
+    ] }),
+
+  c4poste: () => { const f = S.flags, fe = lineMon('Feu');
+    return { ...H4, place: 'Bourg-Lanterne · la poste', title: f.PLUME ? 'La poste' : 'La factrice', enter: () => { f.POSTE_VU = true; }, sprite: f.PLUME ? 'Roucool' : null,
+      html: f.PLUME ? P('Plume dort sur le comptoir, la tête sous l\'aile. Margot trie le courrier en chantonnant.') + SAY('Margot', '« Grâce à toi, j\'ai de nouveau un facteur. Il est plus rapide que moi, et il ne se plaint jamais de ses genoux. »')
+        : P('Une petite poste aux volets bleus. Une jeune femme en pèlerine rouge fait les cent pas devant la porte, une sacoche vide sur l\'épaule.') +
+          SAY('Margot', '« Tu n\'aurais pas vu un Roucool ? Il s\'appelle Plume. Il porte le courrier entre le port et la falaise, depuis que les bateaux ne passent plus. Il n\'est pas rentré de sa tournée. »') +
+          SAY('Margot', '« La dernière fois, on l\'a vu sur les toits des entrepôts. C\'est là que nichent les Nosferalto, depuis que le phare est éteint. Moi, j\'ai le vertige. Et peur des chauves-souris. Et du noir. »') +
+          (f.NOM_YSOLDE ? P('Tu repenses au Roucool messager du sentier, avec son tube scellé d\'un phare gris. Les Veilleurs, eux aussi, se servent des oiseaux.') : ''),
+      choices: f.PLUME ? [back4] : [
+        { k: 'A', label: 'Grimper sur les toits et affronter les Nosferalto', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.',
+          run: () => startBattle({ wild: mkMon('Nosferalto', 10), bg: 'port', where: 'd\'une cheminée', onEnd: r => { if (r === 'win' || r === 'catch') { plumeLibre(false); go('__res'); return; }
+            healAll(); S.res = { html: P('Les Nosferalto te chassent des toits à grands coups d\'ailes. Tu redescends par une gouttière, couvert de suie.') + SAY('Margot', '« Ça va ? Tu es tout noir ! Reviens quand tu veux, Plume tiendra bien un peu… j\'espère. »'), go: 'c4h' }; go('__res'); } }) },
+        { k: 'B', label: fe ? `Éclairer les toits avec la flamme de ${mname(fe)}` : 'Éclairer les toits avec la Lanterne', go: 'c4h', if: () => !!fe || hasItem('lanterne'), why: 'Il te faudrait de la lumière : la Lanterne, ou un Pokémon Feu', fx: fe ? { lien: 1 } : {}, run: () => plumeLibre(true) },
+        back4
+      ] }; },
+
+  c4ponton: () => { const f = S.flags, ko = kokiyas();
+    return { ...H4, bg: 'quai', place: 'Bourg-Lanterne · le ponton des pêcheurs', title: 'Erwan', enter: () => { f.PONTON_VU = true; }, sprite: f.ECHANGE_ERWAN ? 'Kokiyas' : 'Stari',
+      html: f.ECHANGE_ERWAN ? P('Erwan est assis au bout du ponton, ton ancien Kokiyas sur les genoux. Il lui parle doucement, comme à un vieil ami.') + SAY('Erwan', '« Elle a dit oui. Enfin… elle a dit « on verra ». C\'est presque oui, non ? »')
+        : P('Au bout du ponton, un pêcheur d\'une vingtaine d\'années répète une phrase à voix basse, encore et encore. À ses pieds, un Stari fait tourner son joyau rouge, l\'air de s\'ennuyer ferme.') +
+          SAY('Erwan', '« Maïwenn, veux-tu… Non. Maïwenn, est-ce que tu… Non plus. » Il sursaute en te voyant. « Ah ! Tu as tout entendu ? Bon. Tant pis. »') +
+          SAY('Erwan', '« Je veux demander sa main à Maïwenn, la fille du voilier. Là-bas, on offre une perle de Kokiyas. Mais avec la brume, impossible de pêcher. Si tu me trouvais un Kokiyas, je te donnerais mon Stari. Il est gentil, mais il me trouve ridicule, ça se voit. »'),
+      choices: f.ECHANGE_ERWAN ? [back4] : [
+        { k: 'A', label: ko ? `Lui échanger ${mname(ko)} contre son Stari` : 'Lui échanger un Kokiyas contre son Stari', go: 'c4ponton', if: () => !!ko, why: 'Il te faudrait un Kokiyas (dans ton équipe ou au PC). On en trouve sur la côte.', flag: 'ECHANGE_ERWAN',
+          run: () => { const k = kokiyas(); S.party = S.party.filter(m => m !== k); S.pc = (S.pc || []).filter(m => m !== k); const st = mkMon('Stari', Math.max(k.lvl, 8)); st.hp = maxHp(st); addMon(st); dexCatch('Stari'); fx({ rep: 1 }); },
+          res: [P('Erwan prend le Kokiyas dans ses mains comme un trésor. Le Stari, lui, saute dans les tiens sans se retourner.'), SAY('Erwan', '« Merci ! Si elle dit oui, tu es invité à la noce. Si elle dit non… tu n\'as rien vu. »'), P('<b>Stari rejoint ton équipe.</b>')] },
+        { k: 'B', label: '« Dis-lui simplement ce que tu ressens. »', go: 'c4ponton', if: () => !f.ERWAN_CONSEIL, flag: 'ERWAN_CONSEIL', res: [SAY('Erwan', '« Simplement ? Sans perle ? » Il réfléchit. « Tu ne connais pas les gens d\'ici. Mais… c\'est gentil. »')] },
+        back4
+      ] }; },
+
+  c4enf: () => { const f = S.flags, sp = orphelin(), mefiants = S.rep <= -3;
+    return { ...H4, place: 'Bourg-Lanterne · une impasse', title: 'Les enfants de l\'impasse', enter: () => { f.ENFANTS_VU = true; }, sprite: f.ORPHELIN ? null : sp,
+      html: f.ORPHELIN ? P('L\'impasse est vide. Sur un mur, quelqu\'un a dessiné à la craie un petit Pokémon et une flèche vers le port.') + SAY('Pol', '« Il va bien ? Tu le nourris bien ? Tu promets ? »')
+        : f.ORPHELIN_LAISSE ? P(`Pol et Soazig jouent avec le petit ${sp}. Il a l'air un peu moins maigre.`) + SAY('Soazig', '« On partage nos tartines avec lui. Il préfère le beurre salé. »')
+        : P(`Au fond d'une impasse, deux enfants accroupis derrière des caisses. Entre eux, enroulé dans un vieux pull, un petit ${sp} tremble de froid.`) +
+          (mefiants ? SAY('Pol', '« Va-t\'en ! On sait qui tu es. Ma mère dit que tu voles les gens ! »') + P('Ils serrent le petit Pokémon contre eux et refusent de te parler. Ta réputation te précède.')
+            : SAY('Soazig', '« Chut ! Ne le dis à personne. Un Veilleur l\'a jeté dans le port. Il a dit qu\'il était trop faible pour « le Pic ». On l\'a repêché. »') +
+              SAY('Pol', `« Il ne mange rien. On n'a que du pain. Tu as un Pokémon, toi… Tu sais ce qu'ils mangent, les ${sp} ? »`)),
+      choices: f.ORPHELIN || f.ORPHELIN_LAISSE || mefiants ? [back4] : [
+        { k: 'A', label: 'Lui donner une Baie Oran', go: 'c4h', if: () => hasItem('baie'), why: 'Il te faudrait une Baie Oran', flag: 'ORPHELIN', fx: { rep: 1 },
+          run: () => { useItem('baie'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; m.hp = maxHp(m); addMon(m); dexCatch(sp); },
+          res: [P(`Le petit ${sp} renifle la baie, la grignote, puis la dévore. Il lève vers toi des yeux immenses.`), SAY('Soazig', '« Il t\'aime bien ! Prends-le avec toi. Nous, on ne peut pas le garder. Si nos parents le voient… »'), SAY('Pol', '« Mais tu reviendras nous le montrer, hein ? »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
+        { k: 'B', label: 'Le soigner avec une Potion', go: 'c4h', if: () => hasItem('potion') || hasItem('superpotion'), why: 'Il te faudrait une Potion', flag: 'ORPHELIN', fx: { rep: 1 },
+          run: () => { useItem(hasItem('potion') ? 'potion' : 'superpotion'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; m.hp = maxHp(m); addMon(m); dexCatch(sp); },
+          res: [P(`Tu vaporises doucement la Potion. Le petit ${sp} cesse de trembler et se blottit contre ${pk()}.`), SAY('Soazig', '« Regarde, ils sont copains ! Prends-le. Ici, il finirait par se faire attraper. »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
+        { k: 'C', label: 'Leur expliquer comment s\'en occuper, et le leur laisser', go: 'c4h', flag: 'ORPHELIN_LAISSE', fx: { rep: 1, lien: 1 },
+          res: [P(`Tu leur montres comment ${pk()} aime être gratté derrière l'oreille, ce qu'il mange, comment le garder au chaud. Ils t'écoutent comme si tu étais un professeur.`), SAY('Pol', '« On va s\'en occuper super bien. Promis. »')] },
+        back4
+      ] }; },
+
+  c4porche: () => { const f = S.flags;
+    return { ...H4, place: 'Bourg-Lanterne · sous un porche', title: 'Le Veilleur', enter: () => { f.PORCHE_VU = true; },
+      html: P('Sous un porche, un jeune homme en manteau gris fume une pipe éteinte. Sa capuche est baissée. Il n\'a pas l\'air beaucoup plus vieux que Maël.') +
+        SAY('Gweltaz', '« Ne crie pas. Je ne vais rien te faire. Je m\'appelle Gweltaz. Je suis… j\'étais… enfin, je porte encore le manteau. »') +
+        SAY('Gweltaz', '« Ysolde disait qu\'on allait sortir Aurelle de la misère. Qu\'avec la brume, on tiendrait les routes de la mer, qu\'on fixerait les prix du poisson, que plus personne ne crèverait de faim ici. Et c\'est vrai, j\'ai mangé tous les soirs. »') +
+        SAY('Gweltaz', '« Mais j\'ai vu les cales. J\'ai vu des gamins trier de la glace jusqu\'à ne plus sentir leurs doigts. Je veux partir. Il y a un bateau pour le continent à l\'aube. Le billet coûte 300 P$, et je n\'ai plus rien. »'),
+      choices: [
+        { k: 'A', label: 'Lui payer son billet (300 P$)', go: 'c4h', if: () => S.money >= 300, why: 'Il te faudrait 300 P$', flag: 'GWELTAZ_AIDE', fx: { alerte: -2, rep: 1 }, run: () => { S.money -= 300; f.MOT_DE_PASSE = true; },
+          res: [SAY('Gweltaz', '« Tu… Merci. » Il serre les pièces dans son poing. « Écoute bien. Les patrouilles changent à minuit, côté jetée. Et le mot de passe, c\'est « Marée basse, lumière haute ». Ils ne l\'ont jamais changé. Ysolde dit que la tradition, c\'est important. »'),
+            P('Il ôte son manteau gris, le plie, et le jette dans le port. Puis il disparaît vers les quais.'), P('<b>Alerte des Veilleurs −2.</b> Tu connais le mot de passe.')] },
+        { k: 'B', label: '« Parle-moi des Veilleurs, et je ne dirai rien. »', go: 'c4h', flag: 'GWELTAZ_PARLE', fx: { alerte: -1 },
+          res: [SAY('Gweltaz', '« D\'accord. Mais vite. » Il baisse la voix. « Brask commande les cales. Il est dur, mais il n\'a jamais levé la main sur un prisonnier. On dit qu\'il a une fille, quelque part. Ysolde est au Pic, avec le Diapason. Elle ne descend plus. »'),
+            SAY('Gweltaz', '« Et si tu montes au phare, passe par la jetée après minuit. Les gardes de nuit dorment debout. »'), P('<b>Alerte des Veilleurs −1.</b>')] },
+        { k: 'C', label: 'Le dénoncer à la garde du port', go: 'c4h', flag: 'GWELTAZ_DENONCE', fx: { rep: 1, alerte: 1 },
+          res: [P('Tu siffles les gardes du port. Gweltaz te regarde, sans même essayer de s\'enfuir. On l\'emmène.'), P('Les habitants qui ont vu la scène te saluent. Mais plus loin, sur le port, une lanterne grise se tourne lentement vers toi.'), P('<b>Réputation +1, Alerte des Veilleurs +1.</b>')] },
+        back4
+      ] }; }
+});
 
 /* ================= Sac (hors combat) ================= */
 /* Avec 4 attaques déjà connues, la nouvelle attaque attend dans le sac : le joueur choisit laquelle oublier. */
