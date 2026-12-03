@@ -493,7 +493,9 @@ function migrate(d) {
 }
 const lead = () => S.party[0];
 const pk = () => lead() ? mname(lead()) : 'ton Pokémon';
-const starter = () => lead() ? lead().sp : null;
+const starterMon = () => S.party.find(m => !m.gift && ['Plante', 'Feu', 'Eau'].some(t => LINE[t].includes(m.sp))) || lead();
+const starter = () => { const m = starterMon(); if (!m) return null; const t = ['Plante', 'Feu', 'Eau'].find(t => LINE[t].includes(m.sp)); return t ? LINE[t][0] : m.sp; };
+const SN = () => { const m = starterMon(); return m ? mname(m) : ''; };
 const rivalPk = () => RIVAL[starter()] || 'Salamèche';
 
 function toast(msg, minus) {
@@ -943,7 +945,7 @@ const SC = {
     html: P('À mi-chemin, la cloche de la côte se met à sonner. Un coup. Deux. Trois.') + P('Au loin, une ligne blanche avance sur le sable. Vite. Beaucoup trop vite.'),
     choices: [
       { k: 'A', label: 'Faire demi-tour en courant', go: 'c24b', fx: { brume: 1 }, res: [P('Tu cours jusqu\'à en avoir mal aux poumons et tu atteins la terre ferme avec de l\'eau jusqu\'aux chevilles. Il ne reste que le chemin des falaises.')] },
-      { k: 'B', label: 'Nager en t\'accrochant à Carapuce', go: 'c25', if: () => starter() === 'Carapuce' && lead().hp > 0, why: 'Il faudrait un Pokémon nageur en forme', fx: { lien: 1 }, res: [P(`${pk()} plonge sans hésiter. Tu t\'agrippes à sa carapace et il te tire, vague après vague, jusqu\'à un rocher. Vous restez là, trempés, à rire nerveusement.`)] },
+      { k: 'B', label: `Nager en t'accrochant à ${SN()}`, go: 'c25', if: () => starter() === 'Carapuce' && lead().hp > 0, why: 'Il faudrait un Pokémon nageur en forme', fx: { lien: 1 }, res: [P(`${pk()} plonge sans hésiter. Tu t\'agrippes à sa carapace et il te tire, vague après vague, jusqu\'à un rocher. Vous restez là, trempés, à rire nerveusement.`)] },
       { k: 'C', label: 'T\'attacher à une balise avec la Corde', go: 'c25', if: () => hasItem('corde'), why: 'Il te faudrait la Corde', fx: { brume: 1 }, run: () => { useItem('corde'); }, res: [P('Tu t\'attaches au mât d\'une balise. L\'eau monte jusqu\'à ta poitrine, glacée, puis redescend au bout de longues heures. La Corde est fichue, mais tu es vivant.')] },
       { k: 'D', label: 'Souffler dans le Sifflet de phare', go: 'c25', if: () => hasItem('sifflet') && S.rep >= 0, why: hasItem('sifflet') ? 'Ta réputation est trop mauvaise : les pêcheurs ne viendront pas pour toi' : 'Il te faudrait le Sifflet', res: [P('Trois notes aiguës. Une barque sort de la brume, deux pêcheurs aux avirons. « Monte, gamin. Odile nous tuerait s\'il t\'arrivait quelque chose. »')] },
       { k: 'E', label: 'Continuer à pied, plus vite', go: 'fatal', run: () => { S.fatal = 'maree'; } }
@@ -998,9 +1000,9 @@ const SC = {
     chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', time: 'aube', place: 'Bois de Ferlune · l\'orée', title: 'L\'orée dans la brume',
     html: P('Au bout du hameau commence le Bois de Ferlune. La brume grise y est si épaisse que tu ne vois plus tes pieds.') + P(`Des voix appellent ton prénom. « ${esc(S.name)}… ${esc(S.name)}… » Elles viennent de partout à la fois.`) + P(`${pk()} se colle contre ta jambe.`),
     choices: [
-      { k: 'A', label: starter() === 'Salamèche' ? 'Avancer à la lueur de la flamme de Salamèche' : 'Allumer la Lanterne et avancer', go: 'c32', if: () => starter() === 'Salamèche' || hasItem('lanterne'), why: 'Il te faudrait une lumière (la Lanterne, ou un Salamèche)',
+      { k: 'A', label: starter() === 'Salamèche' ? `Avancer à la lueur de la flamme de ${SN()}` : 'Allumer la Lanterne et avancer', go: 'c32', if: () => starter() === 'Salamèche' || hasItem('lanterne'), why: 'Il te faudrait une lumière (la Lanterne, ou un Salamèche)',
         res: [P('La lumière découpe un cercle doré dans la brume. Au bord du cercle, des formes violettes reculent en sifflant : des Fantominus. Tant que la lumière brille, ils n\'approchent pas.')] },
-      { k: 'B', label: 'Laisser Bulbizarre te guider à l\'odeur des pins', go: 'c32', if: () => starter() === 'Bulbizarre' && S.lien >= 4, why: starter() === 'Bulbizarre' ? 'Bulbizarre ne te fait pas encore assez confiance' : 'Il faudrait un Bulbizarre', fx: { lien: 1 },
+      { k: 'B', label: `Laisser ${SN()} te guider à l'odeur des pins`, go: 'c32', if: () => starter() === 'Bulbizarre' && S.lien >= 4, why: starter() === 'Bulbizarre' ? `${SN()} ne te fait pas encore assez confiance` : 'Il faudrait un Bulbizarre', fx: { lien: 1 },
         res: [P(`${pk()} renifle, hésite, puis part d'un pas sûr. Il suit l'odeur de résine, d'arbre en arbre. Les voix se taisent derrière vous.`)] },
       { k: 'C', label: 'Attendre que la brume s\'éclaircisse', go: 'c32', fx: { brume: 2 }, res: [P('Tu t\'assieds sur une souche et tu attends. Longtemps. La brume finit par s\'ouvrir un peu, assez pour voir le sentier, mais il est déjà tard, et elle a gagné du terrain partout ailleurs.')] },
       { k: 'D', label: 'Avancer quand même, sans lumière', go: 'c31b' }
@@ -1036,7 +1038,7 @@ const SC = {
     choices: [
       !S.flags.LAMANTINE_SOIGNE && { k: 'A', label: 'Soigner Lamantine avec un objet de soin', go: 'c33', if: () => hasItem('superpotion') || hasItem('potion') || hasItem('baie'), why: 'Il te faudrait une Potion ou une Baie Oran',
         run: () => { useItem(hasItem('baie') ? 'baie' : hasItem('potion') ? 'potion' : 'superpotion'); return soignerLamantine(); } },
-      !S.flags.LAMANTINE_SOIGNE && starter() === 'Bulbizarre' && { k: 'B', label: 'Laisser Bulbizarre chercher des herbes', go: 'c33', fx: { lien: 1 }, run: () => soignerLamantine() },
+      !S.flags.LAMANTINE_SOIGNE && starter() === 'Bulbizarre' && { k: 'B', label: `Laisser ${SN()} chercher des herbes`, go: 'c33', fx: { lien: 1 }, run: () => soignerLamantine() },
       S.keys.includes('medaillon') && !S.flags.PASSEUR_SOUVENIR && { k: 'C', label: 'Lui montrer le Médaillon d\'Odile', go: 'c33', flag: 'PASSEUR_SOUVENIR', sound: 'bell',
         res: [P('Le vieil homme prend le médaillon. Ses mains se mettent à trembler. Il ouvre le sien, caché sous sa chemise : le même.'), P('Il pleure sans bruit, longtemps.'),
           SAY('Passeur', `« Odile… C'est elle qui t'envoie ? Alors je me souviens. Je m'appelle Armand Kerlann. J'étais le gardien du Grand Phare… et je suis ton grand-père. Tu as les yeux d'Odile. »`),
@@ -1140,10 +1142,10 @@ const EV = {
       { k: 'C', label: 'Passer ton chemin', go: 'c22' }
     ] }),
   5: () => { const sal = starter() === 'Salamèche';
-    return { title: 'Averse', html: P('Le ciel crève d\'un coup. Une pluie froide et lourde balaie le sentier.') + (sal ? P('La flamme de Salamèche crépite et faiblit dangereusement.') : P(`${pk()} s'ébroue sous la pluie, pas plus gêné que ça.`)),
+    return { title: 'Averse', html: P('Le ciel crève d\'un coup. Une pluie froide et lourde balaie le sentier.') + (sal ? P(`La flamme de ${SN()} crépite et faiblit dangereusement.`) : P(`${pk()} s'ébroue sous la pluie, pas plus gêné que ça.`)),
       choices: sal ? [
-        { k: 'A', label: 'L\'abriter sous la Couverture de laine', go: 'c22', if: () => hasItem('couverture'), why: 'Il te faut la Couverture', fx: { lien: 1 }, res: [P('Sous la laine, la flamme reprend des forces. Salamèche se blottit contre toi.')] },
-        { k: 'B', label: 'Courir jusqu\'à un abri', go: 'c22', fx: { lien: -1 }, res: [P('Vous arrivez trempés sous un surplomb. La flamme a tenu, de justesse. Salamèche tremble et ne te regarde pas.')] }
+        { k: 'A', label: 'L\'abriter sous la Couverture de laine', go: 'c22', if: () => hasItem('couverture'), why: 'Il te faut la Couverture', fx: { lien: 1 }, res: [P(`Sous la laine, la flamme reprend des forces. ${SN()} se blottit contre toi.`)] },
+        { k: 'B', label: 'Courir jusqu\'à un abri', go: 'c22', fx: { lien: -1 }, res: [P(`Vous arrivez trempés sous un surplomb. La flamme a tenu, de justesse. ${SN()} tremble et ne te regarde pas.`)] }
       ] : [{ k: '→', label: 'Continuer', go: 'c22' }] }; },
   6: () => ({ title: 'Patrouille grise', html: P('Deux silhouettes en manteau gris remontent le sentier, lanterne éteinte à la main. Des Veilleurs.'),
     choices: [
@@ -1163,7 +1165,7 @@ const EV = {
 };
 function hide() {
   const ok = starter() === 'Bulbizarre' || Math.random() < 0.5;
-  if (ok) S.res = { html: P(starter() === 'Bulbizarre' ? 'Bulbizarre se fond dans les herbes et t\'entraîne avec lui. Les Veilleurs passent à un mètre sans rien voir.' : 'Tu retiens ton souffle. Les Veilleurs passent sans te voir.'), go: 'c22' };
+  if (ok) S.res = { html: P(starter() === 'Bulbizarre' ? `${SN()} se fond dans les herbes et t'entraîne avec lui. Les Veilleurs passent à un mètre sans rien voir.` : 'Tu retiens ton souffle. Les Veilleurs passent sans te voir.'), go: 'c22' };
   else { fx({ alerte: 1 }); S.res = { html: P('Une branche craque sous ton pied. Les Veilleurs se retournent, te dévisagent longuement, puis repartent. Ils ont noté quelque chose.'), go: 'c22' }; }
   return 'res';
 }
@@ -1793,13 +1795,14 @@ function go(id) {
     S.evoPend = S.party.map((m, i) => evoReady(m) ? i : -1).filter(i => i >= 0);
     if (S.evoPend.length) { S.evoRet = id; id = 'evo'; }
   }
-  if (id === 'c21' && S.chapter !== 'ch2') { S.chapter = 'ch2'; fx({ brume: 1 }); if (!S.visited.includes('sentier')) S.visited.push('sentier'); }
+  if (id === 'c21' && S.chapter !== 'ch2') { S.chapter = 'ch2'; healAll(); toast('Odile a soigné ton équipe avant ton départ.'); fx({ brume: 1 }); if (!S.visited.includes('sentier')) S.visited.push('sentier'); }
   if (id === 'c41' && S.chapter !== 'ch4') { S.chapter = 'ch4'; if (!S.visited.includes('bourg')) S.visited.push('bourg'); if (hasKey('manteau') && !S.flags.MANTEAU_RECONNU) { S.flags.MANTEAU_RECONNU = true; fx({ rep: -1 }); } }
   if (S.chapter === 'ch4' && S.alerte >= 4 && !S.flags.CAGE && !['battle', '__res', 'evo', 'fatal', 'c4cage', 'title', 'name', 'nick', 'fin4', 'suite'].includes(id)) { S.flags.CAGE = true; S.cageRet = id; id = 'c4cage'; }
   if (id === 'fin4') carnetMark('chap', 4);
   if (id === 'c51' && S.chapter !== 'ch5') { S.chapter = 'ch5'; if (!S.visited.includes('grotte')) S.visited.push('grotte'); if (lineMon('Plante')) { if (hasItem('couverture')) { S.flags.COUVERTURE_PIC = true; fx({ lien: 1 }); } else fx({ lien: -1 }); } }
   if (id === 'c53' && !S.visited.includes('pic')) S.visited.push('pic');
   if (id === 'c61' && S.chapter !== 'ch6' && S.chapter !== 'ch7') { S.chapter = 'ch6'; healAll(); }
+  { const ch = { c31: 'CH3', cap1: 'CAP', c41: 'CH4', c51: 'CH5', c71: 'CH7' }[id]; if (ch && !S.flags['SOIN_' + ch]) { S.flags['SOIN_' + ch] = true; healAll(); toast('Nouveau chapitre : ton équipe a repris des forces.'); } }
   if (id === 'c33') S.flags.PASSEUR_VU = true;
   if (id === 'cap1' && !S.visited.includes('cap')) S.visited.push('cap');
   if (id === 'c77') S.flags.DOV_BATTU = true;
