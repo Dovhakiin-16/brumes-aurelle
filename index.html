@@ -810,7 +810,9 @@ const SC = {
   p2: () => ({
     chapter: 'Prologue · La veille du Souffle', bg: 'quai', place: 'Bruine-sur-Mer · le quai · matin', title: 'La cloche du port', sound: 'bell',
     html: P('Au matin, la brume n\'est pas partie. Sur le quai, une petite fille serre son Têtarte contre elle. C\'est Nell, la fille du pêcheur.') +
-      SAY('Nell', '« Yann n\'est pas rentré de la pêche de nuit ! Son bateau est revenu tout seul, vide. Personne ne veut aller le chercher dans la brume… »'),
+      SAY('Nell', '« Yann n\'est pas rentré de la pêche de nuit ! Son bateau est revenu tout seul, vide. Personne ne veut aller le chercher dans la brume… »') +
+      P('Derrière elle, deux pêcheurs parlent à voix basse en regardant le large.') + SAY('Pêcheur', '« Le bateau du petit Yann. Comme celui d\'Armand, il y a sept ans. Même brume, même silence. »') +
+      SAY('Nell', '« Il m\'avait promis de me rapporter un Kokiyas. Il tient toujours ses promesses. Toujours ! »'),
     choices: [
       { k: 'A', label: '« Je vais le retrouver. »', go: 'c11', fx: { rep: 1 }, flag: 'QUETE_YANN', res: [P('Nell lève vers toi des yeux rouges. Elle hoche la tête, très fort.'), SAY('Nell', '« Promis ? »'), P('Promis.')] },
       { k: 'B', label: '« Attends les adultes, ils vont s\'en occuper. »', go: 'c11', res: [P('Nell baisse la tête et s\'en va sans un mot. Les adultes, eux, regardent la mer sans bouger.')] }
@@ -820,6 +822,9 @@ const SC = {
     chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Bruine-sur-Mer · labo du Pr Marrec', title: 'Trois Poké Balls',
     html: P('Le Pr Elian Marrec n\'a pas dormi. Des feuilles couvertes de courbes jonchent son bureau.') +
       SAY('Marrec', `« Regarde, ${esc(S.name)}. La brume monte et descend toutes les quatre minutes, exactement. Comme une respiration forcée. Ce n'est pas la nature. Quelqu'un la fabrique. »`) +
+      P('Il tapote une vieille photo punaisée au-dessus du bureau : un homme barbu, souriant, devant le Grand Phare de Bourg-Lanterne.') +
+      SAY('Marrec', '« Ton grand-père, Armand, aurait compris tout de suite. Il disait que le Souffle a un rythme, comme la marée : lent, régulier, paisible. Celui-là n\'a plus de rythme. Il halète. »') +
+      SAY('Marrec', '« Armand a disparu au dernier Souffle, il y a sept ans. Et la brume revient sept jours trop tôt. Je ne crois pas aux coïncidences. »') +
       P('Il pose trois Poké Balls sur la table.') + SAY('Marrec', '« Si tu comptes sortir du village, tu ne sortiras pas seul. Choisis. »'),
     starters: true
   }),
@@ -836,6 +841,7 @@ const SC = {
     chapter: 'Chapitre 1 · Le premier compagnon', bg: 'labo', place: 'Labo du Pr Marrec', title: 'Maël débarque', sprite: rivalPk(),
     html: P('La porte claque contre le mur. Maël, ton ami d\'enfance, entre en trombe, les bottes encore pleines de sable.') + SAY('Maël', '« Le prof distribue des Pokémon et personne ne me prévient ? »') +
       P(`Il attrape la dernière Poké Ball à portée de main, celle de ${rivalPk()}, et la fait sauter dans sa paume.`) +
+      SAY('Maël', '« Tu te souviens, quand on jouait aux gardiens de phare sur les rochers ? Toi, tu voulais toujours être la lumière. Moi, le bateau qui rentre au port. »') + P('Il essaie de sourire. Ça ne marche pas très bien.') +
       SAY('Maël', `« Mon père a perdu son bateau à cause de cette brume. Moi, je vais devenir assez fort pour tout arranger. Un combat, ${esc(S.name)}. Tout de suite. »`),
     choices: [{ k: '!', label: 'Accepter le combat', go: 'battle', run: () => { startBattle({ trainer: 'mael' }); } }]
   }),
@@ -868,6 +874,8 @@ const SC = {
   c14: () => ({
     chapter: 'Chapitre 1 · Le premier compagnon', bg: 'maison', place: 'Maison d\'Odile', title: 'Le sac de grand-mère',
     html: P(`Odile installe ${pk()} près du feu pour qu'il reprenne des forces. Puis elle pose sur la table un vieux sac de marin et sept objets alignés.`) +
+      SAY('Odile', '« C\'était le sac de ton grand-père. Il disait qu\'un bon gardien ne porte pas ce qui est lourd, il porte ce qui est utile. »') +
+      SAY('Odile', '« Et écoute-moi bien. Cette brume grise, elle appelle les gens par leur nom. Si tu entends une voix dans le bois, même la mienne, ne la suis pas. Promets-le moi. »') +
       SAY('Odile', '« Tu ne pourras pas tout porter. Choisis ce qui te ressemble. »') + P('Choisis <b>4 objets</b>. Ce choix comptera plus tard.'),
     enter: healAll, bagPick: true
   }),
@@ -1019,6 +1027,8 @@ const SC = {
     chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Bois de Ferlune · la cabane du Passeur', title: 'La cabane du Passeur',
     html: P('Une cabane de rondins, un potager mangé par la brume. Devant la porte, un vieil homme à la barbe blanche est agenouillé près d\'un grand Pokémon blanc : un Lamantine, couvert de griffures violettes.') +
       SAY('Passeur', '« Les Fantominus. Ils reviennent chaque nuit depuis que la brume est grise. »') + P('Il ne se souvient ni de son nom, ni d\'où il vient. Les gens du coin l\'appellent le Passeur.') +
+      (S.flags.PASSEUR_SOUVENIR ? '' : SAY('Passeur', '« Je me suis réveillé ici, il y a sept hivers, avec ce Lamantine qui me léchait la figure. Pas de nom. Pas de famille. Seulement un air de musique dans la tête, que je n\'arrive pas à finir. »') +
+        P('Il fredonne. Tu reconnais tout de suite la mélodie : la comptine du Souffle, celle d\'Odile.')) +
       (S.flags.BUCHERON_RUMEUR ? SAY('Passeur', '« Le bûcheron est passé ce matin. Il m\'a parlé d\'un jeune qui l\'a laissé dans le fossé… Ce n\'était pas toi, j\'espère. »') : '') +
       (S.flags.LAMANTINE_SOIGNE ? P('Lamantine, soigné, somnole contre le mur de la cabane.') : '') + (S.flags.PASSEUR_SOUVENIR ? P('Armand ne te quitte plus des yeux.') : ''),
     choices: [
@@ -1532,6 +1542,8 @@ Object.assign(SC, {
       html: P('Au sommet, dans un cercle de cristaux, un immense oiseau de glace dort, la tête sous l\'aile : Artikodin. Son souffle est agité, et à chaque expiration la brume grise roule vers la vallée.') +
         P('Devant lui, une femme en manteau gris joue du Diapason de Givre. Chaque note fait trembler les cristaux. Ysolde.') +
         SAY('Ysolde', '« Les routes maritimes, la faim, les phares qu\'on a laissés s\'éteindre. Personne ne s\'en souciait. Moi, si. Avec la brume, plus aucun bateau ne passe sans payer Aurelle. »') +
+        SAY('Ysolde', '« Armand m\'a tout appris. La lumière, les marées, le pacte. Il croyait aux promesses vieilles de trois cents ans. Moi, j\'ai vu les enfants de Bourg-Lanterne manger des algues bouillies l\'hiver. Les promesses, ça ne nourrit personne. »') +
+        P('Elle s\'arrête de jouer un instant et te regarde, vraiment, pour la première fois.') + SAY('Ysolde', '« Tu as ses yeux. Il serait fier de toi. Moi, ça m\'est égal. »') +
         (f.MAEL_VEILLEUR ? P('Maël est à ses côtés, en uniforme gris. Il évite ton regard.') : '') +
         (pacte ? SAY('Ysolde', '« Tu es venu. Bien. Tiens les cristaux pendant que je joue la dernière note. »') : '') +
         (al ? P(al === 'Maël' ? 'Maël arrive derrière toi, essoufflé. « Je suis là. »' : 'Brask arrive derrière toi, sans masque. « Je te l\'avais dit : ses deux mains. »') : ''),
@@ -1704,7 +1716,9 @@ Object.assign(SC, {
   c44: () => ({
     chapter: CH4, bg: 'phare', place: 'Le Grand Phare · l\'escalier', title: 'Brask', sprite: 'Gravalanch',
     html: P('L\'escalier de la lanterne monte en colimaçon. Sur le premier palier, un colosse au masque gris te barre la route : Brask, le lieutenant des Veilleurs.') +
-      SAY('Brask', '« Personne ne monte. Ordre d\'Ysolde. Rien de personnel, gamin. »') + P('Un Gravalanch roule hors de sa Poké Ball, et les marches tremblent.'),
+      SAY('Brask', '« Personne ne monte. Ordre d\'Ysolde. Rien de personnel, gamin. »') +
+      SAY('Brask', '« Tu sais combien de gardiens ont perdu leur travail quand on a installé les radars ? Moi, je sais. J\'étais l\'un d\'eux. Ysolde nous a redonné un salaire, un toit, une raison de nous lever. Alors je garde l\'escalier. »') +
+      (hasKey('lettre') ? P('Dans ta poche, la lettre froissée signée Lila te paraît soudain très lourde.') : '') + P('Un Gravalanch roule hors de sa Poké Ball, et les marches tremblent.'),
     choices: [
       { k: 'A', label: 'Combattre Brask', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'brask' }) },
       !debout() ? { k: 'B', label: 'Reprendre ton souffle un instant', go: 'c44', run: halfHp, res: [P('Tu recules de quelques marches. Brask ne te suit pas : il attend. Ton équipe reprend un peu de forces.')] } : null
