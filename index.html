@@ -643,13 +643,14 @@ const scenery = (k, time) => `<div class="scenery" aria-hidden="true"><svg viewB
 /* ================= Carte ================= */
 const NODES = [
   { id: 'bruine', n: 'Bruine-sur-Mer', x: 62, y: 178 }, { id: 'sentier', n: 'Sentier des Salicornes', x: 128, y: 140 },
-  { id: 'ferlune', n: 'Bois de Ferlune', x: 176, y: 96 }, { id: 'bourg', n: 'Bourg-Lanterne', x: 250, y: 150 },
+  { id: 'ferlune', n: 'Bois de Ferlune', x: 176, y: 96 }, { id: 'cap', n: 'Cap aux Mouettes', x: 222, y: 112 }, { id: 'bourg', n: 'Bourg-Lanterne', x: 250, y: 150 },
   { id: 'grotte', n: 'Grotte des Murmures', x: 282, y: 92 }, { id: 'pic', n: 'Pic Givrin', x: 316, y: 44 }
 ];
 const DEXZONES = [
   { n: 'Ton starter', node: 'bruine', sp: ['Bulbizarre', 'Salamèche', 'Carapuce'] },
   { n: 'Sentier des Salicornes', node: 'sentier', sp: ['Roucool', 'Rattata', 'Nidoran♀', 'Nidoran♂', 'Kokiyas', 'Krabby', 'Miaouss', 'Caninos', 'Nosferapti'] },
   { n: 'Bois de Ferlune', node: 'ferlune', sp: ['Rattata', 'Roucool', 'Nidoran♀', 'Nidoran♂', 'Miaouss', 'Fantominus', 'Têtarte'] },
+  { n: 'Cap aux Mouettes', node: 'cap', sp: ['Têtarte', 'Stari', 'Racaillou', 'Caninos', 'Krabby', 'Kokiyas', 'Ronflex'] },
   { n: 'Bourg-Lanterne', node: 'bourg', sp: ['Rattatac', 'Nosferalto', 'Nidorino', 'Gravalanch', 'Stari', 'Staross', 'Spectrum'] },
   { n: 'Grotte des Murmures', node: 'grotte', sp: ['Nosferapti', 'Nosferalto', 'Racaillou', 'Otaria', 'Lippoutou'] },
   { n: 'Pic Givrin', node: 'pic', sp: ['Spectrum', 'Akwakwak', 'Ectoplasma', 'Artikodin'] },
@@ -664,7 +665,7 @@ function dexHTML() {
       ? `<div class="dexcell ${caught(sp) ? 'got' : ''}" title="${esc(sp)}">${spr(sp)}<small>${esc(sp)}${caught(sp) ? ' ●' : ''}</small></div>`
       : `<div class="dexcell unk" title="Inconnu">${spr(sp)}<small>???</small></div>`).join('')}</div>`).join('') + '</div>';
 }
-const SCENE_NODE = id => (['c51', 'c52', 'gev'].includes(id) ? 'grotte' : ['c53', 'c54', 'c55', 'c56', 'fin5'].includes(id) ? 'pic' : ['c4h', 'c4aub', 'c4chant', 'c4poste', 'c4ponton', 'c4enf', 'c4porche', 'c41', 'c41m', 'c42', 'c42c', 'c4cage', 'c43', 'c44', 'c44b', 'c45', 'c46', 'c46b', 'fin4'].includes(id) ? 'bourg' : ['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
+const SCENE_NODE = id => (/^cap/.test(id) ? 'cap' : ['c51', 'c52', 'gev'].includes(id) ? 'grotte' : ['c53', 'c54', 'c55', 'c56', 'fin5'].includes(id) ? 'pic' : ['c4h', 'c4aub', 'c4chant', 'c4poste', 'c4ponton', 'c4enf', 'c4porche', 'c41', 'c41m', 'c42', 'c42c', 'c4cage', 'c43', 'c44', 'c44b', 'c45', 'c46', 'c46b', 'fin4'].includes(id) ? 'bourg' : ['c27', 'c31', 'c31b', 'c32', 'fev', 'c33', 'c34', 'c34a', 'c34b', 'fin'].includes(id) ? 'ferlune' : ['c21', 'event', 'grass', 'c22', 'c22win', 'c23', 'c24', 'c24a', 'c24b', 'c25', 'c25b', 'c26', 'fatal'].includes(id) ? 'sentier' : 'bruine');
 function renderMap() {
   const cur = SCENE_NODE(S.scene === '__res' ? (S.res && S.res.go) || 'p1' : S.scene);
   const path = NODES.map((n, i) => (i ? 'L' : 'M') + n.x + ' ' + n.y).join(' ');
@@ -683,11 +684,11 @@ $('#btnMap').addEventListener('click', () => { renderMap(); $('#dlgMap').showMod
 const QUESTS = () => {
   const f = S.flags, v = n => S.visited.includes(n), post = ['ch6', 'ch7'].includes(S.chapter), apres4 = v('grotte') || post;
   const nb = (...k) => k.filter(x => f[x]).length;
-  const defis = [['Gaël', 'GAEL', 'sentier', 'Sentier des Salicornes'], ['Lou', 'LOU', 'ferlune', 'Bois de Ferlune'], ['Yvon', 'YVON', 'bourg', 'Bourg-Lanterne']]
+  const defis = [['Gaël', 'GAEL', 'sentier', 'Sentier des Salicornes'], ['Lou', 'LOU', 'ferlune', 'Bois de Ferlune'], ['Morgane', 'MORGANE', 'cap', 'Cap aux Mouettes'], ['Yvon', 'YVON', 'bourg', 'Bourg-Lanterne']]
     .concat(post ? [['Loïc', 'LOIC6', 'bourg', 'Fête des Lanternes'], ['Gwen', 'GWEN', 'bourg', 'Îles Écumes']] : []).filter(d => v(d[2]));
   return [
     { t: 'Le Souffle d\'Aurelle', main: true, on: true, st: post ? 'fini' : 'cours',
-      d: post ? 'Artikodin s\'est réveillé. La brume grise a quitté Aurelle.' : !v('sentier') ? 'Prendre le Sentier des Salicornes, vers le nord.' : !v('ferlune') ? 'Longer la côte jusqu\'au Bois de Ferlune.' : !v('bourg') ? 'Traverser le Bois de Ferlune pour rejoindre Bourg-Lanterne.' : !v('grotte') ? 'Rallumer le Grand Phare de Bourg-Lanterne.' : 'Monter au Pic Givrin par la Grotte des Murmures, et arrêter Ysolde.' },
+      d: post ? 'Artikodin s\'est réveillé. La brume grise a quitté Aurelle.' : !v('sentier') ? 'Prendre le Sentier des Salicornes, vers le nord.' : !v('ferlune') ? 'Longer la côte jusqu\'au Bois de Ferlune.' : !v('cap') ? 'Traverser le Bois de Ferlune pour rejoindre Bourg-Lanterne.' : !v('bourg') ? 'Passer le Cap aux Mouettes pour rejoindre Bourg-Lanterne.' : !v('grotte') ? 'Rallumer le Grand Phare de Bourg-Lanterne.' : 'Monter au Pic Givrin par la Grotte des Murmures, et arrêter Ysolde.' },
     { t: 'Le frère de Nell', on: f.QUETE_YANN, st: f.YANN_SAUVE ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.YANN_SAUVE ? (f.NELL_SUIT || f.NELL_SAUVEE ? 'Nell et Yann sont enfin réunis.' : 'Tu as libéré Yann des cales du Grand Phare.') : apres4 ? 'Yann est resté prisonnier des Veilleurs.'
         : f.NELL_ENLEVEE ? 'Nell a été emportée par la brume. Elle a peut-être rejoint les autres disparus… et son frère.' : f.NELL_SUIT ? 'Nell t\'accompagne. On dit que les disparus sont retenus par les Veilleurs.' : 'Nell compte sur toi pour retrouver Yann, disparu en mer pendant la nuit.' },
@@ -707,6 +708,10 @@ const QUESTS = () => {
         : apres4 ? 'La lettre n\'est jamais arrivée à son destinataire.' : 'Une enfant, Lila, supplie son papa de rentrer. Il « travaille pour des gens gris ».' },
     { t: 'Le champion sous pression', on: v('bourg'), st: f.CORENTIN_LIBRE ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.CORENTIN_LIBRE ? 'Corentin a retrouvé sa sœur Annaïg et t\'a confié le Badge Marée.' + (f.ARENE ? ' Vous avez disputé votre match d\'honneur.' : '') : apres4 ? 'Corentin obéit toujours aux Veilleurs.' : 'Corentin, le champion de Bourg-Lanterne, obéit aux Veilleurs. Quelque chose le retient.' },
+    { t: 'Le Petit Feu', on: f.ROZENN, st: f.PETIT_FEU ? 'fini' : v('bourg') ? 'rate' : 'cours',
+      d: f.PETIT_FEU ? 'Tu as rallumé le Petit Feu avec Rozenn. La brume a reculé d\'un pas.' : v('bourg') ? 'Le Petit Feu du cap est resté éteint.' : 'Rozenn veut rallumer le Petit Feu, le phare du cap. Il lui faut de la lumière : une lanterne ou une flamme.' },
+    { t: 'Le dormeur du chemin', on: f.RONFLEX_VU, st: f.RONFLEX_PASSE ? 'fini' : 'cours',
+      d: f.RONFLEX_CAPTURE ? 'Tu as réveillé le Ronflex… et il fait maintenant partie de ton équipe.' : f.RONFLEX_PASSE ? 'Le Ronflex ne bloque plus le chemin du cap.' : 'Un Ronflex dort en travers du seul chemin vers Bourg-Lanterne.' },
     { t: 'La comptine oubliée', on: f.AUBERGE_VU, st: f.COMPTINE_FINI ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.COMPTINE_FINI ? 'Tu as rendu sa chanson à Mathurin. Il t\'a offert une Pierre Lune.' : apres4 ? 'Mathurin cherche toujours la fin de sa comptine.' : 'Mathurin, à l\'auberge du Hareng Fumé, a oublié la dernière ligne de la comptine du Souffle.' },
     { t: 'Le Roucool de la factrice', on: f.POSTE_VU, st: f.PLUME ? 'fini' : apres4 ? 'rate' : 'cours',
@@ -751,6 +756,7 @@ const PEOPLE = {
   vendeur: ['capuche', { H: '#3a2a20', s: '#e0b890', C: '#3a2a20' }],
   mathurin: ['barbe', { H: '#e9e4dc', W: '#e9e4dc', s: '#d0a070', C: '#2f5aa8' }], margot: ['long', { H: '#a8683a', s: '#f0c8a0', C: '#c0504d' }], erwan: ['court', { H: '#3a2a20', s: '#c99a70', C: '#e9c23b' }],
   pol: ['court', { H: '#e8c060', s: '#f0c8a0', C: '#79c08a' }], soazig: ['long', { H: '#2a2a2a', s: '#d9a77a', C: '#e07aa0' }], gweltaz: ['capuche', { H: '#6b7280', s: '#e0b890', k: '#e9d36b', C: '#4b5260' }],
+  rozenn: ['long', { H: '#e9e4dc', s: '#e0b890', C: '#3b63b0' }], morgane: ['court', { H: '#c0504d', s: '#d9a77a', C: '#6a8a3a' }],
   bucheron: ['barbe', { H: '#6a3a1a', W: '#6a3a1a', s: '#d9a07a', C: '#a03a2a' }], moi: ['court', { H: '#2e2a26', s: '#e0b890', C: '#4a7fd0' }]
 };
 const faceCache = {};
@@ -1081,7 +1087,7 @@ const SC = {
   fin: () => ({
     chapter: 'Chapitre 3 · Le Bois de Ferlune', bg: 'bois', place: 'Lisière est du Bois de Ferlune', title: 'Fin du chapitre 3',
     html: P('Les arbres s\'écartent. En contrebas, Bourg-Lanterne et son Grand Phare, toujours noir. Des silhouettes grises patrouillent sur le port.') + P('Voici ce que tes choix ont déjà décidé :') + summary(),
-    choices: [{ k: '→', label: 'Descendre vers Bourg-Lanterne', go: 'c41' }]
+    choices: [{ k: '→', label: 'Prendre le chemin du cap vers Bourg-Lanterne', go: 'cap1' }]
   }),
   suite: () => ({
     chapter: 'Après la fin', bg: 'quai', place: 'Bruine-sur-Mer', title: 'Une lettre sous la porte',
@@ -1722,6 +1728,7 @@ function go(id) {
   if (id === 'c53' && !S.visited.includes('pic')) S.visited.push('pic');
   if (id === 'c61' && S.chapter !== 'ch6' && S.chapter !== 'ch7') { S.chapter = 'ch6'; healAll(); }
   if (id === 'c33') S.flags.PASSEUR_VU = true;
+  if (id === 'cap1' && !S.visited.includes('cap')) S.visited.push('cap');
   if (id === 'c77') S.flags.DOV_BATTU = true;
   if (id === 'c71' && S.chapter !== 'ch7') { S.chapter = 'ch7'; S.r7 = 0; carnetMark('chap', 6); }
   if (id === 'c55') S.flags.DIAPASON_BRISE = true;
@@ -1963,6 +1970,9 @@ const TRAINERS = {
   gael: { name: 'Gaël', who: 'PÊCHEUR GAËL', chap: 'Combat facultatif · Les rochers', title: 'Combat contre Gaël', bg: 'sentier', xp: 40, loseXp: 10, off: -1,
     team: () => [mkMon('Kokiyas', 5), mkMon('Krabby', 5), mkMon(starterType() === 'Feu' ? 'Roucool' : 'Otaria', 6)], end: r => { S.flags.GAEL = true; if (r === 'win') { S.money += 150; toast('+150 P$'); } else halfHp();
       S.res = { html: r === 'win' ? SAY('Gaël', '« Bien joué ! Tiens, pour ta route. Et méfie-toi de la grève quand la cloche sonne. »') : SAY('Gaël', '« Pas mal, pour un début. Repose-toi un peu avant de repartir. »'), go: 'c21' }; go('__res'); } },
+  morgane: { name: 'Morgane', who: 'GRIMPEUSE MORGANE', chap: 'Combat facultatif · La falaise', title: 'Combat contre Morgane', bg: 'greve', xp: 45, loseXp: 10,
+    team: () => [mkMon('Racaillou', 8), mkMon('Stari', 9)], end: r => { S.flags.MORGANE = true; if (r === 'win') { S.money += 220; toast('+220 P$'); } else halfHp();
+      S.res = { html: r === 'win' ? SAY('Morgane', '« Pas mal ! Tu grimpes aussi bien que tu te bats ? Tiens, pour la route. » Elle te lance 220 P$.') : SAY('Morgane', '« La falaise, ça ne pardonne pas. Les combats non plus. Repose-toi un peu. »'), go: 'cap1' }; go('__res'); } },
   lou: { name: 'Lou', who: 'CAMPEUSE LOU', chap: 'Combat facultatif · Le ruisseau', title: 'Combat contre Lou', bg: 'bois', xp: 40, loseXp: 10,
     team: () => [mkMon('Miaouss', 7), mkMon('Nidorina', 8)], end: r => { S.flags.LOU = true; if (r === 'win') { S.money += 200; toast('+200 P$'); } else halfHp();
       S.res = { html: r === 'win' ? SAY('Lou', '« Ouah. Tu vas au phare, c\'est ça ? Alors tu en auras besoin. » Elle te donne 200 P$.') : SAY('Lou', '« Le bois rend les gens prudents. Tu apprendras. »'), go: 'c32' }; go('__res'); } },
@@ -2254,6 +2264,73 @@ function endBattle() {
   }
   go(ret);
 }
+
+/* ================= Interlude : le Cap aux Mouettes ================= */
+const CAPC = { chapter: 'Interlude · Le Cap aux Mouettes', bg: 'greve', time: 'soir' };
+function rollWildCap() {
+  const t = [['Têtarte', 25], ['Stari', 20], ['Racaillou', 20], ['Caninos', 15], ['Krabby', 10], ['Kokiyas', 10]];
+  const tot = t.reduce((a, b) => a + b[1], 0); let r = Math.random() * tot;
+  for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 7 + Math.floor(Math.random() * 3)); }
+  return mkMon('Têtarte', 7);
+}
+function ronflexFin(r) {
+  if (r === 'win' || r === 'catch') { S.flags.RONFLEX_PASSE = true; if (r === 'catch') S.flags.RONFLEX_CAPTURE = true;
+    S.res = { html: r === 'catch' ? P('La Poké Ball tremble trois fois, très longtemps, comme si Ronflex hésitait à se réveiller pour protester. Puis : clic.') + P('Le chemin est libre. Et ton équipe vient de prendre quelques kilos.')
+      : P('Ronflex bâille, se gratte le ventre, et s\'en va d\'un pas lourd vers la plage. Il s\'endort trois mètres plus loin, dans le sable. Le chemin est libre.'), go: 'cap1' }; go('__res'); return; }
+  healAll(); S.res = { html: P('Ronflex se retourne dans son sommeil et t\'écrase à moitié. Tu t\'en sors couvert de sable, ton équipe épuisée.') + P('Il ronfle déjà de nouveau. Il faudra recommencer.'), go: 'cap1' }; go('__res');
+}
+Object.assign(SC, {
+  cap1: () => { const f = S.flags, n = S.grassCap || 0;
+    return { ...CAPC, place: 'Le Cap aux Mouettes', title: n || f.ROZENN || f.RONFLEX_VU ? 'Le Cap aux Mouettes' : 'Le chemin du cap',
+      html: (n || f.ROZENN || f.RONFLEX_VU ? P(`Le vent siffle sur la lande. ${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`)
+        : P('À la sortie du bois, le chemin quitte les pins et longe une falaise battue par le vent. En bas, la mer cogne contre des rochers noirs couverts de mouettes. Elles crient toutes en même temps, comme pour se plaindre de la brume.') +
+          P('Au bout du cap, une petite tour blanche se dresse, à moitié mangée par le lierre : un phare minuscule, éteint lui aussi. Plus loin, la route descend vers Bourg-Lanterne.') +
+          (S.flags.NELL_SUIT ? SAY('Nell', '« Mon père dit que c\'est le Petit Feu. Avant, les mouettes dormaient dessus, parce qu\'il était chaud. »') : '')) +
+        (f.PETIT_FEU ? P('Tout au bout du cap, le Petit Feu brille. Les mouettes tournent autour en criant de joie.') : '') +
+        (f.RONFLEX_PASSE ? '' : P('Sur le chemin qui descend vers la ville, une énorme masse sombre ne bouge pas d\'un pouce.')),
+      choices: [
+        { k: '~', label: `Fouiller les mares et les rochers (${4 - n} restantes)`, go: 'battle', if: () => n < 4 && debout(), why: n >= 4 ? 'Tu as fait le tour des mares.' : 'Toute ton équipe est K.O.',
+          run: () => { S.grassCap = n + 1; startBattle({ wild: rollWildCap(), bg: 'greve', where: 'd\'une mare', ret: 'cap1' }); } },
+        { k: 'A', label: f.ROZENN ? 'Remonter au Petit Feu' : 'Monter jusqu\'au petit phare', go: 'cap2' },
+        f.MORGANE ? null : { k: '⚔', label: 'Défier Morgane, une grimpeuse accrochée à la falaise', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'morgane' }) },
+        f.RONFLEX_PASSE ? { k: '→', label: 'Descendre vers Bourg-Lanterne', go: 'c41' } : { k: 'B', label: 'Descendre vers Bourg-Lanterne', go: 'cap3' }
+      ].filter(Boolean) }; },
+
+  cap2: () => { const f = S.flags, fe = lineMon('Feu');
+    return { ...CAPC, place: 'Le Cap aux Mouettes · le Petit Feu', title: 'Le Petit Feu', enter: () => { f.ROZENN = true; },
+      html: f.PETIT_FEU ? P('La lampe ronronne dans sa cage de verre. Rozenn, assise sur la dernière marche, regarde la mer avec un sourire tranquille.') + SAY('Rozenn', '« Tu vois ce trait de lumière, là-bas, sur l\'eau ? C\'est le chemin. Ce n\'est pas grand-chose. Mais c\'est un chemin. »')
+        : P('Dans la tour, un escalier en colimaçon grince sous tes pas. En haut, une vieille femme en châle bleu frotte la vitre de la lanterne avec un chiffon, alors qu\'il n\'y a aucune flamme derrière.') +
+          SAY('Rozenn', '« Une visite ! Je n\'en ai plus beaucoup, depuis que la brume est grise. Je suis Rozenn. Je garde le Petit Feu. Enfin… je garde ce qu\'il en reste. »') +
+          SAY('Rozenn', '« Mon mari l\'allumait tous les soirs. Il disait qu\'un petit phare, ça ne sert pas à guider les gros bateaux. Ça sert à dire aux gens : « Quelqu\'un pense encore à vous. » »') +
+          SAY('Rozenn', '« Les Veilleurs sont passés il y a sept ans. Ils ont vidé la réserve d\'huile et cassé le briquet. Depuis, je frotte la vitre. Par habitude. Et par entêtement. »') +
+          (f.LEGENDE || f.PASSEUR_SOUVENIR ? P('Tu repenses au pacte : tant que les phares brillent, Artikodin retrouve son chemin. Même un petit phare, peut-être, ça compte.') : ''),
+      choices: f.PETIT_FEU ? [{ k: '←', label: 'Redescendre sur la lande', go: 'cap1' }] : [
+        { k: 'A', label: fe ? `Demander à ${mname(fe)} d'allumer la mèche` : 'Allumer la mèche avec ta Lanterne', go: 'cap1', if: () => !!fe || hasItem('lanterne'), why: 'Il te faudrait une flamme : la Lanterne, ou un Pokémon Feu', flag: 'PETIT_FEU', fx: fe ? { brume: -1, rep: 1, lien: 1 } : { brume: -1, rep: 1 },
+          res: [fe ? P(`${mname(fe)} s'approche de la mèche, prend une grande inspiration, et souffle une flammèche toute fine. La mèche crépite, hésite, puis prend.`) : P('Tu ouvres ta Lanterne et tends la flamme vers la mèche. Elle crépite, hésite, puis prend.'),
+            P('La lentille s\'illumine d\'un coup. Un trait de lumière jaune file sur la mer et troue la brume grise. En bas, toutes les mouettes s\'envolent en même temps.'),
+            SAY('Rozenn', '« Oh… » Elle met la main devant sa bouche. « Sept ans. Sept ans que je n\'avais pas vu ça. »'),
+            P('Dehors, la brume recule un peu, comme si elle avait reçu une gifle. <b>Brume −1.</b>'),
+            SAY('Rozenn', '« Si un petit feu peut faire ça… Imagine le Grand Phare. Va. Et rallume-le, toi qui as des amis qui crachent du feu. »')] },
+        { k: 'B', label: 'Lui demander qui étaient les Veilleurs, avant', go: 'cap2', if: () => !f.ROZENN_VEILLEURS, flag: 'ROZENN_VEILLEURS',
+          res: [SAY('Rozenn', '« Avant ? Des gardiens de phare, comme mon mari. Des gens honnêtes. Quand les bateaux à vapeur sont arrivés, avec leurs radars, on n\'a plus eu besoin d\'eux. On les a remerciés, et on les a laissés crever de faim. »'),
+            SAY('Rozenn', '« La colère, ça se garde longtemps, dans un phare éteint. Ysolde n\'a eu qu\'à souffler dessus. Je ne les excuse pas, hein. Mais je les comprends. Un peu. »')] },
+        { k: '←', label: 'Redescendre sur la lande', go: 'cap1' }
+      ] }; },
+
+  cap3: () => { const f = S.flags;
+    return { ...CAPC, place: 'Le Cap aux Mouettes · le chemin de la ville', title: 'Le dormeur', sprite: 'Ronflex', enter: () => { f.RONFLEX_VU = true; },
+      html: P('Un Ronflex. Un Ronflex énorme, allongé en travers du chemin, entre la falaise et le ravin. Son ventre se soulève lentement. Chaque ronflement fait trembler les cailloux.') +
+        P('Une mouette est posée sur son nez. Elle a l\'air d\'habiter là.') + (S.flags.NELL_SUIT ? SAY('Nell', '« On ne peut pas passer à côté. Et je ne veux PAS l\'enjamber. »') : ''),
+      choices: [
+        { k: 'A', label: 'Souffler dans le Sifflet de phare', go: 'battle', if: () => hasItem('sifflet') && debout(), why: hasItem('sifflet') ? 'Toute ton équipe est K.O.' : 'Il faudrait un bruit très, très fort…',
+          run: () => startBattle({ wild: mkMon('Ronflex', 11), bg: 'greve', where: 'du chemin', ret: 'cap1', onEnd: ronflexFin }) },
+        { k: 'B', label: 'Le chatouiller jusqu\'à ce qu\'il se réveille (ça peut mal tourner)', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', fx: { lien: -1 },
+          run: () => startBattle({ wild: mkMon('Ronflex', 13), bg: 'greve', where: 'du chemin', ret: 'cap1', onEnd: ronflexFin }) },
+        { k: 'C', label: 'Attendre qu\'il se réveille tout seul', go: 'cap1', fx: { brume: 1 }, flag: 'RONFLEX_PASSE',
+          res: [P('Tu t\'assois sur un rocher. Tu attends. Longtemps. La nuit tombe, la brume monte, et tu as le temps de compter quatre cent douze ronflements.'), P('À l\'aube, Ronflex se lève enfin, bâille, et s\'en va vers la plage sans même te regarder. <b>Brume +1.</b> Tu as perdu une nuit.')] },
+        { k: '←', label: 'Retourner sur la lande', go: 'cap1' }
+      ] }; }
+});
 
 /* ================= Bourg-Lanterne : les ruelles (quêtes secondaires) ================= */
 const H4 = { chapter: CH4, bg: 'port', time: 'nuit' };
