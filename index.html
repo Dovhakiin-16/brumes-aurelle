@@ -1840,8 +1840,8 @@ function scaleFoes(T, arr) {
   if (T && T.fixed) return; const ref = refLvl();
   if (!T) { arr.forEach(m => setLvl(m, Math.min(m.lvl + 4, Math.max(m.lvl, ref - 1 + Math.floor(Math.random() * 2))))); return; }
   const top = Math.max(...arr.map(m => m.lvl)), off = T.off === undefined ? -1 : T.off;
-  /* Personnages principaux (boss) : toujours alignés sur ton meilleur Pokémon, sans plafond. */
-  arr.forEach(m => setLvl(m, T.boss ? Math.max(m.lvl - 3, ref + off + (m.lvl - top)) : Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
+  /* Personnages principaux (boss) : chaque Pokémon au niveau de ton meilleur Pokémon (+ décalage), sans plafond. */
+  arr.forEach(m => setLvl(m, T.boss ? ref + off : Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
 }
 function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v = k === 'ko' ? pickOne(T.say.ko()) : k === 'potion' ? pickOne(T.say.potion) : k === 'miss' ? pickOne(T.say.miss) : T.say.send[k]; return v ? [{ log: `${T.name} : « ${v} »` }] : []; }
 function startBattle(o) {
