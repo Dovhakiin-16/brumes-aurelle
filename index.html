@@ -449,7 +449,15 @@ const mname = m => m.nick || m.sp;
 /* Ajoute un Pokémon capturé : dans l'équipe s'il reste de la place, sinon au PC. */
 function addMon(m) { if (S.party.length < 6) { S.party.push(m); return true; } (S.pc = S.pc || []).push(m); toast(`Équipe complète : ${m.sp} est envoyé au PC.`); return false; }
 const LIEN_MOTS = ['Méfiant', 'Prudent', 'Curieux', 'Complice', 'Inséparable', 'Âme sœur'];
-const lienHTML = () => { const n = Math.min(5, Math.floor(S.lien / 2)); return `<span class="lien" title="Lien ${S.lien}/10 · un cœur tous les 2 points">Amitié : ${LIEN_MOTS[n]}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
+const lienHTML = () => { const n = Math.min(5, Math.floor(S.lien / 2)); return `<span class="lien" title="Lien ${S.lien}/10 · un cœur tous les 2 points">Amitié : ${LIEN_MOTS[n]}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span>${S.choc ? ` · Choqué (encore ${S.choc} combat${S.choc > 1 ? 's' : ''})` : ''}</span>`; };
+/* Pokémon volé : affinité à lui (0 à 10), qui part de 0. Il désobéit souvent au début (50 %), de moins en moins (plus du tout à 9).
+   On la monte en gagnant des combats avec lui et en le faisant soigner. */
+const AFF_MOTS = ['Hostile', 'Rancunier', 'Tolérant', 'Attaché', 'Fidèle'];
+const affMot = m => AFF_MOTS[Math.min(4, Math.floor((m.aff || 0) / 2))];
+const affHTML = m => { const n = Math.min(5, Math.floor((m.aff || 0) / 2)); return `<span class="lien" title="Pokémon volé · affinité ${m.aff || 0}/10">Volé · ${affMot(m)}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
+const desobeit = m => m && m.vole ? Math.max(0, 0.5 - 0.06 * (m.aff || 0)) : 0;
+function affUp(m) { if (!m || !m.vole || (m.aff || 0) >= 10) return; const avant = affMot(m); m.aff = (m.aff || 0) + 1; toast(affMot(m) !== avant ? `${mname(m)} : affinité « ${affMot(m)} » !` : `${mname(m)} se méfie un peu moins de toi.`); }
+const voleMon = () => S.party.find(m => m.vole) || (S.pc || []).find(m => m.vole);
 
 /* ================= Objets ================= */
 const ITEMS = {
@@ -571,7 +579,7 @@ function useItem(id) { const it = S.sac.find(i => i.id === id); if (!it) return;
 function addKey(id) { if (!S.keys.includes(id)) { S.keys.push(id); toast(`Objet clé : ${KEYS[id]}`); } }
 function dexSeen(sp) { S.dex = S.dex || { seen: {}, caught: {} }; S.dex.seen[sp] = true; }
 function dexCatch(sp) { dexSeen(sp); S.dex.caught[sp] = true; }
-function healAll() { S.party.forEach(m => { m.hp = maxHp(m); m.status = null; }); }
+function healAll() { S.party.forEach(m => { if (m.vole && (m.hp < maxHp(m) || m.status)) affUp(m); m.hp = maxHp(m); m.status = null; }); }
 
 /* ================= Son (optionnel) ================= */
 const SND = { ctx: null, on: false, master: null, timer: null, step: 0 };
@@ -759,8 +767,10 @@ const QUESTS = () => {
       d: f.PLUME ? 'Tu as ramené Plume à Margot. Il portait la liste des prisonniers des cales.' : apres4 ? 'Plume n\'est jamais rentré.' : 'Plume, le Roucool de Margot, a disparu sur les toits des entrepôts, là où nichent les Nosferalto.' },
     { t: 'Une perle pour Maïwenn', on: f.PONTON_VU, st: f.ECHANGE_ERWAN ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.ECHANGE_ERWAN ? 'Erwan a eu son Kokiyas, et toi son Stari.' : apres4 ? 'Erwan n\'a jamais trouvé de Kokiyas.' : 'Erwan, sur le ponton, échangerait son Stari contre un Kokiyas.' },
-    { t: 'Le petit de l\'impasse', on: f.ENFANTS_VU, st: f.ORPHELIN || f.ORPHELIN_LAISSE ? 'fini' : apres4 ? 'rate' : 'cours',
-      d: f.ORPHELIN ? 'Le petit Pokémon abandonné fait maintenant partie de ton équipe.' : f.ORPHELIN_LAISSE ? 'Pol et Soazig s\'occupent du petit Pokémon, grâce à tes conseils.' : apres4 ? 'Tu n\'as pas pu aider les enfants de l\'impasse.' : f.ORPH_SAUVE ? 'Le petit Pokémon est guéri. Il ne suivra que quelqu\'un en qui il a confiance (Amitié 5, ou réputation positive ou neutre).' : f.ORPH_VOLE ? 'Le Veilleur a emmené le petit Pokémon vers les entrepôts du port. Rattrape-le !' : hasKey('miel') ? 'Apporte le Miel de lande aux enfants de l\'impasse.' : f.LETTRE_LIVREE ? 'Rapporte la réponse d\'Erwan à Margot, à la poste.' : hasKey('lettreMai') ? 'Remets la lettre de Maïwenn à Erwan, au ponton.' : f.ORPH_QUETE ? 'Le petit Pokémon a la fièvre de brume. Seul le Miel de lande peut le soigner : Margot, à la poste, en aurait.' : 'Deux enfants cachent un petit Pokémon malade dans une impasse.' },
+    { t: 'Le petit de l\'impasse', on: f.ENFANTS_VU, st: f.ORPHELIN || f.ORPHELIN_LAISSE || f.ORPH_PRIS ? 'fini' : f.ORPH_CACHE || apres4 ? 'rate' : 'cours',
+      d: f.POL6 === 'rendu' ? 'Tu as rendu le petit Pokémon à Pol et Soazig, à la Fête des Lanternes.' : f.POL6 === 'choisi' ? 'Devant Pol et Soazig, le petit Pokémon t\'a choisi.' : f.POL6 === 'parti' ? 'Le petit Pokémon est reparti avec Pol et Soazig.'
+        : f.POL6 === 'battu' ? 'Tu as battu Pol pour garder le petit Pokémon.' : f.POL6 === 'perdu' ? 'Pol t\'a battu et a récupéré le petit Pokémon.'
+        : f.ORPH_PRIS ? 'Tu as pris le petit Pokémon aux enfants. Il ne te l\'a pas pardonné.' : f.ORPH_CACHE ? 'Tu as voulu prendre le petit Pokémon. Les enfants l\'ont caché.' : f.ORPHELIN ? 'Le petit Pokémon abandonné fait maintenant partie de ton équipe.' : f.ORPHELIN_LAISSE ? 'Pol et Soazig s\'occupent du petit Pokémon, grâce à tes conseils.' : apres4 ? 'Tu n\'as pas pu aider les enfants de l\'impasse.' : f.ORPH_SAUVE ? 'Le petit Pokémon est guéri. Il ne suivra que quelqu\'un en qui il a confiance (Amitié 5, ou réputation positive ou neutre).' : f.ORPH_VOLE ? 'Le Veilleur a emmené le petit Pokémon vers les entrepôts du port. Rattrape-le !' : hasKey('miel') ? 'Apporte le Miel de lande aux enfants de l\'impasse.' : f.LETTRE_LIVREE ? 'Rapporte la réponse d\'Erwan à Margot, à la poste.' : hasKey('lettreMai') ? 'Remets la lettre de Maïwenn à Erwan, au ponton.' : f.ORPH_QUETE ? 'Le petit Pokémon a la fièvre de brume. Seul le Miel de lande peut le soigner : Margot, à la poste, en aurait.' : 'Deux enfants cachent un petit Pokémon malade dans une impasse.' },
     { t: 'Le Veilleur sous le porche', on: f.PORCHE_VU, st: nb('GWELTAZ_AIDE', 'GWELTAZ_PARLE', 'GWELTAZ_DENONCE') ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.GWELTAZ_AIDE ? 'Tu as payé son billet à Gweltaz. Il a quitté les Veilleurs.' : f.GWELTAZ_PARLE ? 'Gweltaz t\'a parlé des Veilleurs, en échange de ton silence.' : f.GWELTAZ_DENONCE ? 'Tu as livré Gweltaz à la garde du port.' : apres4 ? 'Gweltaz a disparu.' : 'Gweltaz, un jeune Veilleur, veut fuir sur le bateau de l\'aube. Il lui manque 300 P$.' },
     { t: 'Défis de dresseurs', on: defis.length, st: defis.every(d => f[d[1]]) ? 'fini' : 'cours',
@@ -1394,10 +1404,35 @@ Object.assign(SC, {
         { k: '▤', label: 'Utiliser le PC de stockage', go: 'c61', run: () => setTimeout(openPC, 60) },
         { k: '$', label: 'Le stand du vendeur bizarre', go: 'c61v' },
         noirChoice('c61'),
+        f.ORPH_PRIS && !f.POL6 && voleMon() ? { k: '!', label: 'Pol et Soazig sont venus à la fête. Ils te cherchent.', go: 'c61pol' } : null,
         f.LOIC6 ? null : { k: '⚔', label: f.ABANDON_LOIC ? 'Loïc veut un combat. Il n\'a pas oublié.' : 'Loïc te propose un combat amical', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'loic' }) },
         { k: '⛵', label: f.ILES_FAIT ? 'Retourner aux Îles Écumes' : 'Prendre le bateau pour les Îles Écumes', go: 'c62' },
         f.ILES_FAIT ? { k: '★', label: 'S\'inscrire au Tournoi des Lanternes', go: 'c71' } : null
       ].filter(Boolean) }; },
+  c61pol: () => { const f = S.flags, m = voleMon(), n = mname(m), attache = (m.aff || 0) >= 6, pc = !S.party.includes(m);
+    const rendre = () => { S.party = S.party.filter(x => x !== m); S.pc = (S.pc || []).filter(x => x !== m); if ((S.first || 0) >= S.party.length) S.first = 0; S.choc = 0; };
+    const retour = P(`${SN()} se colle contre ta jambe, pour la première fois depuis longtemps. <b>Il te fait de nouveau confiance.</b>`);
+    return { chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · au bout du quai', title: 'Pol et Soazig', sprite: m.sp,
+      html: P('Au bout du quai, loin des lanternes, deux silhouettes t\'attendent. Pol a grandi d\'un coup, on dirait. À ses pieds, un Caninos montre les crocs.') +
+        SAY('Pol', `« On a pris le bateau de Bourg-Lanterne exprès. J'ai attrapé un Caninos et je me suis entraîné tous les jours. Rends-nous ${esc(n)}. Sinon, on se bat. »`) +
+        SAY('Soazig', '« Il préfère le beurre salé. Tu le savais, ça ? »') + (pc ? P(`Tu fais venir ${esc(n)} du PC, au stand de soins.`) : '') +
+        P(attache ? `${esc(n)} regarde Pol, puis toi. Il ne sait plus très bien où est sa place.` : `${esc(n)} a reconnu Pol. Il tire de toutes ses forces pour aller vers lui.`),
+      choices: [
+        { k: 'A', label: `Rendre ${n} aux enfants`, go: 'c61', run: () => { rendre(); f.POL6 = 'rendu'; fx({ rep: 2, lien: 2 });
+          S.res = { html: P(attache ? `${n} fait quelques pas vers Pol, s'arrête, revient te lécher la main. Puis il repart, pour de bon.` : `${n} file droit dans les bras de Soazig.`) +
+            SAY('Pol', '« … Merci. » Il hésite. « T\'es pas complètement nul, en fait. »') + retour, go: 'c61' }; return 'res'; } },
+        { k: 'B', label: `Poser ${n} par terre et le laisser choisir`, go: 'c61', run: () => { fx({ rep: 1, lien: 2 });
+          if (attache) { f.POL6 = 'choisi'; delete m.vole; S.choc = 0;
+            S.res = { html: P(`${n} trottine jusqu'à Pol, le renifle longuement… puis revient s'asseoir à tes pieds.`) +
+              SAY('Soazig', '« … Il t\'a choisi. » Elle s\'essuie les yeux avec sa manche. « Alors prends soin de lui. Pour de vrai. »') +
+              SAY('Pol', '« Si j\'apprends que tu lui fais du mal, je reviens. Avec mon Caninos. »') +
+              P(`<b>${n} reste avec toi, de son plein gré.</b> Ce n'est plus un Pokémon volé : il t'obéit, maintenant.`) + retour, go: 'c61' }; }
+          else { rendre(); f.POL6 = 'parti';
+            S.res = { html: P(`Dès que tu le poses, ${n} file vers Pol sans se retourner.`) + SAY('Pol', '« Tu vois ? Il a toujours su où était sa maison. »') +
+              P('Tu restes un moment seul au bout du quai.') + retour, go: 'c61' }; }
+          return 'res'; } },
+        { k: 'C', label: 'Refuser. S\'ils le veulent, qu\'ils viennent le chercher.', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'pol' }) }
+      ] }; },
   c61v: () => boutiqueFermee('c61v') ? { chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · un stand un peu à l\'écart', title: 'Le vendeur bizarre',
     html: SAY('Vendeur', '« Tu as essayé de me voler, moi ? J\'ai ta sauvegarde, je te rappelle. Reviens au prochain chapitre. »'), choices: [{ k: '→', label: 'Retourner à la fête', go: 'c61' }] } : ({ chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · un stand un peu à l\'écart', title: 'Le vendeur bizarre',
     html: P('Un vendeur en long manteau, capuche baissée. Il ne regarde jamais ses clients, mais il sait toujours ce qu\'ils veulent.') +
@@ -2151,6 +2186,13 @@ const TRAINERS = {
   loic: { name: 'Loïc', who: 'LOÏC', chap: 'Combat facultatif · La fête', title: 'Combat contre Loïc', bg: 'quai', xp: 60, loseXp: 15,
     team: () => [mkMon('Roucoups', 15), mkMon('Krabby', 15)], end: r => { S.flags.LOIC6 = true; if (r === 'win') { S.money += 300; toast('+300 P$'); } else halfHp();
       S.res = { html: S.flags.ABANDON_LOIC ? SAY('Loïc', r === 'win' ? '« … Tu es fort. Ça ne change rien à ce que tu as fait. Mais tu es fort. »' : '« Voilà. Maintenant on est quittes. »') : SAY('Loïc', r === 'win' ? '« Trop fort ! Je le dirai à tout le monde, encore ! »' : '« J\'ai gagné contre mon héros ! Personne va me croire ! »'), go: 'c61' }; go('__res'); } },
+  pol: { name: 'Pol', who: 'POL', chap: 'Combat facultatif · La fête', title: 'Combat contre Pol', bg: 'quai', xp: 50, loseXp: 10, off: -1,
+    team: () => [mkMon('Roucool', 13), mkMon('Caninos', 15)], end: r => { const f = S.flags, m = voleMon(), n = m ? mname(m) : 'le petit Pokémon';
+      if (r === 'win') { f.POL6 = 'battu'; fx({ rep: -2, lien: -1 });
+        S.res = { html: P('Pol rappelle son Caninos. Il ne pleure pas. Il serre juste les poings, très fort.') + SAY('Soazig', `« Il te mordra. Un jour, ${esc(n)} te mordra. »`) + P('Ils repartent vers le bateau sans se retourner.'), go: 'c61' }; }
+      else { halfHp(); f.POL6 = 'perdu'; if (m) { S.party = S.party.filter(x => x !== m); S.pc = (S.pc || []).filter(x => x !== m); if ((S.first || 0) >= S.party.length) S.first = 0; } S.choc = 0;
+        S.res = { html: SAY('Pol', '« Un marché, c\'est un marché. »') + P(`${esc(n)} saute dans ses bras. Soazig lui donne un bout de crêpe au beurre salé. Il ne se retourne pas vers toi.`), go: 'c61' }; }
+      go('__res'); } },
   gwen: { name: 'Gwen', who: 'PLONGEUSE GWEN', chap: 'Combat facultatif · Le phare des îles', title: 'Combat contre Gwen', bg: 'greve', xp: 70, loseXp: 15,
     team: () => [mkMon('Tentacool', 16), mkMon('Akwakwak', 17)], end: r => { S.flags.GWEN = true; if (r === 'win') { S.money += 400; toast('+400 P$'); } else halfHp();
       S.res = { html: SAY('Gwen', r === 'win' ? '« Pas mal du tout. Un type en manteau m\'a payée pour te tester, tu sais. Il avait l\'air content. »' : '« Les îles, c\'est pas pour les touristes. Reviens plus fort. »'), go: 'c62' }; go('__res'); } },
@@ -2313,6 +2355,8 @@ async function turn(pre, mv) {
     const u = unit(x.u); if (!up(u)) continue;
     if (u.m.status === 'slp') { if (--u.m.sleep > 0) { await play([{ log: `${mname(u.m)} dort profondément.` }]); continue; } u.m.status = null; await play([{ log: `${mname(u.m)} se réveille !` }, { redraw: true }]); }
     if (u.m.status === 'par' && Math.random() < 0.25) { await play([{ log: `${mname(u.m)} est paralysé ! Il ne peut pas bouger.` }]); continue; }
+    if (x.u === 'me' && Math.random() < desobeit(u.m)) { const n = mname(u.m); await play([{ log: pickOne([`${n} ignore tes ordres et regarde ailleurs.`, `${n} te tourne le dos et s'assoit.`, `${n} te lance un regard noir. Il ne bougera pas pour toi.`, `${n} fait mine d'attaquer… puis te mord la main.`]) }]); continue; }
+    if (x.u === 'me' && S.choc > 0 && !u.m.vole && u.m === starterMon() && Math.random() < 0.25) { await play([{ log: `${mname(u.m)} hésite… Il ne te regarde plus tout à fait pareil.` }]); continue; }
     let steps;
     if (x.u === 'me') { const t = up(B.foes[B.target]) ? B.foes[B.target] : foeAlive()[0]; if (!t) break; steps = attack(u, t, x.mv); if (/rate sa cible/.test(steps[0].log || '') && Math.random() < 0.7) steps = steps.concat(tw('miss')); }
     else if (x.u === 'al') steps = allyTurn(u);
@@ -2402,6 +2446,7 @@ async function win() {
   const f = B.foes[0].m;
   await play([{ log: B.foes.length > 1 ? 'Tous les adversaires sont K.O. ! Vous avez gagné.' : B.trainer ? `${f.sp} est K.O. ! Tu as gagné.` : `${f.sp} sauvage est K.O. !` }]);
   if (me() === lead() && (S.joieGain || 0) < 3 && S.lien < 10) { S.joie = (S.joie || 0) + (B.trainer ? 2 : 1); await play([{ log: `${mname(lead())} se tourne vers toi, l'air fier.` }]); if (S.joie >= 4) { S.joie -= 4; S.joieGain = (S.joieGain || 0) + 1; fx({ lien: 1 }); } }
+  const mv = me(); if (mv.vole) { affUp(mv); const st = starterMon(); if (st && st !== mv && !st.vole && S.party.includes(st)) { S.jalousie = (S.jalousie || 0) + 1; if (S.jalousie % 3 === 0 && S.lien > 0) { S.lien -= 1; toast(`${mname(st)} boude : tu fais encore combattre ${mname(mv)} à sa place.`, true); } } }
   await gainXp(B.trainer ? B.trainer.xp : Math.round((10 + 3 * f.lvl) * Math.min(1, (f.lvl + 1) / me().lvl)));
   B.result = 'win'; B.over = true; B.busy = false; drawActions();
 }
@@ -2414,6 +2459,7 @@ async function faint() {
 }
 function endBattle() {
   const r = B.result, tr = B.trainer, ret = B.ret || 'c21', onEnd = B.onEnd; B = null;
+  if (S.choc > 0) { S.choc -= 1; if (!S.choc) toast(`${SN()} se remet du choc.`); }
   S.party.forEach(m => { if (m.status === 'slp') m.status = null; });
   if (tr) { RACKET = r === 'win' && RACKETS[tr.who] ? tr : null; tr.end(r); RACKET = null; return; }
   if (onEnd) { onEnd(r); return; }
@@ -2501,6 +2547,18 @@ Object.assign(SC, {
 const H4 = { chapter: CH4, bg: 'port', time: 'nuit' };
 const back4 = { k: '←', label: 'Retourner dans les ruelles', go: 'c4h' };
 const orphelin = () => ['Bulbizarre', 'Salamèche', 'Carapuce'].find(sp => sp !== LINE[starterType()][0] && sp !== RIVAL[LINE[starterType()][0]]);
+function finOrphForce(r) {
+  const f = S.flags, sp = orphelin(), m = S.party.concat(S.pc || []).find(x => x.vole && x.sp === sp);
+  if (r === 'catch' && m) { f.ORPH_PRIS = f.ORPH_FORCE = true; fx({ lien: -4, rep: -3 }); S.choc = 3;
+    S.res = { html: P('La Ball se referme. Pol hurle. Soazig se jette sur toi en pleurant, puis s\'enfuit en tirant son frère par la manche.') +
+      P(`Au Centre Pokémon, l'infirmière soigne le petit ${sp} sans un mot. Elle a vu ses blessures.`) +
+      P(`${SN()} ne te quitte plus des yeux. Il a vu ce que tu lui as fait faire.`) +
+      P(`<b>${sp} rejoint ton équipe, contre son gré.</b> ${SN()} est <b>choqué</b> pour 3 combats : il risque d'hésiter.`), go: 'c4h' }; }
+  else { f.ORPH_CACHE = true; fx({ rep: -2 }); if (r === 'lose') halfHp();
+    S.res = { html: P(r === 'win' ? `Le petit ${sp} s'effondre. Avant que tu sortes une Ball, Pol le ramasse dans le pull et file avec Soazig entre les caisses.` : `Pendant que tu te débats, Pol ramasse le petit ${sp} dans le pull et file avec Soazig entre les caisses.`) +
+      P('Tu ne les retrouves pas. Le quartier entier sait déjà ce que tu as essayé de faire.'), go: 'c4h' }; }
+  go('__res');
+}
 const kokiyas = () => S.party.find(m => m.sp === 'Kokiyas' && !m.gift) || (S.pc || []).find(m => m.sp === 'Kokiyas');
 function plumeLibre(lumiere) {
   const f = S.flags; f.PLUME = f.CALES_SU = true; fx({ rep: 1 }); addItem('superpotion', 2);
@@ -2638,14 +2696,27 @@ Object.assign(SC, {
       ] }; },
 
   c4enf: () => { const f = S.flags, sp = orphelin(), mefiants = S.rep <= -3, confiance = S.lien >= 5 || S.rep >= 0;
-    const adopte = () => { const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; if (sp === 'Bulbizarre') { m.moves = ['Charge', 'Rugissement', 'Fouet Lianes', 'Tranch\'Herbe'].filter(x => m.moves.includes(x) || x === 'Charge'); m.learnX = { 18: 'Vampigraine' }; } m.hp = maxHp(m); addMon(m); dexCatch(sp); };
+    const nouveau = () => { const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; if (sp === 'Bulbizarre') { m.moves = ['Charge', 'Rugissement', 'Fouet Lianes', 'Tranch\'Herbe'].filter(x => m.moves.includes(x) || x === 'Charge'); m.learnX = { 18: 'Vampigraine' }; } m.hp = maxHp(m); return m; };
+    const adopte = () => { addMon(nouveau()); dexCatch(sp); };
+    /* Côté voyou : le prendre de force. Le starter perd 1 cœur (la peur) ou 2 cœurs et un choc de 3 combats (K.O. + capture). */
+    const voler = [
+      { k: 'X', label: 'Leur faire peur pour qu\'ils te le laissent', go: 'c4h', flag: 'ORPH_PRIS', fx: { lien: -2, rep: -2 },
+        run: () => { const m = nouveau(); m.vole = true; m.aff = 0; addMon(m); dexCatch(sp); S.flags.ORPH_PEUR = true; },
+        res: [P('Tu hausses le ton. Tu fais un pas vers eux, puis un autre. Soazig éclate en sanglots. Pol, tout pâle, finit par lâcher le vieux pull.'),
+          P(`Le petit ${sp} se débat dans tes bras. Il crache, il griffe. Au Centre Pokémon, l'infirmière fait tomber sa fièvre sans poser de questions, mais elle te regarde de travers.`),
+          P(`${SN()} a tout vu. Il marche un peu plus loin de toi qu'avant.`), P(`<b>${sp} rejoint ton équipe, contre son gré.</b> Il ne t'obéira pas toujours.`)] },
+      { k: 'Y', label: `Mettre le ${sp} K.O. et le capturer sous leurs yeux`, go: 'battle', if: () => debout() && hasItem('ball'), why: debout() ? 'Il te faudrait une Poké Ball' : 'Toute ton équipe est K.O.',
+        run: () => { const m = nouveau(); m.vole = true; m.aff = 0; m.hp = Math.ceil(maxHp(m) * 0.6); startBattle({ wild: m, keepLvl: true, bg: 'port', where: 'de sous le vieux pull', ret: 'c4enf', catchMul: 1.5, onEnd: finOrphForce }); } }
+    ];
     const laisser = (lab) => ({ k: 'C', label: lab, go: 'c4h', flag: 'ORPHELIN_LAISSE', fx: { rep: 1, lien: 1 },
       res: [P(`Tu leur montres comment ${pk()} aime être gratté derrière l'oreille, ce qu'il mange, comment le garder au chaud. Ils t'écoutent comme si tu étais un professeur.`), SAY('Pol', '« On va s\'en occuper super bien. Promis. »')] });
-    const base = { ...H4, place: 'Bourg-Lanterne · une impasse', title: 'Les enfants de l\'impasse', enter: () => { f.ENFANTS_VU = true; }, sprite: f.ORPHELIN || f.ORPH_VOLE ? null : sp };
+    const base = { ...H4, place: 'Bourg-Lanterne · une impasse', title: 'Les enfants de l\'impasse', enter: () => { f.ENFANTS_VU = true; }, sprite: f.ORPHELIN || f.ORPH_VOLE || f.ORPH_PRIS || f.ORPH_CACHE ? null : sp };
+    if (f.ORPH_PRIS) return { ...base, html: P('L\'impasse est vide. Le vieux pull traîne, roulé en boule dans un coin. Sur le mur, quelqu\'un a écrit à la craie, en grosses lettres tordues : <b>RENDS-LE.</b>'), choices: [back4] };
+    if (f.ORPH_CACHE) return { ...base, html: P('L\'impasse est vide. Pol et Soazig ont trouvé une autre cachette, et personne dans le quartier ne te dira laquelle.'), choices: [back4] };
     if (f.ORPHELIN) return { ...base, html: P('L\'impasse est vide. Sur un mur, quelqu\'un a dessiné à la craie un petit Pokémon et une flèche vers le port.') + SAY('Pol', '« Il va bien ? Tu le nourris bien ? Tu promets ? »'), choices: [back4] };
     if (f.ORPHELIN_LAISSE) return { ...base, html: P(`Pol et Soazig jouent avec le petit ${sp}. Il a l'air un peu moins maigre.`) + SAY('Soazig', '« On partage nos tartines avec lui. Il préfère le beurre salé. »'), choices: [back4] };
     if (mefiants && !f.ORPH_QUETE) return { ...base, html: P(`Au fond d'une impasse, deux enfants accroupis derrière des caisses. Entre eux, enroulé dans un vieux pull, un petit ${sp} tremble de froid.`) +
-      SAY('Pol', '« Va-t\'en ! On sait qui tu es. Ma mère dit que tu voles les gens ! »') + P('Ils serrent le petit Pokémon contre eux et refusent de te parler. Ta réputation te précède.'), choices: [back4] };
+      SAY('Pol', '« Va-t\'en ! On sait qui tu es. Ma mère dit que tu voles les gens ! »') + P('Ils serrent le petit Pokémon contre eux et refusent de te parler. Ta réputation te précède.'), choices: [...voler, back4] };
     if (f.ORPH_SAUVE) return { ...base,
       html: P(`Le petit ${sp} a retrouvé des forces. Il trottine entre Pol et Soazig, puis s'arrête devant toi et t'observe longuement, la tête penchée.`) +
         (confiance ? SAY('Soazig', '« Il veut venir avec toi, ça se voit ! Nous, on ne peut pas le garder. Si nos parents le voient… »')
@@ -2653,7 +2724,7 @@ Object.assign(SC, {
       choices: [
         { k: 'A', label: 'L\'emmener avec toi', go: 'c4h', if: () => confiance, why: 'Il ne te fait pas encore confiance (il faudrait Amitié 5, ou une réputation positive ou neutre)', flag: 'ORPHELIN', fx: { rep: 1 }, run: adopte,
           res: [P(`Le petit ${sp} trottine jusqu'à ${pk()}, le renifle, puis s'assoit à tes pieds comme s'il avait toujours été là.`), SAY('Pol', '« Mais tu reviendras nous le montrer, hein ? »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
-        laisser('Le laisser à Pol et Soazig, et leur apprendre à s\'en occuper'), back4] };
+        laisser('Le laisser à Pol et Soazig, et leur apprendre à s\'en occuper'), ...(confiance ? [] : voler), back4] };
     if (f.ORPH_VOLE) return { ...base,
       html: P('L\'impasse est vide. Les caisses sont renversées, le vieux pull traîne dans une flaque.') +
         SAY('Soazig', `« Il l'a emmené vers les entrepôts du port ! Il a dit qu'un marchand du continent paierait bien pour un ${sp}. »`) + SAY('Pol', '« Rattrape-le, s\'il te plaît ! Avant l\'aube ! »'),
@@ -2664,7 +2735,7 @@ Object.assign(SC, {
       choices: [{ k: 'A', label: 'T\'interposer et défier le Veilleur', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'veilleurImp' }) }, back4] };
     if (f.ORPH_QUETE) return { ...base,
       html: P(`Le petit ${sp} tremble toujours sous le vieux pull. Son front est brûlant.`) + SAY('Soazig', '« Tu as trouvé du miel de lande ? Margot, à la poste, en garde toujours un pot. »'),
-      choices: [laisser('Renoncer : leur apprendre à le garder au chaud, et le leur laisser'), back4] };
+      choices: [laisser('Renoncer : leur apprendre à le garder au chaud, et le leur laisser'), ...voler, back4] };
     return { ...base,
       html: P(`Au fond d'une impasse, deux enfants accroupis derrière des caisses. Entre eux, enroulé dans un vieux pull, un petit ${sp} tremble de froid.`) +
         SAY('Soazig', '« Chut ! Ne le dis à personne. Un Veilleur l\'a jeté dans le port. Il a dit qu\'il était trop faible pour « le Pic ». On l\'a repêché. »') +
@@ -2672,7 +2743,7 @@ Object.assign(SC, {
       choices: [
         { k: 'A', label: 'Promettre de trouver du miel de lande', go: 'c4h', flag: 'ORPH_QUETE', fx: { rep: 1 },
           res: [SAY('Pol', '« Margot, à la poste, en avait. Mais elle ne le donne pas à n\'importe qui. »'), SAY('Soazig', '« Et fais vite. Le Veilleur rôde encore dans le quartier. »'), P('<b>Nouvelle étape : trouver du Miel de lande.</b>')] },
-        laisser('Leur apprendre à le garder au chaud, et le leur laisser'), back4] }; },
+        laisser('Leur apprendre à le garder au chaud, et le leur laisser'), ...voler, back4] }; },
 
   c4porche: () => { const f = S.flags;
     return { ...H4, place: 'Bourg-Lanterne · sous un porche', title: 'Le Veilleur', enter: () => { f.PORCHE_VU = true; },
@@ -2745,7 +2816,7 @@ function renderBag() {
     else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
     else if (S.party.length > 1 && S.scene !== 'battle') act = i === (S.first || 0) ? '<span class="chip">⚑ En tête</span>' : `<button class="btn" type="button" data-first="${i}">Mettre en tête</button>`;
     if (!It2 && S.scene !== 'battle') act = bagRen === i ? `<form class="row" data-renf="${i}" style="margin:0;gap:6px"><input type="text" maxlength="12" autocomplete="off" value="${esc(m.nick)}" placeholder="${esc(m.sp)}" style="flex:1 1 110px;min-width:0"><button class="btn primary" type="submit">OK</button></form>` : `<span class="acts">${act}<button class="btn" type="button" data-ren="${i}">Renommer</button>${i > 0 ? (bagRel === i ? `<button class="btn primary" type="button" data-rel="${i}">Oui, relâcher</button>` : `<button class="btn" type="button" data-relask="${i}">Relâcher</button>`) : ''}</span>`;
-    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} ${typeTags(m.sp)}${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>${!pending && m.want && m.want.length && S.scene !== 'battle' ? learnHTML(m, i) : ''}`;
+    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} ${typeTags(m.sp)}${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}${m.vole ? affHTML(m) : ''}</span>${act}</div>${!pending && m.want && m.want.length && S.scene !== 'battle' ? learnHTML(m, i) : ''}`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].evo ? `Sur quel Pokémon utiliser ${ITEMS[pending].n} ?` : ITEMS[pending].cure ? `Qui veux-tu soigner avec ${ITEMS[pending].n} ?` : ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
   (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
