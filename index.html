@@ -1381,13 +1381,13 @@ const DOV = {
 };
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 Object.assign(SC, {
-  c61: () => { const f = S.flags;
-    return { chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · le port en fête', title: 'La Fête des Lanternes', enter: () => { if (!f.ODILE5K) { f.ODILE5K = true; S.money += 5000; toast('+5 000 P$ (cadeau d\'Odile)'); } f.FETE_VUE = true; },
+  c61: () => { const f = S.flags, mechant = ((f.TRAITRE || f.PACTE_GRIS) && !f.TRAHISON) || S.rep <= -4;
+    return { chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · le port en fête', title: 'La Fête des Lanternes', enter: () => { if (mechant && !f.ODILE5K) f.ODILE_REFUS = true; if (!f.ODILE5K && !mechant) { f.ODILE5K = true; S.money += 5000; toast('+5 000 P$ (cadeau d\'Odile)'); } f.FETE_VUE = true; },
       html: (f.FETE_VUE ? P('Les lanternes se balancent au-dessus du port. Ça sent la crêpe et le poisson grillé.') :
         P('Une semaine a passé. Pour la première fois depuis sept ans, Bruine-sur-Mer fait la fête. Des lanternes en papier partout, des stands sur le quai, de la musique.') +
         P('Sur chaque mur, la même affiche : « Grande Fête des Lanternes, offerte par un généreux mécène. Tournoi amical à la clôture. » Signé, simplement : <b>D.</b>') +
         SAY('Odile', `« Personne ne sait qui c'est, ce D. Il a tout payé. Bah, profite, ${esc(S.name)}. Tu l'as bien mérité. »`) +
-        (f.ODILE5K ? '' : P('Elle fouille dans la poche de son tablier et te glisse une enveloppe épaisse.') + SAY('Odile', '« J\'ai mis un peu de côté pendant toutes ces années. Ne discute pas, c\'est pour la fête. Dépense tout, et achète-toi quelque chose de joli. »') + P('<b>Tu reçois 5 000 P$ !</b>'))) +
+        (f.ODILE5K ? '' : mechant ? P('Elle fouille dans la poche de son tablier, en sort une enveloppe épaisse… puis la range.') + SAY('Odile', '« J\'avais mis un peu de côté pour toi, pendant toutes ces années. Mais on m\'a raconté ce que tu as fait sur la côte. Cet argent ira à ceux qui en ont besoin. »') + P('Elle te tourne le dos et retourne à son stand.') : P('Elle fouille dans la poche de son tablier et te glisse une enveloppe épaisse.') + SAY('Odile', '« J\'ai mis un peu de côté pendant toutes ces années. Ne discute pas, c\'est pour la fête. Dépense tout, et achète-toi quelque chose de joli. »') + P('<b>Tu reçois 5 000 P$ !</b>'))) +
         (f.ILES_FAIT ? P('Sur un toit, un Ectoplasma te regarde en souriant. Quand tu cligne des yeux, il n\'y a plus rien.') : ''),
       choices: [
         { k: '♥', label: 'Passer au stand de soins', go: 'c61', run: healAll, if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', res: [P('Une infirmière en costume de fête soigne ton équipe en chantonnant.')] },
