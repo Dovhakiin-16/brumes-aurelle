@@ -90,6 +90,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
 .t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; } .t-Électrik { color: #f4d03f; } .t-Ténèbres { color: #8a7a6a; }
+.eff { font-size: 10px; padding: 1px 5px; border-radius: 6px; margin-left: 4px; background: rgba(255,255,255,.08); white-space: nowrap; } .effp { color: #7fd08a; } .effm { color: #e0a060; } .eff0 { color: #e06257; }
 .acts { display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex: 0 0 auto; max-width: 40%; } .acts .btn, .acts .chip { padding: 4px 8px; font-size: 11px; min-height: 0; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
 .sprite.big { width: 96px; height: 96px; }
@@ -413,7 +414,20 @@ const evoReady = m => { const e = EVO[m.sp]; if (!e || !e.lvl || m.evoNo === m.l
 const STATUS = { psn: { n: 'empoisonné', c: 'PSN' }, brl: { n: 'brûlé', c: 'BRL' }, par: { n: 'paralysé', c: 'PAR' }, slp: { n: 'endormi', c: 'SOM' } };
 const stChip = m => m.status ? `<span class="stchip st-${m.status}" title="${STATUS[m.status].n}">${STATUS[m.status].c}</span>` : '';
 const RIVAL = { 'Bulbizarre': 'Salamèche', 'Salamèche': 'Carapuce', 'Carapuce': 'Bulbizarre', 'Herbizarre': 'Salamèche', 'Reptincel': 'Carapuce', 'Carabaffe': 'Bulbizarre', 'Florizarre': 'Salamèche', 'Dracaufeu': 'Carapuce', 'Tortank': 'Bulbizarre' };
-const BEATS = { Plante: ['Eau', 'Roche'], Eau: ['Feu', 'Roche'], Feu: ['Plante', 'Glace'], Roche: ['Feu', 'Glace'], Glace: ['Plante', 'Dragon'], Dragon: ['Dragon'], Électrik: ['Eau'], Ténèbres: ['Spectre'] };
+/* Table des types : se = super efficace (×1.5), nve = pas très efficace (×0.67), imm = aucun effet. */
+const CHART = {
+  Normal: { nve: ['Roche'], imm: ['Spectre'] },
+  Feu: { se: ['Plante', 'Glace'], nve: ['Feu', 'Eau', 'Roche', 'Dragon'] },
+  Eau: { se: ['Feu', 'Roche'], nve: ['Eau', 'Plante', 'Dragon'] },
+  Plante: { se: ['Eau', 'Roche'], nve: ['Feu', 'Plante', 'Poison', 'Dragon'] },
+  Électrik: { se: ['Eau'], nve: ['Électrik', 'Plante', 'Dragon'] },
+  Glace: { se: ['Plante', 'Dragon'], nve: ['Feu', 'Eau', 'Glace'] },
+  Poison: { se: ['Plante'], nve: ['Poison', 'Roche', 'Spectre'] },
+  Roche: { se: ['Feu', 'Glace'] },
+  Spectre: { se: ['Spectre'], nve: ['Ténèbres'], imm: ['Normal'] },
+  Dragon: { se: ['Dragon'] },
+  Ténèbres: { se: ['Spectre'], nve: ['Ténèbres'] }
+};
 const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 6;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
@@ -1826,7 +1840,8 @@ function scaleFoes(T, arr) {
   if (T && T.fixed) return; const ref = refLvl();
   if (!T) { arr.forEach(m => setLvl(m, Math.min(m.lvl + 4, Math.max(m.lvl, ref - 1 + Math.floor(Math.random() * 2))))); return; }
   const top = Math.max(...arr.map(m => m.lvl)), off = T.off === undefined ? -1 : T.off;
-  arr.forEach(m => setLvl(m, Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
+  /* Personnages principaux (boss) : toujours alignés sur ton meilleur Pokémon, sans plafond. */
+  arr.forEach(m => setLvl(m, T.boss ? Math.max(m.lvl - 3, ref + off + (m.lvl - top)) : Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
 }
 function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v = k === 'ko' ? pickOne(T.say.ko()) : k === 'potion' ? pickOne(T.say.potion) : k === 'miss' ? pickOne(T.say.miss) : T.say.send[k]; return v ? [{ log: `${T.name} : « ${v} »` }] : []; }
 function startBattle(o) {
@@ -1879,11 +1894,11 @@ const TRAINERS = {
           P('Sur la jetée, Corentin la serre contre lui, puis se tourne vers toi.') + SAY('Corentin', '« La Clé du Grand Phare, mon Badge Marée, et une Pierre Eau. Tu les as bien gagnés. La porte est ouverte. »'), go: 'c43' }; go('__res'); return; }
       halfHp(); S.flags.CORENTIN_TENTE = true; fx({ alerte: 2 });
       S.res = { html: P('Le geôlier te jette dehors. Tu entends Annaïg crier derrière la porte, puis plus rien. Toute la jetée a vu la bagarre.'), go: 'c42' }; go('__res'); } },
-  brask: { name: 'Brask', who: 'BRASK', chap: 'Combat à enjeu · Brask', title: 'Combat contre Brask', bg: 'phare', xp: 60, loseXp: 10, off: -2,
+  brask: { name: 'Brask', who: 'BRASK', chap: 'Combat à enjeu · Brask', title: 'Combat contre Brask', bg: 'phare', xp: 60, loseXp: 10, off: 0, boss: true,
     team: () => [mkMon('Gravalanch', 8), mkMon('Nosferalto', 10)], end: r => {
       if (r === 'win') { go('c44b'); return; }
       halfHp(); if (!S.flags.CAGE) { S.alerte = 4; go('c44'); return; } S.flags.BRASK_AIDE = true; go('c44b'); } },
-  mael2: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël en gris', title: 'Combat contre Maël', bg: 'phare', xp: 60, loseXp: 10, off: -2,
+  mael2: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël en gris', title: 'Combat contre Maël', bg: 'phare', xp: 60, loseXp: 10, off: 0, boss: true,
     team: () => [mkMon('Roucoups', 9), mkMon(EVO[rivalPk()].to, 11)], end: r => { S.flags.MAEL_VEILLEUR = true; if (r !== 'win') halfHp();
       S.res = { html: (r === 'win' ? P('Maël rappelle son Pokémon, les mâchoires serrées.') : P('Tu t\'effondres contre la rambarde. Maël ne t\'achève pas.')) + SAY('Maël', '« Ça ne change rien. Elle m\'attend au Pic. »') + P('Il disparaît par l\'escalier de service.'), go: 'c46' }; go('__res'); } },
   gael: { name: 'Gaël', who: 'PÊCHEUR GAËL', chap: 'Combat facultatif · Les rochers', title: 'Combat contre Gaël', bg: 'sentier', xp: 40, loseXp: 10, off: -1,
@@ -1898,7 +1913,7 @@ const TRAINERS = {
   corentin: { name: 'Corentin', who: 'CHAMPION CORENTIN', chap: 'Match d\'honneur · Arène de Bourg-Lanterne', title: 'Combat contre Corentin', bg: 'port', xp: 70, loseXp: 15, off: -1,
     team: () => [mkMon('Stari', 10), mkMon('Staross', 11)], end: r => { S.flags.ARENE = true; if (r === 'win') { S.money += 400; toast('+400 P$'); } else halfHp();
       S.res = { html: r === 'win' ? SAY('Corentin', '« Je n\'avais pas perdu depuis deux ans. Ma sœur avait raison sur toi. »') + P('Il te remet 400 P$, le prix de l\'arène.') : SAY('Corentin', '« Tu as du cran. Reviens me voir quand tout ça sera fini. »'), go: 'c41' }; go('__res'); } },
-  ysolde: { name: 'Ysolde', who: 'YSOLDE', chap: 'Combat final · Le sanctuaire', title: 'Combat contre Ysolde', bg: 'pic', xp: 90, loseXp: 20, off: -1,
+  ysolde: { name: 'Ysolde', who: 'YSOLDE', chap: 'Combat final · Le sanctuaire', title: 'Combat contre Ysolde', bg: 'pic', xp: 90, loseXp: 20, off: 0, boss: true,
     team: () => S.flags.BRASK_DESERTE ? [mkMon('Spectrum', 12)] : [mkMon('Spectrum', 12), mkMon('Akwakwak', 12)].concat(S.flags.MAEL_VEILLEUR ? [mkMon(EVO[rivalPk()].to, 12)] : []).concat([mkMon('Ectoplasma', 13)]),
     ally: () => S.flags.MAEL_AMI ? { name: 'Maël', who: 'MAËL', m: mkMon(EVO[rivalPk()].to, 11), loyal: 1 } : null,
     end: r => { S.flags.DIAPASON_BRISE = true;
@@ -1912,11 +1927,11 @@ const TRAINERS = {
     team: () => [mkMon('Tentacool', 16), mkMon('Akwakwak', 17)], end: r => { S.flags.GWEN = true; if (r === 'win') { S.money += 400; toast('+400 P$'); } else halfHp();
       S.res = { html: SAY('Gwen', r === 'win' ? '« Pas mal du tout. Un type en manteau m\'a payée pour te tester, tu sais. Il avait l\'air content. »' : '« Les îles, c\'est pas pour les touristes. Reviens plus fort. »'), go: 'c62' }; go('__res'); } },
   gael7: { name: 'Gaël', who: 'GAËL', chap: 'Tournoi · Premier tour', title: 'Combat contre Gaël', bg: 'quai', xp: 80, loseXp: 20, team: () => [mkMon('Crustabri', 17), mkMon('Krabby', 17)], end: next7 },
-  brask7: { name: 'Brask', who: 'BRASK', chap: 'Tournoi · Premier tour', title: 'Combat contre Brask', bg: 'quai', xp: 80, loseXp: 20, team: () => [mkMon('Gravalanch', 17), mkMon('Nosferalto', 18)], end: next7 },
+  brask7: { name: 'Brask', who: 'BRASK', chap: 'Tournoi · Premier tour', title: 'Combat contre Brask', bg: 'quai', xp: 80, loseXp: 20, off: 0, boss: true, team: () => [mkMon('Gravalanch', 17), mkMon('Nosferalto', 18)], end: next7 },
   corentin7: { name: 'Corentin', who: 'CORENTIN', chap: 'Tournoi · Quart de finale', title: 'Combat contre Corentin', bg: 'quai', xp: 90, loseXp: 20, off: -1, team: () => [mkMon('Stari', 17), mkMon('Staross', 19)], end: next7 },
   nellyann: { name: 'Nell et Yann', who: 'NELL ET YANN', chap: 'Tournoi · Demi-finale', title: 'Combat contre Nell et Yann', bg: 'quai', xp: 100, loseXp: 20, off: -2, team: () => [mkMon('Krabby', 17), mkMon('Tartard', 18)], end: next7 },
-  mael7: { name: 'Maël', who: 'MAËL', chap: 'Tournoi · Finale des joueurs', title: 'Combat contre Maël', bg: 'quai', xp: 110, loseXp: 25, off: -1, team: () => [mkMon('Roucoups', 17), mkMon('Nosferalto', 17), mkMon(({ 'Bulbizarre': 'Florizarre', 'Salamèche': 'Dracaufeu', 'Carapuce': 'Tortank' })[rivalPk()], 19)], end: next7 },
-  dovhakiin: { name: 'Dovhakiin', who: 'DOVHAKIIN', chap: 'Combat secret · Le créateur', title: 'Combat contre Dovhakiin', bg: 'quai', xp: 200, loseXp: 40, off: 2, potions: 2, say: DOV,
+  mael7: { name: 'Maël', who: 'MAËL', chap: 'Tournoi · Finale des joueurs', title: 'Combat contre Maël', bg: 'quai', xp: 110, loseXp: 25, off: 0, boss: true, team: () => [mkMon('Roucoups', 17), mkMon('Nosferalto', 17), mkMon(({ 'Bulbizarre': 'Florizarre', 'Salamèche': 'Dracaufeu', 'Carapuce': 'Tortank' })[rivalPk()], 19)], end: next7 },
+  dovhakiin: { name: 'Dovhakiin', who: 'DOVHAKIIN', chap: 'Combat secret · Le créateur', title: 'Combat contre Dovhakiin', bg: 'quai', xp: 200, loseXp: 40, off: 2, boss: true, potions: 2, say: DOV,
     team: () => { const c = { Plante: 'Arcanin', Eau: 'Rafflesia', Feu: 'Tartard' }[starterType()], t = [mkMon('Ectoplasma', 19), mkMon('Crustabri', 19), mkMon('Ronflex', 20), mkMon('Lokhlass', 20), mkMon(c, 20), mkMon('Dracolosse', 22)];
       t[1].moves.push('Laser Glace'); if (c === 'Arcanin') t[4].moves = ['Morsure', 'Lance-Flammes', 'Crocs Feu', 'Rugissement']; if (c === 'Tartard') t[4].moves = ['Hydrocanon', 'Écume', 'Hypnose', 'Mimi-Queue']; return t; },
     end: r => { if (r === 'win') { go('c77'); return; } healAll(); const f = S.flags;
@@ -1929,7 +1944,7 @@ const TRAINERS = {
     end: r => { S.flags.FANTOS_GAGNE = r === 'win'; if (r !== 'win') { halfHp(); fx({ brume: 1 }); } go('c34b'); } }
 };
 const me = () => S.party[S.active];
-const mult = (t, d) => (BEATS[t] || []).includes(d) ? 1.5 : (BEATS[d] || []).includes(t) ? 0.67 : 1;
+const mult = (t, d) => { const c = CHART[t] || {}; return (c.imm || []).includes(d) ? 0 : (c.se || []).includes(d) ? 1.5 : (c.nve || []).includes(d) ? 0.67 : 1; };
 const unit = id => id === 'me' ? { id: 'me', m: me(), st: B.st.me } : id === 'al' ? B.ally : B.foes[+id.slice(1)];
 const up = u => !!u && u.m.hp > 0;
 const foeAlive = () => B.foes.filter(up);
@@ -1950,9 +1965,9 @@ function attack(aU, dU, mvName) {
   if (m.fx === 'acc') { dSt.acc = Math.max(0.7, (dSt.acc || 1) * 0.85); out.push({ log: `La précision de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'atk') { dSt.atk = Math.max(0.67, dSt.atk * 0.75); out.push({ log: `L'attaque de ${mname(d)} baisse.` }); return out; }
   if (m.fx === 'def') { dSt.def = Math.max(0.67, dSt.def * 0.75); out.push({ log: `La défense de ${mname(d)} baisse.` }); return out; }
-  /* Les attaques Normal ne touchent pas les Pokémon Spectre. */
-  if (m.t === 'Normal' && SPECIES[d.sp].type === 'Spectre') { out.push({ log: `Ça n'affecte pas ${mname(d)}… L'attaque passe à travers lui.` }); return out; }
-  const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = m.t === 'Normal' || m.t === 'Poison' || m.t === 'Spectre' ? 1 : mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
+  /* Immunités : Normal ne touche pas Spectre, Spectre ne touche pas Normal. */
+  if (mult(m.t, SPECIES[d.sp].type) === 0) { out.push({ log: `Ça n'affecte pas ${mname(d)}… L'attaque passe à travers lui.` }); return out; }
+  const stab = m.t === SPECIES[a.sp].type ? 1.5 : 1, mu = mult(m.t, SPECIES[d.sp].type), crit = Math.random() < 1 / 12 ? 1.5 : 1;
   const phy = m.c === 'phy', sr = clamp((pow(a, phy ? 0 : 2) + 50) / (pow(d, phy ? 1 : 3) + 50), 0.7, 1.4);
   let dmg = Math.max(1, Math.round((m.p / 10 + 1) * (0.6 + 0.08 * a.lvl) * stab * mu * sr * (aSt.atk / dSt.def) * (phy && a.status === 'brl' ? 0.5 : 1) * (0.85 + Math.random() * 0.15) * crit));
   if (dU.id === 'me' && d.hp - dmg <= 0 && !B.endured && S.lien >= 4 && d === lead()) { B.endured = true; dmg = d.hp - 1; d.hp = 1; out.push({ hit: dU.id }, { log: `${mname(d)} tient bon pour toi !` }); }
@@ -1980,7 +1995,7 @@ function allyTurn(u) {
   const foes = foeAlive(); if (!foes.length) return [];
   if (Math.random() > (u.loyal || 1)) return [{ log: `${u.name} hésite… ${mname(u.m)} ne bouge pas.` }];
   const t = foes[Math.floor(Math.random() * foes.length)];
-  const score = n => { const m = MOVES[n]; if (!m.p) return 0; if (m.t === 'Normal' && SPECIES[t.m.sp].type === 'Spectre') return 0; return m.p * (m.t === SPECIES[u.m.sp].type ? 1.5 : 1) * (m.t === 'Normal' || m.t === 'Poison' || m.t === 'Spectre' ? 1 : mult(m.t, SPECIES[t.m.sp].type)) * (m.a || 100) / 100; };
+  const score = n => { const m = MOVES[n]; if (!m.p) return 0; return m.p * (m.t === SPECIES[u.m.sp].type ? 1.5 : 1) * mult(m.t, SPECIES[t.m.sp].type) * (m.a || 100) / 100; };
   const best = u.m.moves.slice().sort((x, y) => score(y) - score(x))[0];
   return attack(u, t, best);
 }
@@ -2003,6 +2018,13 @@ function drawFighters() {
 }
 function scrollLog() { const l = $('#log'); l.scrollTop = l.scrollHeight; }
 function moveInfo(m) { return m.p ? (m.c === 'phy' ? 'Physique' : 'Spécial') + ' · ' + m.t + ' · puissance ' + m.p + ' · précision ' + m.a + ' %' : m.fx === 'atk' ? 'Baisse l\'attaque' : m.fx === 'acc' ? 'Baisse la précision' : m.fx === 'rest' ? 'Dort deux tours et récupère tous ses PV' : m.fx === 'slp' ? 'Endort l\'adversaire · précision ' + (m.a || 100) + ' %' : m.fx === 'seed' ? 'Plante une graine : vole 1/8 des PV de l\'adversaire à chaque tour · précision ' + m.a + ' %' : 'Baisse la défense'; }
+function effTag(m) {
+  if (!m.t || !(m.p || m.fx === 'seed')) return '';
+  const fs = foeAlive(); if (!fs.length) return '';
+  const v = fs.map(f => mult(m.t, SPECIES[f.m.sp].type)), best = Math.max(...v), worst = Math.min(...v);
+  const x = fs.length > 1 && best !== worst ? null : best;
+  return x === null ? ' <span class="eff">selon la cible</span>' : x === 0 ? ' <span class="eff eff0">aucun effet</span>' : x > 1 ? ' <span class="eff effp">super efficace</span>' : x < 1 ? ' <span class="eff effm">peu efficace</span>' : '';
+}
 function drawActions() {
   const a = $('#act'), dis = B.busy ? 'disabled' : '';
   if (B.over) { a.innerHTML = `<div class="choices"><button class="choice" type="button" id="bEnd"><span class="k">→</span><span>Continuer</span></button></div>`; $('#bEnd').addEventListener('click', endBattle); $('#bEnd').focus(); return; }
@@ -2017,7 +2039,7 @@ function drawActions() {
     a.innerHTML = `<p class="note">Qui vises-tu avec ${esc(B.pending)} ?</p><div class="moves">${B.foes.map((u, i) => up(u) ? `<button class="btn" type="button" data-tg="${i}" ${dis}>${esc(u.m.sp)} ${i === 0 ? '(gauche)' : '(droite)'}<small>${u.m.hp} / ${maxHp(u.m)} PV · ${SPECIES[u.m.sp].type}</small></button>` : '').join('')}</div><div class="tools"><button class="btn" type="button" id="bBack">Retour</button></div>`;
     a.querySelectorAll('[data-tg]').forEach(b => b.addEventListener('click', () => { if (B.busy) return; B.target = +b.dataset.tg; turn(null, B.pending); }));
   } else {
-    a.innerHTML = `<div class="moves">${me().moves.map(n => `<button class="btn" type="button" data-mv="${esc(n)}" ${dis}>${esc(n)}<small>${moveInfo(MOVES[n])}</small></button>`).join('')}</div>
+    a.innerHTML = `<div class="moves">${me().moves.map(n => `<button class="btn" type="button" data-mv="${esc(n)}" ${dis}>${esc(n)}${effTag(MOVES[n])}<small>${moveInfo(MOVES[n])}</small></button>`).join('')}</div>
     <div class="tools"><button class="btn" type="button" id="bBag" ${dis}>Sac</button><button class="btn" type="button" id="bTeam" ${dis || (S.party.length < 2 ? 'disabled' : '')}>Équipe</button>${B.trainer ? '' : `<button class="btn" type="button" id="bRun" ${dis}>Fuir</button>`}</div>`;
     a.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => doMove(b.dataset.mv)));
     if ($('#bBag')) $('#bBag').addEventListener('click', () => { B.menu = 'bag'; drawActions(); });
