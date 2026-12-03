@@ -315,7 +315,7 @@ const spr = (sp, cls = '', flip = false) => `<img class="sprite ${cls}" alt="${e
 
 /* ================= Pokémon et attaques ================= */
 const MOVES = {
-  'Charge': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Griffe': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Morsure': { c: 'phy', p: 55, t: 'Ténèbres', a: 85 }, 'Tornade': { c: 'spe', p: 40, t: 'Normal', a: 95 },
+  'Charge': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Griffe': { c: 'phy', p: 40, t: 'Normal', a: 95 }, 'Morsure': { c: 'phy', p: 55, t: 'Ténèbres', a: 85 }, 'Tornade': { c: 'spe', p: 40, t: 'Vol', a: 95 },
   'Rugissement': { fx: 'atk' }, 'Mimi-Queue': { fx: 'def' }, 'Jet de Sable': { fx: 'acc' }, 'Groz\'Yeux': { fx: 'def' },
   'Fouet Lianes': { c: 'phy', p: 45, t: 'Plante', a: 90 }, 'Vampigraine': { fx: 'seed', t: 'Plante', a: 90 },
   'Flammèche': { c: 'spe', p: 40, t: 'Feu', a: 90, st: { s: 'brl', p: 0.1 } }, 'Crocs Feu': { c: 'phy', p: 55, t: 'Feu', a: 85, st: { s: 'brl', p: 0.1 } },
@@ -436,6 +436,7 @@ const CHART = {
   Roche: { se: ['Feu', 'Glace', 'Vol'], nve: ['Sol', 'Combat'] },
   Spectre: { se: ['Spectre', 'Psy'], nve: ['Ténèbres'], imm: ['Normal'] },
   Dragon: { se: ['Dragon'] },
+  Vol: { se: ['Plante', 'Combat'], nve: ['Électrik', 'Roche'] },
   Ténèbres: { se: ['Spectre', 'Psy'], nve: ['Ténèbres', 'Combat'] }
 };
 const maxHp = m => 12 + 2 * m.lvl;
@@ -559,7 +560,7 @@ function note(f, g, dur, type) {
   o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + 0.04); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn); gn.connect(SND.master); gn.connect(SND.echo); o.start(t); o.stop(t + dur + 0.1);
 }
-const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a', Glace: '#9fd0e0', Dragon: '#8a7fe0', Électrik: '#f4d03f', Ténèbres: '#8a7a6a' };
+const TYPECOL = { Normal: '#d8d2c4', Feu: '#e0733f', Eau: '#5aa8e0', Plante: '#79c08a', Poison: '#b98ad6', Spectre: '#8a6fd6', Roche: '#b0956a', Glace: '#9fd0e0', Dragon: '#8a7fe0', Électrik: '#f4d03f', Ténèbres: '#8a7a6a', Vol: '#a8b8e8', Sol: '#c8a868', Psy: '#e07aa0', Combat: '#c0504d' };
 /* Petits sons de combat (seulement si le son est activé) */
 function sfx(kind) {
   if (!SND.on || !SND.ctx) return;
