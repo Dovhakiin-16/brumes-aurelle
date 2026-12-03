@@ -891,17 +891,17 @@ const SC = {
       { k: 'A', label: 'Intervenir', go: 'battle', if: alive, why: 'Toute ton équipe est K.O.', run: () => { if (S.mael >= 1) toast('Maël se lève et se bat à tes côtés !'); startBattle({ trainer: 'camp' }); } },
       { k: 'B', label: 'Écouter, caché derrière les rochers', go: 'c26', flag: 'SANCTUAIRE', run: () => { S.flags.VIEUX_DU_BOIS = true; },
         res: [P('Tu retiens ton souffle. Les Veilleurs parlent bas, mais tu saisis deux choses :'), `<p class="poem">« Les disparus travaillent au sanctuaire du Pic. »<br>« Le vieux du bois sait trop de choses. Il faudra s'en occuper. »</p>`, P('Maël ne dit ni oui ni non. Les Veilleurs lui laissent jusqu\'à demain.')] },
-      { k: 'C', label: 'Te joindre à eux en feignant l\'intérêt', go: 'c26', run: joindre },
-      { k: 'D', label: 'Passer ton chemin', go: 'c26', flag: 'MAEL_VEILLEURS', res: [P('Tu fais un détour dans le noir. Derrière toi, tu entends Maël dire : « D\'accord. » Puis plus rien.')] }
+      { k: 'C', label: 'Faire semblant de vouloir rejoindre les Veilleurs, pour les espionner', go: 'c26', run: joindre },
+      { k: 'D', label: 'Passer ton chemin et laisser Maël décider seul', go: 'c26', flag: 'MAEL_VEILLEURS', res: [P('Tu fais un détour dans le noir. Derrière toi, tu entends Maël dire : « D\'accord. » Puis plus rien.')] }
     ]
   }),
   c25b: () => ({
     chapter: 'Chapitre 2 · Le Sentier des Salicornes', bg: 'camp', time: 'nuit', place: 'Une crique, à la nuit tombée', title: 'Maël',
     html: (S.flags.CAMP_GAGNE ? P(S.flags.CAMP_DUO ? 'Côte à côte, Maël et toi avez tenu. Les Veilleurs rappellent leurs Pokémon et disparaissent dans la nuit en jurant.' : 'Les Veilleurs rappellent leurs Pokémon et disparaissent dans la nuit en jurant.') : P(`${pk()} tombe. Maël se lève d\'un bond et envoie ${rivalPk()} dans la mêlée. Les Veilleurs, à deux contre deux, préfèrent s\'éclipser.`)) +
-      P('Maël se rassoit près du feu, les mains tendues vers les flammes.') + SAY('Maël', '« J\'allais pas accepter. Enfin… je crois pas. »'),
+      P('Maël se rassoit près du feu, les mains tendues vers les flammes.') + SAY('Maël', '« J\'allais pas accepter. Enfin… je crois pas. Ils m\'ont promis un bateau pour mon père. »') + P('Il attend ta réaction. Que lui dis-tu ?'),
     choices: [
-      { k: 'A', label: 'Lui parler de son père', go: 'c26', fx: { mael: 1 }, res: [P('Vous parlez longtemps. Du bateau, de la brume, de ce que son père n\'ose pas dire. Quand le feu baisse, Maël a l\'air plus léger.'), SAY('Maël', '« Merci. Vraiment. »')] },
-      { k: 'B', label: '« Tu allais te vendre aux Veilleurs. »', go: 'c26', fx: { mael: -1 }, res: [P('Maël serre les mâchoires. Il ne répond rien et te tourne le dos.')] }
+      { k: 'A', label: 'Le rassurer : « On trouvera une autre solution pour ton père. »', go: 'c26', fx: { mael: 1 }, res: [P('Vous parlez longtemps. Du bateau, de la brume, de ce que son père n\'ose pas dire. Quand le feu baisse, Maël a l\'air plus léger.'), SAY('Maël', '« Merci. Vraiment. »')] },
+      { k: 'B', label: 'Lui faire la leçon : « Tu allais te vendre aux Veilleurs. »', go: 'c26', fx: { mael: -1 }, res: [P('Maël serre les mâchoires. Il ne répond rien et te tourne le dos.')] }
     ]
   }),
   c26: () => ({
@@ -960,10 +960,12 @@ const SC = {
       !S.flags.LAMANTINE_SOIGNE && starter() === 'Bulbizarre' && { k: 'B', label: 'Laisser Bulbizarre chercher des herbes', go: 'c33', fx: { lien: 1 }, run: () => soignerLamantine() },
       S.keys.includes('medaillon') && !S.flags.PASSEUR_SOUVENIR && { k: 'C', label: 'Lui montrer le Médaillon d\'Odile', go: 'c33', flag: 'PASSEUR_SOUVENIR', sound: 'bell',
         res: [P('Le vieil homme prend le médaillon. Ses mains se mettent à trembler. Il ouvre le sien, caché sous sa chemise : le même.'), P('Il pleure sans bruit, longtemps.'),
-          SAY('Passeur', `« Odile… Je m'appelle Armand. Armand Kerlann. J'étais le gardien du Grand Phare. Et toi… tu as ses yeux. »`),
-          SAY('Armand', '« Il y a sept ans, mon apprentie, Ysolde, a volé le Diapason de Givre. Il réveille Artikodin, au sommet du Pic. J\'ai voulu l\'arrêter, et la brume m\'a pris la mémoire. »'),
-          SAY('Armand', '« Rallume le phare. Quand la lumière reviendra, je viendrai au Pic. Je te le promets. »'),
-          SAY('Armand', '« Prends aussi ce Fil de liaison. Les gardiens s\'en servaient pour échanger leurs Pokémon d\'un phare à l\'autre. Il n\'en existe qu\'un : choisis bien qui en profitera. »')], run: () => { addItem('fil'); } },
+          SAY('Passeur', `« Odile… C'est elle qui t'envoie ? Alors je me souviens. Je m'appelle Armand Kerlann. J'étais le gardien du Grand Phare… et je suis ton grand-père. Tu as les yeux d'Odile. »`),
+          SAY('Armand', '« Écoute bien. La brume n\'est pas une malédiction. C\'est le souffle d\'Artikodin, qui dort sous le Pic Givrin. Tous les sept ans, il dort sept nuits, puis la lumière du Grand Phare le réveille. »'),
+          SAY('Armand', '« Il y a sept ans, mon apprentie Ysolde a éteint le phare et volé le Diapason de Givre. Avec lui, elle garde Artikodin dans un mauvais sommeil. Son souffle devient gris, et c\'est elle qui le dirige. »'),
+          SAY('Armand', '« J\'ai voulu l\'arrêter. La brume m\'a pris la mémoire, et je me suis perdu dans ce bois. »'),
+          SAY('Armand', '« Toi, tu peux réparer ça. Rallume le Grand Phare, à Bourg-Lanterne. Quand la lumière reviendra, je monterai au Pic te rejoindre. Je te le promets. »'),
+          SAY('Armand', '« Et prends ce Fil de liaison. Les gardiens s\'en servaient pour échanger leurs Pokémon d\'un phare à l\'autre. Utilisé sur certains Pokémon, il les fait évoluer. Il n\'en existe qu\'un : choisis bien. »')], run: () => { addItem('fil'); } },
       { k: '→', label: 'Reprendre la route', go: 'c34', run: () => { if (S.flags.LAMANTINE_SOIGNE || S.flags.PASSEUR_SOUVENIR) return; S.flags.ENIGME = true; S.res = { html: SAY('Passeur', '« Tu pars déjà ? Alors retiens au moins ça : seule la grande lumière réveille celui qui dort. »') + P('Tu ne sais pas ce que ça veut dire. Lui non plus, peut-être.'), go: 'c34' }; return 'res'; } }
     ].filter(Boolean)
   }),
