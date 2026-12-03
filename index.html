@@ -2618,7 +2618,7 @@ function renderBag() {
   const slots = [];
   for (let i = 0; i < 8; i++) {
     const it = S.sac[i];
-    slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${(ITEMS[it.id].heal || ITEMS[it.id].revive || ITEMS[it.id].candy || ITEMS[it.id].cure || ITEMS[it.id].evo) && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}</div>` : '<div class="slot empty">vide</div>');
+    slots.push(it ? `<div class="slot">${ITEMS[it.id].n}${it.q > 1 ? ' ×' + it.q : ''}<small>${esc(ITEMS[it.id].d)}</small>${(ITEMS[it.id].heal || ITEMS[it.id].revive || ITEMS[it.id].candy || ITEMS[it.id].cure || ITEMS[it.id].evo) && S.party.length && S.scene !== 'battle' ? `<button class="btn" type="button" data-use="${it.id}">Utiliser</button>` : ''}${S.scene === 'battle' ? '' : bagDrop === i ? `<span class="row" style="gap:4px;margin:0">${it.q > 1 ? `<button class="btn" type="button" data-drop="${i}" data-n="1">Jeter 1</button>` : ''}<button class="btn primary" type="button" data-drop="${i}" data-n="${it.q}">${it.q > 1 ? 'Jeter tout' : 'Oui, jeter'}</button><button class="btn" type="button" data-dropno>Non</button></span>` : `<button class="btn" type="button" data-dropask="${i}">Jeter</button>`}</div>` : '<div class="slot empty">vide</div>');
   }
   const pending = bagUse && hasItem(bagUse) ? bagUse : null;
   const row = (m, i) => {
@@ -2658,6 +2658,10 @@ function renderBag() {
   }));
   $('#bagBody').querySelectorAll('[data-forget]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.forget.split(':').map(Number), m = S.party[i], mv = m.want.shift(), old = m.moves[j]; m.moves[j] = mv; store.set(AUTO, S); toast(`${mname(m)} oublie ${old} et apprend ${mv} !`); renderBag(); }));
   $('#bagBody').querySelectorAll('[data-skip]').forEach(b => b.addEventListener('click', () => { const m = S.party[+b.dataset.skip], mv = m.want.shift(); store.set(AUTO, S); toast(`${mname(m)} n'apprend pas ${mv}.`); renderBag(); }));
+  $('#bagBody').querySelectorAll('[data-dropask]').forEach(b => b.addEventListener('click', () => { bagDrop = +b.dataset.dropask; renderBag(); }));
+  $('#bagBody').querySelectorAll('[data-dropno]').forEach(b => b.addEventListener('click', () => { bagDrop = null; renderBag(); }));
+  $('#bagBody').querySelectorAll('[data-drop]').forEach(b => b.addEventListener('click', () => { const it = S.sac[+b.dataset.drop]; if (!it) return; const n = Math.min(+b.dataset.n, it.q), nom = ITEMS[it.id].n;
+    it.q -= n; if (it.q <= 0) S.sac.splice(+b.dataset.drop, 1); bagDrop = null; if (bagUse && !hasItem(bagUse)) bagUse = null; store.set(AUTO, S); toast(n > 1 ? `Tu jettes ${nom} ×${n}.` : `Tu jettes ${nom}.`); renderBag(); }));
   $('#bagBody').querySelectorAll('[data-relask]').forEach(b => b.addEventListener('click', () => { bagRel = +b.dataset.relask; renderBag(); }));
   $('#bagBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => { const m = S.party.splice(+b.dataset.rel, 1)[0]; bagRel = null; S.first = 0; store.set(AUTO, S); toast(`${mname(m)} retourne à la nature. Au revoir !`); renderBag(); if (S.scene !== 'title') render(false); }));
   $('#bagBody').querySelectorAll('[data-ren]').forEach(b => b.addEventListener('click', () => { bagRen = +b.dataset.ren; renderBag(); const f = $('#bagBody').querySelector('[data-renf] input'); if (f) f.focus(); }));
@@ -2688,8 +2692,8 @@ function learnHTML(m, i) {
   return `<span class="learn"><b>${esc(mname(m))} veut apprendre ${esc(mv)}</b> <span class="tag t-${info.t}">${info.t}</span><small>${moveInfo(info)}</small><small>Quelle attaque oublier ?</small>
   <span class="learn-b">${m.moves.map((n, j) => `<button class="btn" type="button" data-forget="${i}:${j}">${esc(n)}<small>${MOVES[n].p ? 'puiss. ' + MOVES[n].p : 'effet'}</small></button>`).join('')}<button class="btn" type="button" data-skip="${i}">Ne pas l'apprendre</button></span></span>`;
 }
-let bagUse = null, bagRen = null, bagRel = null, bagPC = false;
-$('#btnBag').addEventListener('click', () => { bagUse = null; bagPC = false; bagRel = null; renderBag(); $('#dlgBag').showModal(); });
+let bagUse = null, bagRen = null, bagRel = null, bagPC = false, bagDrop = null;
+$('#btnBag').addEventListener('click', () => { bagUse = null; bagPC = false; bagRel = null; bagDrop = null; renderBag(); $('#dlgBag').showModal(); });
 
 /* ================= Sauvegardes ================= */
 function openSave() { renderSlots(); $('#dlgSave').showModal(); }
