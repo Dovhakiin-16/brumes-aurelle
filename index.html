@@ -136,6 +136,7 @@ textarea { font-family: var(--pixel); font-size: 12px; min-height: 90px; resize:
 .fighter.down { opacity: .45; }
 .say .pt { width: 30px; height: 30px; image-rendering: pixelated; vertical-align: middle; margin-right: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--deep); }
 .carnet-h { font-size: 15px; margin: 16px 0 6px; }
+.quest { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 0 0 8px; background: var(--deep); } .quest b { display: block; margin-bottom: 4px; } .quest p { margin: 0; font-size: 14px; } .quest.fini b { color: var(--lamp); } .quest.rate { opacity: .7; } .quest .tag { float: right; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
 .carnet { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .carnet li { color: var(--muted); } .carnet li.ok { color: var(--ink); } .carnet small { display: block; color: var(--muted); font-size: 12px; margin-left: 18px; }
 .dex { margin-top: 14px; } .dexgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
 .dexcell { border: 1px solid var(--line); border-radius: 4px; padding: 6px 4px; text-align: center; background: var(--deep); } .dexcell .sprite { width: 48px; height: 48px; } .dexcell small { display: block; font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
@@ -196,6 +197,7 @@ dialog::backdrop { background: rgba(5,9,11,.7); }
   <header class="bar">
     <span class="brand">LES BRUMES D'AURELLE</span>
     <button class="btn" id="btnMap" type="button">Carte</button>
+    <button class="btn" id="btnQuest" type="button">Journal</button>
     <button class="btn" id="btnBag" type="button">Sac</button>
     <button class="btn" id="btnSound" type="button" aria-pressed="false">Son</button>
     <button class="btn" id="btnSave" type="button">Sauver</button>
@@ -215,6 +217,10 @@ dialog::backdrop { background: rgba(5,9,11,.7); }
 <dialog id="dlgMap" aria-labelledby="mapTitle">
   <div class="panel-h"><h2 id="mapTitle">Péninsule d'Aurelle</h2><button class="btn" type="button" data-close>Fermer</button></div>
   <div class="map" id="mapBody"></div>
+</dialog>
+<dialog id="dlgQuest" aria-labelledby="questTitle">
+  <div class="panel-h"><h2 id="questTitle">Journal de quêtes</h2><button class="btn" type="button" data-close>Fermer</button></div>
+  <div id="questBody"></div>
 </dialog>
 <dialog id="dlgCarnet" aria-labelledby="carnetTitle">
   <div class="panel-h"><h2 id="carnetTitle">Carnet des fins</h2><button class="btn" type="button" data-close>Fermer</button></div>
@@ -672,6 +678,47 @@ function renderMap() {
   </svg>${dexH}`;
 }
 $('#btnMap').addEventListener('click', () => { renderMap(); $('#dlgMap').showModal(); });
+
+/* ================= Journal de quêtes ================= */
+const QUESTS = () => {
+  const f = S.flags, v = n => S.visited.includes(n), post = ['ch6', 'ch7'].includes(S.chapter), apres4 = v('grotte') || post;
+  const nb = (...k) => k.filter(x => f[x]).length;
+  const defis = [['Gaël', 'GAEL', 'sentier', 'Sentier des Salicornes'], ['Lou', 'LOU', 'ferlune', 'Bois de Ferlune'], ['Yvon', 'YVON', 'bourg', 'Bourg-Lanterne']]
+    .concat(post ? [['Loïc', 'LOIC6', 'bourg', 'Fête des Lanternes'], ['Gwen', 'GWEN', 'bourg', 'Îles Écumes']] : []).filter(d => v(d[2]));
+  return [
+    { t: 'Le Souffle d\'Aurelle', main: true, on: true, st: post ? 'fini' : 'cours',
+      d: post ? 'Artikodin s\'est réveillé. La brume grise a quitté Aurelle.' : !v('sentier') ? 'Prendre le Sentier des Salicornes, vers le nord.' : !v('ferlune') ? 'Longer la côte jusqu\'au Bois de Ferlune.' : !v('bourg') ? 'Traverser le Bois de Ferlune pour rejoindre Bourg-Lanterne.' : !v('grotte') ? 'Rallumer le Grand Phare de Bourg-Lanterne.' : 'Monter au Pic Givrin par la Grotte des Murmures, et arrêter Ysolde.' },
+    { t: 'Le frère de Nell', on: f.QUETE_YANN, st: f.YANN_SAUVE ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.YANN_SAUVE ? (f.NELL_SUIT || f.NELL_SAUVEE ? 'Nell et Yann sont enfin réunis.' : 'Tu as libéré Yann des cales du Grand Phare.') : apres4 ? 'Yann est resté prisonnier des Veilleurs.'
+        : f.NELL_ENLEVEE ? 'Nell a été emportée par la brume. Elle a peut-être rejoint les autres disparus… et son frère.' : f.NELL_SUIT ? 'Nell t\'accompagne. On dit que les disparus sont retenus par les Veilleurs.' : 'Nell compte sur toi pour retrouver Yann, disparu en mer pendant la nuit.' },
+    { t: 'Maël', on: v('sentier'), st: f.MAEL_AMI ? 'fini' : f.MAEL_VEILLEUR ? 'rate' : apres4 ? 'fini' : 'cours',
+      d: f.MAEL_AMI ? 'Maël a choisi ton camp. Il se battra à tes côtés.' : f.MAEL_VEILLEUR ? 'Maël a rejoint les Veilleurs Gris.' : apres4 ? 'Maël est rentré chez lui. Il n\'a choisi aucun camp.'
+        : (S.mael || 0) >= 2 ? 'Maël te fait de plus en plus confiance.' : (S.mael || 0) === 1 ? 'Maël hésite. Les Veilleurs lui ont promis un bateau pour son père.' : 'Maël s\'éloigne de toi. Les Veilleurs lui tendent la main.' },
+    { t: 'Loïc et les Nosferapti', on: nb('LOIC_SAUVE', 'LOIC_AMI', 'RACKET_LOIC', 'ABANDON_LOIC'), st: f.ABANDON_LOIC ? 'rate' : 'fini',
+      d: f.ABANDON_LOIC ? 'Tu as laissé Loïc seul face aux Nosferapti. Le hameau ne l\'a pas oublié.' : f.RACKET_LOIC ? 'Tu as sauvé Loïc… contre de l\'argent.' : f.LOIC_AMI ? 'Tu as sauvé Loïc et refusé sa récompense.' : 'Tu as sauvé Loïc.' },
+    { t: 'Le bûcheron blessé', on: nb('BUCHERON_AIDE', 'RACKET_BUCHERON', 'ABANDON_BUCHERON'), st: f.ABANDON_BUCHERON ? 'rate' : 'fini',
+      d: f.ABANDON_BUCHERON ? 'Tu l\'as laissé dans le fossé. Les nouvelles vont vite, dans le bois.' : f.RACKET_BUCHERON ? 'Tu l\'as aidé, après avoir pris sa bourse.' : 'Tu l\'as tiré de sous la branche.' },
+    { t: 'Le Passeur', on: f.PASSEUR_VU, st: f.PASSEUR_SOUVENIR ? 'fini' : v('bourg') || f.ENIGME ? 'rate' : 'cours',
+      d: (f.PASSEUR_SOUVENIR ? 'Le Passeur a retrouvé la mémoire : c\'est Armand Kerlann, ton grand-père. Il viendra au Pic quand le Grand Phare brillera.' : v('bourg') || f.ENIGME ? 'Tu es reparti sans savoir qui était le Passeur.'
+        : hasKey('medaillon') ? 'Le vieil homme a tout oublié. Le médaillon d\'Odile pourrait l\'aider.' : 'Le vieil homme a tout oublié. Il lui faudrait un souvenir de sa vie d\'avant.') + (f.LAMANTINE_SOIGNE ? ' Tu as soigné son Lamantine.' : '') },
+    { t: 'La lettre de Lila', on: hasKey('lettre') || nb('BRASK_DESERTE', 'BRASK_EPARGNE', 'BRASK_LIVRE', 'BRASK_FRAPPE'),
+      st: f.BRASK_DESERTE ? 'fini' : nb('BRASK_EPARGNE', 'BRASK_LIVRE', 'BRASK_FRAPPE') ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.BRASK_DESERTE ? 'Brask a lu la lettre de sa fille et a quitté les Veilleurs.' : f.BRASK_EPARGNE ? 'Tu as épargné Brask, sans lui rendre la lettre.' : f.BRASK_LIVRE ? 'Tu as livré Brask aux habitants.' : f.BRASK_FRAPPE ? 'Tu as frappé Brask à terre.'
+        : apres4 ? 'La lettre n\'est jamais arrivée à son destinataire.' : 'Une enfant, Lila, supplie son papa de rentrer. Il « travaille pour des gens gris ».' },
+    { t: 'Le champion sous pression', on: v('bourg'), st: f.CORENTIN_LIBRE ? 'fini' : apres4 ? 'rate' : 'cours',
+      d: f.CORENTIN_LIBRE ? 'Corentin a retrouvé sa sœur Annaïg et t\'a confié le Badge Marée.' + (f.ARENE ? ' Vous avez disputé votre match d\'honneur.' : '') : apres4 ? 'Corentin obéit toujours aux Veilleurs.' : 'Corentin, le champion de Bourg-Lanterne, obéit aux Veilleurs. Quelque chose le retient.' },
+    { t: 'Défis de dresseurs', on: defis.length, st: defis.every(d => f[d[1]]) ? 'fini' : 'cours',
+      d: defis.map(d => `${f[d[1]] ? '✓' : '○'} ${d[0]} (${d[3]})`).join(' · ') },
+    { t: 'La Fête des Lanternes', on: post, st: f.DOV_BATTU ? 'fini' : 'cours',
+      d: f.DOV_BATTU ? 'Tu as remporté le Tournoi des Lanternes… et battu le créateur.' : S.chapter === 'ch7' ? 'Remporter le Tournoi des Lanternes.' : !f.ILES_FAIT ? 'Prendre le bateau pour les Îles Écumes.' : 'S\'inscrire au Tournoi des Lanternes.' }
+  ].filter(q => q.on);
+};
+function questHTML() {
+  const qs = QUESTS(), grp = [['cours', 'En cours'], ['fini', 'Terminées'], ['rate', 'Manquées']];
+  return grp.map(([k, n]) => { const l = qs.filter(q => q.st === k); return l.length ? `<h3 class="carnet-h">${n} · ${l.length}</h3>` + l.map(q => `<div class="quest ${k}">${q.main ? '<span class="tag">HISTOIRE</span>' : ''}<b>${k === 'fini' ? '✓ ' : k === 'rate' ? '✗ ' : ''}${esc(q.t)}</b><p>${q.d}</p></div>`).join('') : ''; }).join('')
+    + '<p class="note" style="margin-top:12px">Certaines quêtes n\'apparaissent qu\'en croisant les bonnes personnes. Une quête manquée peut se rattraper… dans une autre partie.</p>';
+}
+$('#btnQuest').addEventListener('click', () => { $('#questBody').innerHTML = questHTML(); $('#dlgQuest').showModal(); });
 
 /* ================= Texte ================= */
 const P = s => `<p>${s}</p>`;
@@ -1188,7 +1235,7 @@ const EVF = {
     ] }),
   3: () => ({ title: 'Le bûcheron blessé', html: P('Un bûcheron est assis dans un fossé, la jambe coincée sous une branche tombée. Sa hache est hors de portée. Sa bourse, elle, est bien visible à sa ceinture.') + SAY('Bûcheron', '« Hé, petit ! Aide-moi à soulever ça, tu veux ? »'),
     choices: [
-      { k: 'A', label: 'Soulever la branche et le soigner', go: 'c32', fx: { rep: 1 }, run: () => addItem('superpotion'), res: [P(`Avec l'aide de ${pk()}, tu soulèves la branche. Le bûcheron se relève en grimaçant.`), SAY('Bûcheron', '« Merci. Prends ça, c\'est ma réserve. Et méfie-toi des voix, dans ce bois. »')] },
+      { k: 'A', label: 'Soulever la branche et le soigner', go: 'c32', fx: { rep: 1 }, flag: 'BUCHERON_AIDE', run: () => addItem('superpotion'), res: [P(`Avec l'aide de ${pk()}, tu soulèves la branche. Le bûcheron se relève en grimaçant.`), SAY('Bûcheron', '« Merci. Prends ça, c\'est ma réserve. Et méfie-toi des voix, dans ce bois. »')] },
       { k: 'B', label: '« Je t\'aide si tu me donnes ta bourse. »', go: 'c32', fx: { rep: -2 }, run: () => { S.money += 200; toast('+200 P$'); S.flags.RACKET_BUCHERON = true; }, res: [P('Il te regarde longtemps, puis te lance sa bourse. Tu soulèves la branche.'), SAY('Bûcheron', '« Ta grand-mère serait fière. Vraiment. »')] },
       { k: 'C', label: 'Passer ton chemin', go: 'c32', flag: 'ABANDON_BUCHERON', res: [P('Tu fais semblant de ne pas entendre. Ses appels te suivent longtemps entre les arbres.')] }
     ] }),
@@ -1661,6 +1708,8 @@ function go(id) {
   if (id === 'c51' && S.chapter !== 'ch5') { S.chapter = 'ch5'; if (!S.visited.includes('grotte')) S.visited.push('grotte'); if (lineMon('Plante')) { if (hasItem('couverture')) { S.flags.COUVERTURE_PIC = true; fx({ lien: 1 }); } else fx({ lien: -1 }); } }
   if (id === 'c53' && !S.visited.includes('pic')) S.visited.push('pic');
   if (id === 'c61' && S.chapter !== 'ch6' && S.chapter !== 'ch7') { S.chapter = 'ch6'; healAll(); }
+  if (id === 'c33') S.flags.PASSEUR_VU = true;
+  if (id === 'c77') S.flags.DOV_BATTU = true;
   if (id === 'c71' && S.chapter !== 'ch7') { S.chapter = 'ch7'; S.r7 = 0; carnetMark('chap', 6); }
   if (id === 'c55') S.flags.DIAPASON_BRISE = true;
   if (id === 'gev') { if (!S.gevId) { const pool = [1, 2, 3, 4, 5, 6].filter(n => !(S.gevSeen || []).includes(n)).concat(S.brume >= 6 ? [7] : []); S.gevId = pool[Math.floor(Math.random() * pool.length)] || 4; S.gevSeen = (S.gevSeen || []).concat(S.gevId); S.gevN = (S.gevN || 0) + 1; } }
