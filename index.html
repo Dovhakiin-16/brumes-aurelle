@@ -90,6 +90,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
 .t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; } .t-Électrik { color: #f4d03f; } .t-Ténèbres { color: #8a7a6a; }
+.learn { display: block; margin: -4px 0 10px; font-size: 13px; padding: 8px; border: 1px solid var(--lamp); border-radius: 8px; } .learn small { display: block; } .learn-b { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; } .learn-b .btn { padding: 4px 8px; font-size: 11px; min-height: 0; }
 .eff { font-size: 10px; padding: 1px 5px; border-radius: 6px; margin-left: 4px; background: rgba(255,255,255,.08); white-space: nowrap; } .effp { color: #7fd08a; } .effm { color: #e0a060; } .eff0 { color: #e06257; }
 .acts { display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex: 0 0 auto; max-width: 40%; } .acts .btn, .acts .chip { padding: 4px 8px; font-size: 11px; min-height: 0; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
@@ -2160,6 +2161,7 @@ async function addXp(m, amount, say) {
     await play([{ log: `${mname(m)} monte au niveau ${m.lvl} !` }, { redraw: true }]);
     const mv = (SPECIES[m.sp].learn || {})[m.lvl];
     if (canLearn(m, mv)) { m.moves.push(mv); await play([{ log: `${mname(m)} apprend ${mv} !` }]); toast(`${mname(m)} apprend ${mv} !`); }
+    else if (m.want && m.want.includes(mv)) { await play([{ log: wantMsg(m, mv) }]); toast(wantMsg(m, mv)); }
   }
 }
 async function win() {
@@ -2193,16 +2195,19 @@ function endBattle() {
 }
 
 /* ================= Sac (hors combat) ================= */
+/* Avec 4 attaques déjà connues, la nouvelle attaque attend dans le sac : le joueur choisit laquelle oublier. */
 function canLearn(m, mv) {
   if (!mv || m.moves.includes(mv)) return false;
-  if (m.moves.length >= 4) { let wi = 0, wv = 1e9; m.moves.forEach((n, i) => { const v = MOVES[n].p || (MOVES[n].fx === 'seed' ? 50 : 0); if (v < wv) { wv = v; wi = i; } }); m.moves.splice(wi, 1); }
+  if (m.moves.length >= 4) { m.want = m.want || []; if (!m.want.includes(mv)) m.want.push(mv); return false; }
   return true;
 }
+const wantMsg = (m, mv) => `${mname(m)} veut apprendre ${mv}, mais connaît déjà 4 attaques. Ouvre le Sac pour choisir.`;
 function levelUp(m) {
   m.lvl++; if (m.hp > 0) m.hp = Math.min(maxHp(m), m.hp + 2);
   toast(`${mname(m)} monte au niveau ${m.lvl} !`);
   const mv = (SPECIES[m.sp].learn || {})[m.lvl];
   if (canLearn(m, mv)) { m.moves.push(mv); toast(`${mname(m)} apprend ${mv} !`); }
+  else if (m.want && m.want.includes(mv)) toast(wantMsg(m, mv));
 }
 function renderBag() {
   if (bagPC) return renderPC();
@@ -2222,7 +2227,7 @@ function renderBag() {
     else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
     else if (S.party.length > 1 && S.scene !== 'battle') act = i === (S.first || 0) ? '<span class="chip">⚑ En tête</span>' : `<button class="btn" type="button" data-first="${i}">Mettre en tête</button>`;
     if (!It2 && S.scene !== 'battle') act = bagRen === i ? `<form class="row" data-renf="${i}" style="margin:0;gap:6px"><input type="text" maxlength="12" autocomplete="off" value="${esc(m.nick)}" placeholder="${esc(m.sp)}" style="flex:1 1 110px;min-width:0"><button class="btn primary" type="submit">OK</button></form>` : `<span class="acts">${act}<button class="btn" type="button" data-ren="${i}">Renommer</button>${i > 0 ? (bagRel === i ? `<button class="btn primary" type="button" data-rel="${i}">Oui, relâcher</button>` : `<button class="btn" type="button" data-relask="${i}">Relâcher</button>`) : ''}</span>`;
-    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span>${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
+    return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span>${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>${!pending && m.want && m.want.length && S.scene !== 'battle' ? learnHTML(m, i) : ''}`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].evo ? `Sur quel Pokémon utiliser ${ITEMS[pending].n} ?` : ITEMS[pending].cure ? `Qui veux-tu soigner avec ${ITEMS[pending].n} ?` : ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
   (S.party.length ? `<p class="note">Équipe</p><div class="party" style="margin-bottom:14px">${S.party.map(row).join('')}</div>${pending ? '<div class="tools" style="margin:-6px 0 14px"><button class="btn" type="button" id="healCancel">Annuler</button></div>' : ''}` : '') +
@@ -2240,13 +2245,15 @@ function renderBag() {
   $('#bagBody').querySelectorAll('[data-heal]').forEach(b => b.addEventListener('click', () => {
     const m = S.party[+b.dataset.heal], id = bagUse;
     useItem(id);
-    if (ITEMS[id].evo) { const from = m.sp, nm = mname(m); m.sp = evoBy(from, id); dexCatch(m.sp); toast(`${nm} évolue en ${m.sp} !`); const nv = (SPECIES[m.sp].evoMv || []).filter(x => !m.moves.includes(x)); nv.forEach(x => { if (canLearn(m, x)) m.moves.push(x); }); if (nv.length) toast(`${mname(m)} apprend ${nv.join(' et ')} !`); }
+    if (ITEMS[id].evo) { const from = m.sp, nm = mname(m); m.sp = evoBy(from, id); dexCatch(m.sp); toast(`${nm} évolue en ${m.sp} !`); const nv = (SPECIES[m.sp].evoMv || []).filter(x => !m.moves.includes(x)); nv.forEach(x => { if (canLearn(m, x)) { m.moves.push(x); toast(`${mname(m)} apprend ${x} !`); } else if (m.want && m.want.includes(x)) toast(wantMsg(m, x)); }); }
     else if (ITEMS[id].cure) { m.status = null; toast(`${mname(m)} va mieux.`); }
     else if (ITEMS[id].candy) levelUp(m);
     else if (ITEMS[id].revive) { m.status = null; m.hp = Math.max(1, Math.floor(maxHp(m) / 2)); toast(`${mname(m)} se relève ! (${m.hp}/${maxHp(m)} PV)`); }
     else { m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`); }
     bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene !== 'battle' && S.scene !== 'title') render(false);
   }));
+  $('#bagBody').querySelectorAll('[data-forget]').forEach(b => b.addEventListener('click', () => { const [i, j] = b.dataset.forget.split(':').map(Number), m = S.party[i], mv = m.want.shift(), old = m.moves[j]; m.moves[j] = mv; store.set(AUTO, S); toast(`${mname(m)} oublie ${old} et apprend ${mv} !`); renderBag(); }));
+  $('#bagBody').querySelectorAll('[data-skip]').forEach(b => b.addEventListener('click', () => { const m = S.party[+b.dataset.skip], mv = m.want.shift(); store.set(AUTO, S); toast(`${mname(m)} n'apprend pas ${mv}.`); renderBag(); }));
   $('#bagBody').querySelectorAll('[data-relask]').forEach(b => b.addEventListener('click', () => { bagRel = +b.dataset.relask; renderBag(); }));
   $('#bagBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => { const m = S.party.splice(+b.dataset.rel, 1)[0]; bagRel = null; S.first = 0; store.set(AUTO, S); toast(`${mname(m)} retourne à la nature. Au revoir !`); renderBag(); if (S.scene !== 'title') render(false); }));
   $('#bagBody').querySelectorAll('[data-ren]').forEach(b => b.addEventListener('click', () => { bagRen = +b.dataset.ren; renderBag(); const f = $('#bagBody').querySelector('[data-renf] input'); if (f) f.focus(); }));
@@ -2272,6 +2279,11 @@ function renderPC() {
   $('#pcBack').addEventListener('click', () => { bagPC = false; bagRel = null; renderBag(); });
 }
 function openPC() { bagPC = true; bagUse = null; bagRel = null; renderBag(); if (!$('#dlgBag').open) $('#dlgBag').showModal(); }
+function learnHTML(m, i) {
+  const mv = m.want[0], info = MOVES[mv];
+  return `<span class="learn"><b>${esc(mname(m))} veut apprendre ${esc(mv)}</b> <span class="tag t-${info.t}">${info.t}</span><small>${moveInfo(info)}</small><small>Quelle attaque oublier ?</small>
+  <span class="learn-b">${m.moves.map((n, j) => `<button class="btn" type="button" data-forget="${i}:${j}">${esc(n)}<small>${MOVES[n].p ? 'puiss. ' + MOVES[n].p : 'effet'}</small></button>`).join('')}<button class="btn" type="button" data-skip="${i}">Ne pas l'apprendre</button></span></span>`;
+}
 let bagUse = null, bagRen = null, bagRel = null, bagPC = false;
 $('#btnBag').addEventListener('click', () => { bagUse = null; bagPC = false; bagRel = null; renderBag(); $('#dlgBag').showModal(); });
 
