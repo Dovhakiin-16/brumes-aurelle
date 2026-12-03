@@ -712,6 +712,8 @@ const QUESTS = () => {
       d: f.PETIT_FEU ? 'Tu as rallumé le Petit Feu avec Rozenn. La brume a reculé d\'un pas.' : v('bourg') ? 'Le Petit Feu du cap est resté éteint.' : 'Rozenn veut rallumer le Petit Feu, le phare du cap. Il lui faut de la lumière : une lanterne ou une flamme.' },
     { t: 'Le dormeur du chemin', on: f.RONFLEX_VU, st: f.RONFLEX_PASSE ? 'fini' : 'cours',
       d: f.RONFLEX_CAPTURE ? 'Tu as réveillé le Ronflex… et il fait maintenant partie de ton équipe.' : f.RONFLEX_PASSE ? 'Le Ronflex ne bloque plus le chemin du cap.' : 'Un Ronflex dort en travers du seul chemin vers Bourg-Lanterne.' },
+    { t: 'La cloche engloutie', on: f.CLOCHE_VU, st: f.CLOCHE ? 'fini' : 'cours',
+      d: f.CLOCHE ? 'Avec Gwen, tu as remonté la cloche d\'Aourell, la première gardienne. Elle veille sur l\'arène du tournoi.' : 'Gwen veut remonter la cloche du premier phare, coincée dans une épave gardée par un Tentacruel. Il faut un Pokémon Eau ou une Corde.' },
     { t: 'La comptine oubliée', on: f.AUBERGE_VU, st: f.COMPTINE_FINI ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.COMPTINE_FINI ? 'Tu as rendu sa chanson à Mathurin. Il t\'a offert une Pierre Lune.' : apres4 ? 'Mathurin cherche toujours la fin de sa comptine.' : 'Mathurin, à l\'auberge du Hareng Fumé, a oublié la dernière ligne de la comptine du Souffle.' },
     { t: 'Le Roucool de la factrice', on: f.POSTE_VU, st: f.PLUME ? 'fini' : apres4 ? 'rate' : 'cours',
@@ -1344,6 +1346,7 @@ Object.assign(SC, {
         (S.iles ? P(`${pk()} a ${lead().hp} PV sur ${maxHp(lead())}.`) : ''),
       choices: [
         { k: '~', label: `Explorer les îlots (${5 - (S.iles || 0)} restants)`, go: 'battle', if: () => (S.iles || 0) < 5 && debout(), why: (S.iles || 0) >= 5 ? 'Tu as exploré tous les îlots' : 'Toute ton équipe est K.O.', run: () => { S.iles = (S.iles || 0) + 1; startBattle({ wild: rollWildIles(), bg: 'greve', where: 'des herbes folles', ret: 'c62' }); } },
+        f.CLOCHE ? null : { k: '♫', label: f.CLOCHE_VU ? 'Retrouver Gwen sur la jetée (la cloche engloutie)' : 'Une plongeuse fait signe depuis la jetée', go: 'c63' },
         f.GWEN ? null : { k: '⚔', label: 'Défier Gwen, une plongeuse qui garde le phare des îles', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'gwen' }) },
         f.PHARE_ILES ? null : { k: '?', label: 'Visiter le vieux phare des îles', go: 'c62', flag: 'PHARE_ILES', run: () => { addItem('superbonbon'); addItem('superbonbon'); addItem(Math.random() < 0.5 ? 'pierrefeu' : 'pierreeau'); },
           res: [P('Le phare est abandonné depuis longtemps. En haut, une caisse avec deux Super Bonbons et une pierre d\'évolution. Et une carte, posée bien en évidence :'), `<p class="poem">« Pour t'aider à arriver jusqu'au bout. Ce serait dommage que tu arrives trop faible. — D. »</p>`, P('Tu regardes autour de toi. Personne.')] },
@@ -1367,6 +1370,7 @@ Object.assign(SC, {
       SAY('Dovhakiin', `« Salut, ${esc(S.name)}. Moi, c'est Dovhakiin. Le mécène, le vendeur, l'Ectoplasma sur les toits, les lettres signées D. C'était moi. »`) +
       SAY('Dovhakiin', '« Et pour être tout à fait honnête : Aurelle, la brume, Artikodin, Ysolde, tout ça… c\'est moi qui l\'ai écrit. Je suis le créateur du jeu. »') +
       SAY('Dovhakiin', '« J\'ai regardé ta sauvegarde. On va dire que j\'ai eu le temps de prendre un café entre deux de tes choix. »') +
+      (S.flags.CLOCHE ? SAY('Dovhakiin', '« Et c\'est quoi, cette cloche ? Elle était pas dans mon script. Qui a codé ça ? … Ah. Moi. Bon. »') : '') +
       SAY('Dovhakiin', '« Franchement, j\'avais pas prévu que quelqu\'un arrive jusqu\'ici. Alors on va régler ça. Six Pokémon, deux Hyper Potions, zéro pitié. Et toi, t\'as quoi ? Une Baie Oran et de l\'espoir ? »')),
     choices: [{ k: '⚔', label: 'Affronter le créateur', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => { S.flags.DOV_VU = true; healAll(); startBattle({ trainer: 'dovhakiin' }); } },
       { k: '♥', label: 'Faire soigner ton équipe d\'abord', go: 'c76', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll }] }),
@@ -1384,6 +1388,59 @@ Object.assign(SC, {
       P('Région 1 terminée. Artikodin, la Plume de givre et les commanditaires des Veilleurs attendent la région 2.'),
     choices: [{ k: '↺', label: 'Recommencer une nouvelle partie', go: '__new' }] })
 });
+const nageur = () => S.party.find(m => m.hp > 0 && typesOf(m.sp).includes('Eau'));
+Object.assign(SC, {
+  c63: () => { const f = S.flags, nn = nageur();
+    return { chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes · la jetée', title: 'La cloche engloutie', enter: () => { f.CLOCHE_VU = true; },
+      html: P('Au bout d\'une jetée de pierres sèches, une jeune femme en combinaison de plongée essore ses cheveux. À côté d\'elle, une pile de cartes marines détrempées.') +
+        SAY('Gwen', '« Salut. Tu tombes bien. Tu connais l\'histoire de la première gardienne ? Celle qui a fait le pacte avec Artikodin ? Son phare était ici, sur les îles. Il s\'est effondré dans la mer il y a trois cents ans. »') +
+        SAY('Gwen', '« Il y avait une cloche, en haut. La légende dit qu\'elle sonnait toute seule quand Artikodin se réveillait. Depuis que la brume est partie, les pêcheurs jurent qu\'ils l\'entendent, la nuit, sous l\'eau. »') +
+        SAY('Gwen', '« Je l\'ai repérée. Elle est coincée dans une épave, à dix mètres de fond. Mais il y a un problème : un Tentacruel a fait son nid juste à côté. Et moi, je n\'ai qu\'une paire de palmes. »'),
+      choices: [
+        { k: 'A', label: nn ? `Plonger avec ${mname(nn)}` : 'Plonger avec un Pokémon qui sait nager', go: 'c64', if: () => !!nageur(), why: 'Il te faudrait un Pokémon de type Eau en état de nager' },
+        { k: 'B', label: 'Descendre au bout de la Corde de chanvre', go: 'c64', if: () => hasItem('corde'), why: 'Il te faudrait une Corde de chanvre', fx: { lien: -1 } },
+        { k: '←', label: 'Revenir plus tard', go: 'c62' }
+      ] }; },
+  c64: () => ({ chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes · sous l\'eau', title: 'L\'épave', sprite: 'Tentacruel',
+    html: P('L\'eau est froide et étonnamment claire. Des colonnes de pierre couvertes d\'algues dessinent encore la forme d\'une tour couchée sur le sable. Entre deux blocs, quelque chose brille : du bronze, vert de vieillesse.') +
+      P('Et juste au-dessus, ondulant doucement, une masse de tentacules rouges et bleus. Le Tentacruel ouvre un œil.'),
+    choices: [
+      { k: '⚔', label: 'Affronter le Tentacruel', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.',
+        run: () => startBattle({ wild: mkMon('Tentacruel', 18), bg: 'greve', where: 'de l\'épave', onEnd: r => {
+          if (r === 'win' || r === 'catch') { go('c65'); return; }
+          healAll(); S.res = { html: P('Le Tentacruel te repousse d\'un coup de tentacule. Tu remontes à la surface en toussant.') + SAY('Gwen', '« Ça va ? Il est costaud, hein. Reprends ton souffle, on réessaiera. »'), go: 'c63' }; go('__res'); } }) },
+      { k: 'B', label: 'Attendre qu\'il s\'éloigne (Gwen compte sur toi pour faire vite)', go: 'c65', fx: { rep: -1 },
+        res: [P('Tu attends, collé à une colonne, les poumons en feu. Le Tentacruel finit par s\'éloigner vers le large. Tu fonces vers la cloche.')] }
+    ] }),
+  c65: () => ({ chapter: CH6, bg: 'greve', time: 'aube', place: 'Les Îles Écumes · la jetée', title: 'La cloche', enter: () => { if (!S.flags.CLOCHE) { S.flags.CLOCHE = true; addItem('hyperpotion', 2); fx({ rep: 1 }); } },
+    html: P('Il faut vous y mettre à trois, Gwen, toi et ton Pokémon, pour hisser la cloche sur la jetée. Elle est petite, à peine plus grosse qu\'un seau, et couverte de coquillages.') +
+      P('Gwen la frotte avec sa manche. Une inscription apparaît, gravée à la main dans le bronze :') +
+      `<p class="poem">« À Aourell, qui garda la lumière la première. Qu'elle sonne quand il se réveille. »</p>` +
+      SAY('Gwen', '« Aourell… Aurelle. La péninsule porte son nom. Tout le monde l\'a oublié. » Elle rit, un peu émue. « Tu sais quoi ? Cette cloche, on va l\'accrocher au-dessus de l\'arène du tournoi. Comme ça, elle verra la fête. »') +
+      P('Elle te glisse deux Hyper Potions. « Pour le tournoi. Il paraît que le mécène ne fait pas de cadeaux. »'),
+    choices: [{ k: '→', label: 'Retourner sur les îlots', go: 'c62' }] }),
+  c7e: () => { const E = R7E()[(S.r7 || 1) - 1];
+    return { chapter: CH7, bg: 'quai', time: 'nuit', place: 'Le Tournoi des Lanternes · entre deux manches', title: E.title, html: E.html(),
+      choices: [{ k: '→', label: S.r7 >= 4 ? 'Retourner dans l\'arène pour la finale' : 'Retourner dans l\'arène', go: S.r7 >= 4 ? 'c76' : 'c72' }] }; }
+});
+/* Ce qu'on entend entre les manches du tournoi */
+const R7E = () => { const f = S.flags; return [
+  { title: 'Sur les gradins', html: () => P('Tu remontes boire un peu d\'eau. Odile t\'a gardé une place, à côté du Pr Marrec qui n\'arrête pas de prendre des notes.') +
+      SAY('Odile', `« Tu te bats comme ton grand-père. Lui aussi, il tirait la langue quand il réfléchissait. »`) +
+      (finCode() === 'gardien' ? SAY('Odile', '« Il est rentré, tu sais. Il dort beaucoup. Mais quand il se réveille, il me demande toujours si tu as gagné. »') : SAY('Odile', '« Sept ans que j\'attends qu\'il pousse cette porte. Je l\'attendrai encore. Mais ce soir, c\'est toi que je regarde. »')) +
+      SAY('Marrec', finCode() === 'brouillard' ? '« J\'ai mesuré la brume ce matin. Toujours grise, mais plus faible chaque jour. Sans le Diapason, elle finira par se dissiper. »' : '« J\'ai mesuré la brume ce matin. Blanche. Salée. Parfaitement normale. »') + P('Il pose son carnet.') + SAY('Marrec', '« J\'ai vendu mes relevés aux Veilleurs, il y a sept ans. Je n\'ai jamais su comment me le pardonner. Toi, tu as réparé ce que j\'ai aidé à casser. Merci. »') },
+  { title: 'Près de la buvette', html: () => (f.ABANDON_LOIC ? P('Loïc te croise près de la buvette. Il hésite, puis s\'arrête.') + SAY('Loïc', '« Je t\'en veux toujours. Mais tu te bats bien. C\'est agaçant. »')
+        : P('Loïc te saute presque dessus, une crêpe dans chaque main.') + SAY('Loïc', '« Tiens, une pour toi ! Tu as vu Corentin ? Personne ne l\'avait battu depuis deux ans ! Au village, ils parlent tous de toi ! »')) +
+      (f.CORENTIN_LIBRE ? P('Plus loin, Annaïg tend une serviette à son frère, qui fait semblant de ne pas être vexé.') + SAY('Annaïg', '« Il boude. Mais il t\'aime bien. Il a dit que tu avais « une bonne main ». Chez lui, c\'est une déclaration d\'amitié. »') : '') +
+      (f.PLUME ? P('Un Roucool se pose sur ton épaule, une lettre au bec. Margot, sur les gradins, te fait de grands signes. Le mot dit seulement : « Bonne chance. Plume et moi, on parie sur toi. »') : '') },
+  { title: 'Dans le vestiaire', html: () => P('Le vestiaire sent le bois mouillé et la pommade. On entend la foule taper des pieds au-dessus.') +
+      (f.MAEL_AMI ? P('Maël est assis sur un banc, son Pokémon sur les genoux. Il ne lève pas les yeux.') + SAY('Maël', '« Mon père a racheté un bateau. Un vrai. Il l\'a appelé « La Lanterne ». » Il sourit. « Je ne lui ai pas dit pourquoi. Il ne sait pas ce que tu as fait pour moi, au feu de camp. »') + SAY('Maël', '« Maintenant, je vais te battre. Parce que c\'est ce que font les amis. »')
+        : f.MAEL_VEILLEUR ? P('Maël entre sans frapper. Il tient son manteau gris roulé sous le bras, comme s\'il ne savait pas quoi en faire.') + SAY('Maël', '« Tout le monde me regarde comme un traître. Ils ont raison. » Il serre le poing. « Alors je vais gagner. Au moins ça, personne ne pourra me le reprendre. »')
+        : P('Maël passe la tête par la porte.') + SAY('Maël', '« Je voulais te dire… Non, rien. On se voit dans l\'arène. »') + P('Il repart, puis revient.') + SAY('Maël', '« Bon. Merci. Pour tout. Voilà. »')) },
+  { title: 'Avant la finale', html: () => P('Tu as gagné les quatre manches. L\'arbitre demande une pause avant l\'arrivée du mécène. La foule chante la comptine du Souffle, faux, mais tous ensemble.') +
+      (f.CLOCHE ? P('Au-dessus de l\'arène, la petite cloche d\'Aourell se met à tinter. Il n\'y a pas un souffle de vent.') + SAY('Gwen', '« Tu entends ? Elle sonne toute seule ! Quelque chose se réveille… ou quelqu\'un arrive. »') : P('Une drôle de sensation te traverse : comme si quelqu\'un, quelque part, avait mis le jeu en pause pour te regarder.')) +
+      P('Dans la loge marquée D., une lumière s\'allume.') }
+]; };
 const R7 = () => [
   { round: 'premier tour', title: S.flags.BRASK_DESERTE ? 'Brask' : 'Gaël', tr: S.flags.BRASK_DESERTE ? 'brask7' : 'gael7',
     html: () => S.flags.BRASK_DESERTE ? P('En face de toi, sans masque : Brask. Lila crie son nom depuis les gradins.') + SAY('Brask', '« Cette fois, c\'est pour le plaisir. Mais je ne vais pas te faire de cadeau. »') : P('En face de toi, Gaël, le pêcheur des rochers du sentier. Il s\'est beaucoup entraîné depuis.') + SAY('Gaël', '« Tu te souviens de moi ? Moi, je me souviens de toi. »') },
@@ -1394,7 +1451,7 @@ const R7 = () => [
 function next7(r) {
   if (r !== 'win') { halfHp(); S.res = { html: P('Tu perds la manche. Mais l\'arbitre lève la main : « Le règlement autorise un repêchage ! » Ton équipe est soignée, et tu peux retenter ta chance.'), go: 'c72' }; healAll(); go('__res'); return; }
   S.r7 = (S.r7 || 0) + 1; healAll();
-  S.res = { html: P('Tu remportes la manche ! La foule scande ton nom.'), go: S.r7 >= 4 ? 'c76' : 'c72' }; go('__res');
+  S.res = { html: P('Tu remportes la manche ! La foule scande ton nom.'), go: 'c7e' }; go('__res');
 }
 /* ================= Chapitre 5 : Le Pic Givrin ================= */
 const CH5 = 'Chapitre 5 · Le Pic Givrin';
