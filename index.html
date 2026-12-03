@@ -1238,7 +1238,7 @@ function vendeurSait() { const f = S.flags;
 const DOV = {
   start: () => `Ah, t'es là, toi ? J'espère que t'as les fesses bien serrées, ça risque d'être dur pour toi.`,
   send: { Ectoplasma: 'Dors bien. Moi je joue.', Crustabri: 'Tu vas taper dans ce mur pendant dix tours. Je chronomètre.', Ronflex: 'Il dort, il se soigne, il recommence. Comme toi devant le jeu, mais en efficace.',
-    Lokhlass: 'Il vient du Pic. Toi, tu viens de où, déjà ? Ah oui, du bas du classement.', Arcanin: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.', Rafflesia: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.', Tartard: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.',
+    Lokhlass: 'Il vient du Pic. Toi, tu viens de où, déjà ? Ah oui, du bas du classement.', Arcanin: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.', Rafflesia: 'J\'ai étudié ta partie. Ça m\'a pris trente secondes.', Tortank: 'Tortank. Mon préféré. Je l\'ai pas pris pour te contrer, je l\'ai pris parce qu\'il est meilleur que toi.',
     Dracolosse: 'Bon. On arrête de rigoler. Enfin, moi j\'arrête. Toi, t\'as jamais commencé.' },
   ko: () => [`Si c'est comme ça que tu joues ${mname(me())}, pas étonnant que tu sois aussi nul.`, 'Il s\'est couché tout seul ou tu l\'as aidé ?', `${mname(me())} demande à changer de dresseur. Je transmets.`, 'Tu veux que je te laisse un Rappel ? Non, je rigole, j\'en ai pas pour toi.'],
   potion: ['Toi t\'as une Potion de 20 PV. Moi j\'ai un budget.', 'Oh, une Hyper Potion. Tu croyais que j\'allais jouer fair-play ? Lis le titre : boss secret.'],
@@ -1259,7 +1259,6 @@ Object.assign(SC, {
         { k: '♥', label: 'Passer au stand de soins', go: 'c61', run: healAll, if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', res: [P('Une infirmière en costume de fête soigne ton équipe en chantonnant.')] },
         { k: '▤', label: 'Utiliser le PC de stockage', go: 'c61', run: () => setTimeout(openPC, 60) },
         { k: '$', label: 'Le stand du vendeur bizarre', go: 'c61v' },
-        f.ARTI_PRIS ? null : { k: '❄', label: f.ARTI_VU ? 'Remonter au Pic Givrin, voir Artikodin' : 'Un vieux montagnard parle d\'un oiseau de glace revenu au Pic', go: 'c63' },
         f.LOIC6 ? null : { k: '⚔', label: f.ABANDON_LOIC ? 'Loïc veut un combat. Il n\'a pas oublié.' : 'Loïc te propose un combat amical', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'loic' }) },
         { k: '⛵', label: f.ILES_FAIT ? 'Retourner aux Îles Écumes' : 'Prendre le bateau pour les Îles Écumes', go: 'c62' },
         f.ILES_FAIT ? { k: '★', label: 'S\'inscrire au Tournoi des Lanternes', go: 'c71' } : null
@@ -1280,25 +1279,6 @@ Object.assign(SC, {
           res: [P('Le phare est abandonné depuis longtemps. En haut, une caisse avec deux Super Bonbons et une pierre d\'évolution. Et une carte, posée bien en évidence :'), `<p class="poem">« Pour t'aider à arriver jusqu'au bout. Ce serait dommage que tu arrives trop faible. — D. »</p>`, P('Tu regardes autour de toi. Personne.')] },
         { k: '⛵', label: 'Rentrer à Bruine-sur-Mer', go: 'c61', run: () => { S.flags.ILES_FAIT = true; } }
       ].filter(Boolean) }; },
-  c63: () => { const f = S.flags, plume = hasKey('plume');
-    return { chapter: CH6, bg: 'pic', time: 'aube', place: 'Pic Givrin · le sanctuaire', title: 'L\'oiseau de glace', sprite: 'Artikodin', enter: () => { f.ARTI_VU = true; dexSeen('Artikodin'); },
-      html: (f.ARTI_VU ? P('Artikodin est toujours là, posé au milieu des cristaux. Il t\'attendait.') :
-        P('Le sommet est silencieux. Plus de Diapason, plus de note froide. Juste le vent, et la neige qui tombe doucement.') +
-        (plume ? P('Artikodin est là, éveillé, calme. Quand il te voit, il incline la tête. La Plume de givre, dans ton sac, devient glacée.') + P('Il déploie ses ailes et pousse un long cri. Ce n\'est pas une menace : c\'est une invitation. Il veut voir si tu es digne de lui.')
-          : P('Artikodin est revenu. Il a maigri, ses plumes sont ternes. Il a erré longtemps dans la brume avant de retrouver son sommet.') + P('Il te reconnaît. Il se souvient de celui ou celle qui était là le jour de son réveil. Il se dresse, méfiant, et le froid tombe d\'un coup.'))) +
-        P('<b>Combat difficile.</b> Il est plus fort que ton équipe, et il ne se laisse pas capturer facilement : affaiblis-le au maximum avant de lancer une Poké Ball.'),
-      choices: [
-        { k: '⚔', label: 'Affronter Artikodin', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => {
-          const a = mkMon('Artikodin', Math.max(24, refLvl() + 3)); a.moves = ['Laser Glace', 'Tornade', 'Poudreuse'];
-          startBattle({ wild: a, bg: 'pic', where: 'des cristaux', keepLvl: true, catchMul: plume ? 0.5 : 0.35, onEnd: r => {
-            if (r === 'catch') { f.ARTI_PRIS = true;
-              S.res = { html: P('La Poké Ball tremble longtemps. Puis plus rien. Le vent tombe.') + P('Tu la ramasses : elle est froide comme un glaçon. Artikodin a choisi de te suivre.') + SAY('Armand', plume ? '« Le gardien du souffle et l\'oiseau de glace, ensemble. Je n\'aurais jamais cru voir ça. »' : '« Prends soin de lui. Il a assez souffert de la brume. »'), go: 'c61' }; }
-            else if (r === 'win') S.res = { html: P('Artikodin s\'effondre dans la neige… puis se relève, secoue ses ailes, et s\'envole vers le sommet voisin.') + P('Il n\'est pas parti loin. Tu pourras revenir le défier, et cette fois, garde des Poké Balls pour la fin.'), go: 'c61' };
-            else if (r === 'lose') { healAll(); S.res = { html: P('Un blizzard te jette au sol. Quand tu rouvres les yeux, tu es au refuge, ton équipe soignée, et Armand qui remet une bûche dans le poêle.') + SAY('Armand', '« Il t\'a épargné. Il aurait pu faire bien pire. Reviens quand tu seras prêt. »'), go: 'c61' }; }
-            else S.res = { html: P('Tu redescends prudemment. Artikodin te regarde partir, sans bouger.'), go: 'c61' };
-            go('__res'); } }); } },
-        { k: '←', label: 'Redescendre à la Fête', go: 'c61' }
-      ] }; },
   c71: () => ({ chapter: CH7, bg: 'quai', time: 'nuit', place: 'Bruine-sur-Mer · l\'arène du port', title: 'Le Tournoi des Lanternes',
     html: P('Sur le port, on a monté une arène en bois sous des centaines de lanternes. Toute la péninsule est venue. Sur les gradins, tu reconnais des visages : Odile, Marrec, Loïc, la Marchande de Bourg-Lanterne…') +
       SAY('Arbitre', '« Le tournoi se joue en quatre manches. Le vainqueur affrontera… notre mécène lui-même, qui arrivera pour la finale ! »') +
@@ -1934,8 +1914,8 @@ const TRAINERS = {
   nellyann: { name: 'Nell et Yann', who: 'NELL ET YANN', chap: 'Tournoi · Demi-finale', title: 'Combat contre Nell et Yann', bg: 'quai', xp: 100, loseXp: 20, off: -2, team: () => [mkMon('Krabby', 17), mkMon('Tartard', 18)], end: next7 },
   mael7: { name: 'Maël', who: 'MAËL', chap: 'Tournoi · Finale des joueurs', title: 'Combat contre Maël', bg: 'quai', xp: 110, loseXp: 25, off: 0, boss: true, team: () => [mkMon('Roucoups', 17), mkMon('Nosferalto', 17), mkMon(({ 'Bulbizarre': 'Florizarre', 'Salamèche': 'Dracaufeu', 'Carapuce': 'Tortank' })[rivalPk()], 19)], end: next7 },
   dovhakiin: { name: 'Dovhakiin', who: 'DOVHAKIIN', chap: 'Combat secret · Le créateur', title: 'Combat contre Dovhakiin', bg: 'quai', xp: 200, loseXp: 40, off: 2, boss: true, potions: 2, say: DOV,
-    team: () => { const c = { Plante: 'Arcanin', Eau: 'Rafflesia', Feu: 'Tartard' }[starterType()], t = [mkMon('Ectoplasma', 19), mkMon('Crustabri', 19), mkMon('Ronflex', 20), mkMon('Lokhlass', 20), mkMon(c, 20), mkMon('Dracolosse', 22)];
-      t[1].moves.push('Laser Glace'); if (c === 'Arcanin') t[4].moves = ['Morsure', 'Lance-Flammes', 'Crocs Feu', 'Rugissement']; if (c === 'Tartard') t[4].moves = ['Hydrocanon', 'Écume', 'Hypnose', 'Mimi-Queue']; return t; },
+    team: () => { const c = { Plante: 'Arcanin', Eau: 'Rafflesia', Feu: 'Tortank' }[starterType()], t = [mkMon('Ectoplasma', 19), mkMon('Crustabri', 19), mkMon('Ronflex', 20), mkMon('Lokhlass', 20), mkMon(c, 20), mkMon('Dracolosse', 22)];
+      t[1].moves.push('Laser Glace'); if (c === 'Arcanin') t[4].moves = ['Morsure', 'Lance-Flammes', 'Crocs Feu', 'Rugissement']; if (c === 'Tortank') t[4].moves = ['Hydrocanon', 'Morsure', 'Écume', 'Hypnose']; return t; },
     end: r => { if (r === 'win') { go('c77'); return; } healAll(); const f = S.flags;
       S.res = { html: SAY('Dovhakiin', '« GG. Enfin, G pour moi, et un deuxième G pour moi aussi. »') +
         SAY('Dovhakiin', f.ABANDON_LOIC ? '« T\'as abandonné Loïc, maintenant c\'est ton équipe qui t\'abandonne. Justice. »' : f.PACTE_GRIS ? '« T\'as même signé chez les méchants, et t\'arrives encore à perdre contre moi. »' : S.lien <= 3 ? `« Ton ${pk()} t'aime pas. Franchement, je le comprends. »` : '« Recommence. J\'ai que ça à faire, c\'est mon jeu. »') +
