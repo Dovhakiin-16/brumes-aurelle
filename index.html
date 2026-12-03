@@ -1595,7 +1595,7 @@ function finCode() { const f = S.flags; const aube = f.DIAPASON_BRISE && f.PHARE
 function epilogue() { const f = S.flags, l = [];
   l.push(f.MAEL_AMI ? 'Maël est rentré à Bruine. On le voit sur le port, avec son père, à réparer un vieux bateau.' : f.MAEL_VEILLEUR ? 'Maël a fui par la mer. Personne ne sait où il est.' : 'Maël est rentré chez lui sans un mot. Il t\'évite encore un peu.');
   l.push(f.YANN_SAUVE ? 'Nell et Yann sont réunis. Ils pêchent ensemble chaque matin, Têtarte sur le bord de la barque.' : 'Yann n\'est jamais rentré. Nell l\'attend toujours sur le quai.');
-  if (f.BRASK_DESERTE) l.push('Brask est rentré chez lui. Lila lui a sauté au cou avant même qu\'il ouvre la porte.'); else if (f.BRASK_LIVRE) l.push('Brask attend son procès à Bourg-Lanterne.'); else if (f.BRASK_OBEI) l.push('Brask boite encore. Il ne monte plus jamais d\'escalier.'); else if (f.BRASK_EPARGNE) l.push('Brask a disparu. On dit qu\'il pêche loin au nord.');
+  if (f.BRASK_DESERTE) l.push('Brask est rentré chez lui. Lila lui a sauté au cou avant même qu\'il ouvre la porte.'); else if (f.BRASK_LIVRE) l.push('Brask attend son procès à Bourg-Lanterne.'); else if (f.BRASK_ACHEVE) l.push('À Bourg-Lanterne, une petite fille nommée Lila attend toujours son père à la fenêtre.'); else if (f.BRASK_OBEI) l.push('Brask boite encore. Il ne monte plus jamais d\'escalier.'); else if (f.BRASK_EPARGNE) l.push('Brask a disparu. On dit qu\'il pêche loin au nord.');
   if (f.CORENTIN_LIBRE) l.push('Corentin a rouvert son arène. Annaïg tient la caisse.');
   l.push(f.LIBERE_TOUS ? 'Tous les prisonniers des cales sont rentrés chez eux.' : 'Certains prisonniers des cales ne sont sortis que bien plus tard.');
   return '<ul>' + l.map(x => `<li>${x}</li>`).join('') + '</ul>'; }
@@ -1697,7 +1697,7 @@ function summary4() {
     f.NELL_SAUVEE ? 'Nell est sortie des cales avec son frère.' : f.YANN_SAUVE && f.NELL_SUIT ? 'Nell et Yann sont enfin réunis.' : '',
     f.PASSAGE ? 'Yann t\'a dessiné le <b>passage secret</b> de la Grotte des Murmures.' : '',
     f.CORENTIN_LIBRE ? 'Corentin a retrouvé sa sœur, et tu portes le <b>Badge Marée</b>.' : '',
-    f.BRASK_DESERTE ? 'Brask a lu la lettre de Lila et a <b>déserté</b>. Il t\'a confié le secret du Diapason.' : f.BRASK_EPARGNE ? 'Tu as épargné Brask.' : f.BRASK_LIVRE ? 'Tu as livré Brask aux habitants.' : f.BRASK_OBEI ? 'Tu as fait frapper Brask à terre. Ton Pokémon a obéi sans hésiter.' : f.BRASK_FRAPPE ? 'Tu as fait frapper Brask à terre. Ton Pokémon s\'en souvient.' : '',
+    f.BRASK_DESERTE ? 'Brask a lu la lettre de Lila et a <b>déserté</b>. Il t\'a confié le secret du Diapason.' : f.BRASK_EPARGNE ? 'Tu as épargné Brask.' : f.BRASK_LIVRE ? 'Tu as livré Brask aux habitants.' : f.BRASK_ACHEVE ? 'Tu as ordonné à ton Pokémon d\'en finir avec Brask. Il a obéi.' : f.BRASK_OBEI ? 'Tu as fait frapper Brask à terre. Ton Pokémon a obéi sans hésiter.' : f.BRASK_FRAPPE ? 'Tu as fait frapper Brask à terre. Ton Pokémon s\'en souvient.' : '',
     f.MAEL_AMI ? 'Maël a retiré l\'uniforme gris : il est <b>de ton côté</b>.' : f.MAEL_VEILLEUR ? 'Maël s\'est enfui rejoindre Ysolde au Pic.' : '',
     f.PHARE_RALLUME ? 'Le <b>Grand Phare brille</b> de nouveau, jusqu\'au Pic Givrin.' : 'Le Grand Phare est resté <b>éteint</b>.',
     f.PACTE_GRIS ? 'Tu as accepté le <b>Pacte Gris</b> d\'Ysolde.' : f.PHARE_RALLUME ? 'Tu as refusé l\'offre d\'Ysolde.' : '',
@@ -1837,10 +1837,14 @@ Object.assign(SC, {
             (cle ? SAY('Brask', '« Et prends ça. La clé de la lanterne. C\'est moi qui la gardais. »') : '') + P('Il descend l\'escalier. Il rentre chez lui.'), go: 'c45' };
           return 'res'; } },
         { k: 'D', label: `Ordonner à ${pk()} de continuer à frapper`, go: 'c45', run: () => { f.BRASK_FRAPPE = true; const l = S.lien; let h;
-          if (l >= 6) { f.BRASK_OBEI = true; fx({ lien: -1, rep: -2 }); h = P(`${pk()} ne se retourne même pas. Il frappe.`) + P('Brask roule dans l\'escalier et s\'écrase contre le palier. Il ne se relève pas tout de suite. Quand il y parvient enfin, il descend en boitant, une main contre le mur, sans un regard en arrière.') + P(`${pk()} revient se placer à tes pieds. Il t\'a obéi sans hésiter. Il ferait n\'importe quoi pour toi.`); }
+          if (l >= 6) { f.BRASK_OBEI = true; fx({ lien: l >= 8 ? 0 : -1, rep: -2 }); h = P(`${pk()} ne se retourne même pas. Il frappe.`) + P('Brask roule dans l\'escalier et s\'écrase contre le palier. Il ne se relève pas tout de suite. Quand il y parvient enfin, il descend en boitant, une main contre le mur, sans un regard en arrière.') + P(`${pk()} revient se placer à tes pieds. Il t\'a obéi sans hésiter. Il ferait n\'importe quoi pour toi.`); }
           else if (l >= 2) { fx({ lien: -2, rep: -1 }); h = P(`${pk()} fait un pas, puis s'arrête. Il se retourne et te regarde. Longtemps. Il ne frappe pas.`) + P('Brask en profite pour se relever et dévaler l\'escalier. Ton Pokémon reste à distance de toi, ensuite.'); }
           else { fx({ lien: -2, rep: -1 }); h = P(`${pk()} ne bouge pas. Puis il fait un pas de côté et se place entre toi et Brask, les yeux plantés dans les tiens.`) + P('Brask se relève lentement, sans le quitter des yeux.') + SAY('Brask', '« Même ton Pokémon a honte de toi. »') + P('Il descend l\'escalier. Ton Pokémon ne te rejoint qu\'après un long moment.'); }
-          S.res = { html: h, go: 'c45' }; return 'res'; } }
+          S.res = { html: h, go: 'c45' }; return 'res'; } },
+        S.lien >= 8 ? { k: 'E', label: `Ordonner à ${pk()} d'en finir`, go: 'c45', run: () => { f.BRASK_FRAPPE = f.BRASK_OBEI = f.BRASK_ACHEVE = true; fx({ rep: -4 }); S.trauma = 5;
+          S.res = { html: P(`${pk()} te regarde une seconde. Une seule. Puis il se retourne vers Brask.`) + P('Il ne s\'arrête pas quand Brask lève les bras. Il ne s\'arrête pas quand Brask cesse de bouger. Il s\'arrête quand tu ne dis plus rien.') +
+            P('Le silence retombe sur l\'escalier. Plus tard, des habitants montent et descendent Brask sur une porte arrachée. Personne ne sait s\'il passera la nuit. Personne ne te regarde.') +
+            P(`${pk()} revient vers toi en tremblant. Il a fait ce que tu as demandé. Il n\'arrive plus à s\'arrêter de trembler.`) + P('<b>Ton Pokémon est traumatisé.</b> Pendant les 5 prochains combats, il risque de se figer de peur.'), go: 'c45' }; return 'res'; } } : null
       ] }; },
   c45: () => { const m = S.mael, f = S.flags;
     const ami = res => { f.MAEL_AMI = true; const cle = !hasKey('cle'); if (cle) addKey('cle');
@@ -2360,6 +2364,7 @@ async function turn(pre, mv) {
     if (u.m.status === 'slp') { if (--u.m.sleep > 0) { await play([{ log: `${mname(u.m)} dort profondément.` }]); continue; } u.m.status = null; await play([{ log: `${mname(u.m)} se réveille !` }, { redraw: true }]); }
     if (u.m.status === 'par' && Math.random() < 0.25) { await play([{ log: `${mname(u.m)} est paralysé ! Il ne peut pas bouger.` }]); continue; }
     if (x.u === 'me' && Math.random() < desobeit(u.m)) { const n = mname(u.m); await play([{ log: pickOne([`${n} ignore tes ordres et regarde ailleurs.`, `${n} te tourne le dos et s'assoit.`, `${n} te lance un regard noir. Il ne bougera pas pour toi.`, `${n} fait mine d'attaquer… puis te mord la main.`]) }]); continue; }
+    if (x.u === 'me' && S.trauma > 0 && !u.m.vole && u.m === starterMon() && Math.random() < 0.5) { await play([{ log: `${mname(u.m)} tremble. Il revoit l'escalier. Il n'attaque pas.` }]); continue; }
     if (x.u === 'me' && S.choc > 0 && !u.m.vole && u.m === starterMon() && Math.random() < 0.25) { await play([{ log: `${mname(u.m)} hésite… Il ne te regarde plus tout à fait pareil.` }]); continue; }
     let steps;
     if (x.u === 'me') { const t = up(B.foes[B.target]) ? B.foes[B.target] : foeAlive()[0]; if (!t) break; steps = attack(u, t, x.mv); if (/rate sa cible/.test(steps[0].log || '') && Math.random() < 0.7) steps = steps.concat(tw('miss')); }
@@ -2463,6 +2468,7 @@ async function faint() {
 }
 function endBattle() {
   const r = B.result, tr = B.trainer, ret = B.ret || 'c21', onEnd = B.onEnd; B = null;
+  if (S.trauma > 0) { S.trauma -= 1; if (!S.trauma) toast(`${SN()} ne tremble plus.`); }
   if (S.choc > 0) { S.choc -= 1; if (!S.choc) toast(`${SN()} se remet du choc.`); }
   S.party.forEach(m => { if (m.status === 'slp') m.status = null; });
   if (tr) { RACKET = r === 'win' && RACKETS[tr.who] ? tr : null; tr.end(r); RACKET = null; return; }
