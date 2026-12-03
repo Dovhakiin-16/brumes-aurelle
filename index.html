@@ -1826,9 +1826,19 @@ function scaleFoes(T, arr) {
   arr.forEach(m => setLvl(m, T.boss ? ref + off : Math.max(m.lvl - 3, Math.min(m.lvl + 4, ref + off + (m.lvl - top)))));
 }
 function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v = k === 'ko' ? pickOne(T.say.ko()) : k === 'potion' ? pickOne(T.say.potion) : k === 'miss' ? pickOne(T.say.miss) : T.say.send[k]; return v ? [{ log: `${T.name} : « ${v} »` }] : []; }
+/* Les dresseurs envoient de préférence un Pokémon avantagé contre le tien (le dernier, leur meilleur, reste pour la fin). */
+function bestVs(list, foeOf) {
+  if (!foeOf || list.length < 2) return 0;
+  const pt = SPECIES[foeOf.sp].type, n = list.length > 2 ? list.length - 1 : list.length;
+  let bi = 0, bv = -1;
+  for (let i = 0; i < n; i++) { const t = SPECIES[list[i].sp].type, v = mult(t, pt) / Math.max(0.5, mult(pt, t)); if (v > bv + 0.01) { bv = v; bi = i; } }
+  return bi;
+}
 function startBattle(o) {
   const T = o.trainer ? TRAINERS[o.trainer] : null;
-  const team = T && T.team ? T.team() : null, fm = team ? [team[0]] : T ? [].concat(T.mon()) : [o.wild];
+  const team = T && T.team ? T.team() : null;
+  if (team && team.length > 1) { const pref = S.party[S.first || 0] && S.party[S.first || 0].hp > 0 ? S.party[S.first || 0] : S.party.find(m => m.hp > 0), k = bestVs(team, pref); if (k) team.unshift(team.splice(k, 1)[0]); }
+  const fm = team ? [team[0]] : T ? [].concat(T.mon()) : [o.wild];
   if (!o.keepLvl) scaleFoes(T, team || fm);
   const al = T && T.ally ? T.ally() : null;
   if (al && !T.fixed) setLvl(al.m, Math.max(al.m.lvl, refLvl() - 1));
@@ -1881,7 +1891,7 @@ const TRAINERS = {
       if (r === 'win') { go('c44b'); return; }
       halfHp(); if (!S.flags.CAGE) { S.alerte = 4; go('c44'); return; } S.flags.BRASK_AIDE = true; go('c44b'); } },
   mael2: { name: 'Maël', who: 'MAËL', chap: 'Combat à enjeu · Maël en gris', title: 'Combat contre Maël', bg: 'phare', xp: 60, loseXp: 10, off: 0, boss: true,
-    team: () => [mkMon('Roucoups', 9), mkMon(EVO[rivalPk()].to, 11)], end: r => { S.flags.MAEL_VEILLEUR = true; if (r !== 'win') halfHp();
+    team: () => [mkMon('Roucoups', 9), mkMon('Nosferalto', 10), mkMon(EVO[rivalPk()].to, 11)], end: r => { S.flags.MAEL_VEILLEUR = true; if (r !== 'win') halfHp();
       S.res = { html: (r === 'win' ? P('Maël rappelle son Pokémon, les mâchoires serrées.') : P('Tu t\'effondres contre la rambarde. Maël ne t\'achève pas.')) + SAY('Maël', '« Ça ne change rien. Elle m\'attend au Pic. »') + P('Il disparaît par l\'escalier de service.'), go: 'c46' }; go('__res'); } },
   gael: { name: 'Gaël', who: 'PÊCHEUR GAËL', chap: 'Combat facultatif · Les rochers', title: 'Combat contre Gaël', bg: 'sentier', xp: 40, loseXp: 10, off: -1,
     team: () => [mkMon('Kokiyas', 5), mkMon('Krabby', 5), mkMon(starterType() === 'Feu' ? 'Roucool' : 'Otaria', 6)], end: r => { S.flags.GAEL = true; if (r === 'win') { S.money += 150; toast('+150 P$'); } else halfHp();
@@ -1912,7 +1922,7 @@ const TRAINERS = {
   brask7: { name: 'Brask', who: 'BRASK', chap: 'Tournoi · Premier tour', title: 'Combat contre Brask', bg: 'quai', xp: 80, loseXp: 20, off: 0, boss: true, team: () => [mkMon('Gravalanch', 17), mkMon('Nosferalto', 18)], end: next7 },
   corentin7: { name: 'Corentin', who: 'CORENTIN', chap: 'Tournoi · Quart de finale', title: 'Combat contre Corentin', bg: 'quai', xp: 90, loseXp: 20, off: -1, team: () => [mkMon('Stari', 17), mkMon('Staross', 19)], end: next7 },
   nellyann: { name: 'Nell et Yann', who: 'NELL ET YANN', chap: 'Tournoi · Demi-finale', title: 'Combat contre Nell et Yann', bg: 'quai', xp: 100, loseXp: 20, off: -2, team: () => [mkMon('Krabby', 17), mkMon('Tartard', 18)], end: next7 },
-  mael7: { name: 'Maël', who: 'MAËL', chap: 'Tournoi · Finale des joueurs', title: 'Combat contre Maël', bg: 'quai', xp: 110, loseXp: 25, off: 0, boss: true, team: () => [mkMon('Roucoups', 17), mkMon('Nosferalto', 17), mkMon(({ 'Bulbizarre': 'Florizarre', 'Salamèche': 'Dracaufeu', 'Carapuce': 'Tortank' })[rivalPk()], 19)], end: next7 },
+  mael7: { name: 'Maël', who: 'MAËL', chap: 'Tournoi · Finale des joueurs', title: 'Combat contre Maël', bg: 'quai', xp: 110, loseXp: 25, off: 0, boss: true, team: () => [mkMon('Roucarnage', 17), mkMon('Nosferalto', 17), mkMon('Arcanin', 18), mkMon('Lamantine', 18), mkMon('Grolem', 18), mkMon(({ 'Bulbizarre': 'Florizarre', 'Salamèche': 'Dracaufeu', 'Carapuce': 'Tortank' })[rivalPk()], 19)], end: next7 },
   dovhakiin: { name: 'Dovhakiin', who: 'DOVHAKIIN', chap: 'Combat secret · Le créateur', title: 'Combat contre Dovhakiin', bg: 'quai', xp: 200, loseXp: 40, off: 2, boss: true, potions: 2, say: DOV,
     team: () => { const c = { Plante: 'Dracaufeu', Eau: 'Florizarre', Feu: 'Tortank' }[starterType()], t = [mkMon('Ectoplasma', 19), mkMon('Crustabri', 19), mkMon('Ronflex', 20), mkMon('Lokhlass', 20), mkMon(c, 20), mkMon('Dracolosse', 22)];
       t[1].moves.push('Laser Glace'); if (c === 'Dracaufeu') t[4].moves = ['Lance-Flammes', 'Crocs Feu', 'Morsure', 'Griffe']; if (c === 'Florizarre') t[4].moves = ['Tranch\'Herbe', 'Vampigraine', 'Dard-Venin', 'Fouet Lianes']; if (c === 'Tortank') t[4].moves = ['Hydrocanon', 'Morsure', 'Écume', 'Hypnose']; return t; },
@@ -2041,7 +2051,7 @@ async function play(steps) {
 /* Fin de combat ? Tous les adversaires K.O. = victoire ; ton Pokémon K.O. = changement ou défaite. */
 async function check() {
   if (!foeAlive().length && B.reserve && B.reserve.length) {
-    const nx = B.reserve.shift(); await gainXp(15);
+    const nx = B.reserve.splice(bestVs(B.reserve, me()), 1)[0]; await gainXp(15);
     B.foes[0] = { id: 'f0', m: nx, st: newSt(), ai: 0 }; B.target = 0; dexSeen(nx.sp);
     await play([{ log: `${B.trainer.name} envoie ${nx.sp} !` }, { redraw: true }].concat(tw(nx.sp)));
     B.busy = false; B.menu = 'moves'; drawActions(); return true;
