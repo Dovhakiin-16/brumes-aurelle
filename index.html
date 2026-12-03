@@ -1326,6 +1326,7 @@ function vendeurSait() { const f = S.flags;
     f.PACTE_GRIS ? 'Toi, tu as signé le Pacte Gris. Et tu es quand même là. Intéressant.' : f.BRASK_DESERTE ? 'Toi, tu as rendu sa lettre à Brask. Joli coup.' : 'Toi, tu as hésité longtemps devant la grève. Je me trompe ?'; }
 /* Les répliques de Dovhakiin */
 const DOV = {
+  reveal: 'Et pour être tout à fait honnête : Aurelle, la brume, Artikodin, Ysolde, tout ça… c\'est moi qui l\'ai écrit. Je suis le créateur du jeu.',
   start: () => `Ah, t'es là, toi ? J'espère que t'as les fesses bien serrées, ça risque d'être dur pour toi.`,
   send: { Ectoplasma: 'Dors bien. Moi je joue.', Crustabri: 'Tu vas taper dans ce mur pendant dix tours. Je chronomètre.', Ronflex: 'Il dort, il se soigne, il recommence. Comme toi devant le jeu, mais en efficace.',
     Lokhlass: 'Il vient du Pic. Toi, tu viens de où, déjà ? Ah oui, du bas du classement.', Dracaufeu: 'Ton Florizarre va cramer. Comme tes neurones le jour où t\'as choisi tes attaques.', Florizarre: 'Ton Tortank va finir en pot de fleurs. Même sa carapace a honte de toi.', Tortank: 'Ton Dracaufeu va finir en fumée. Comme ta dignité, et ta série de victoires.',
@@ -2007,7 +2008,7 @@ function startBattle(o) {
   fm.forEach(m => dexSeen(m.sp)); if (B.ally) dexSeen(B.ally.m.sp);
   const pref = S.first || 0, first = S.party[pref] && S.party[pref].hp > 0 ? pref : S.party.findIndex(m => m.hp > 0); S.active = first < 0 ? 0 : first;
   B.log.push(T ? `${T.name} ${T.name.startsWith('Les ') ? 'envoient' : 'envoie'} ${fm.map(m => m.sp).join(' et ')} !` : `Un ${fm[0].sp} sauvage (Nv ${fm[0].lvl}) surgit ${o.where || 'des herbes'} !`);
-  if (T && T.say) { B.log.push(`${T.name} : « ${T.say.start()} »`); if (T.say.send[fm[0].sp]) B.log.push(`${T.name} : « ${T.say.send[fm[0].sp]} »`); }
+  if (T && T.say) { B.log.push(`${T.name} : « ${T.say.start()} »`); if (T.say.reveal) B.log.push(`${T.name} : « ${T.say.reveal} »`); if (T.say.send[fm[0].sp]) B.log.push(`${T.name} : « ${T.say.send[fm[0].sp]} »`); }
   if (B.ally) B.log.push(`${B.ally.name} envoie ${B.ally.m.sp} à tes côtés !`);
   B.log.push(`Vas-y, ${mname(S.party[S.active])} !`);
 }
