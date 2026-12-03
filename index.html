@@ -136,6 +136,7 @@ textarea { font-family: var(--pixel); font-size: 12px; min-height: 90px; resize:
 .fighter.down { opacity: .45; }
 .say .pt { width: 30px; height: 30px; image-rendering: pixelated; vertical-align: middle; margin-right: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--deep); }
 .carnet-h { font-size: 15px; margin: 16px 0 6px; }
+.qty { display: flex; gap: 6px; margin: -4px 0 8px 28px; } .choice.qtyb { width: auto; padding: 6px 10px; font-size: 13px; margin: 0; }
 .quest { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 0 0 8px; background: var(--deep); } .quest b { display: block; margin-bottom: 4px; } .quest p { margin: 0; font-size: 14px; } .quest.fini b { color: var(--lamp); } .quest.rate { opacity: .7; } .quest .tag { float: right; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
 .carnet { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .carnet li { color: var(--muted); } .carnet li.ok { color: var(--ink); } .carnet small { display: block; color: var(--muted); font-size: 12px; margin-left: 18px; }
 .dex { margin-top: 14px; } .dexgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
@@ -1174,7 +1175,7 @@ function rollWild() {
   return mkMon('Roucool', 3);
 }
 const buy = (k, id, base, refus, dest = 'c23', stock) => { const p = prix(base), vendu = stock && S.flags[stock];
-  return { k, label: `${ITEMS[id].n} : ${p} P$${p !== base ? ` (prix normal ${base})` : ''}${stock ? (vendu ? ' · épuisé' : ' · 1 seul en stock') : ''}`, go: dest, if: () => !refus && !vendu && S.money >= p && (hasItem(id) || S.sac.length < 8), why: refus || (vendu ? 'Il n\'y en avait qu\'un, et tu l\'as acheté' : S.money < p ? 'Pas assez d\'argent' : 'Ton sac est plein'), run: () => { S.money -= p; addItem(id); if (stock) S.flags[stock] = true; } }; };
+  return { k, label: `${ITEMS[id].n} : ${p} P$${p !== base ? ` (prix normal ${base})` : ''}${stock ? (vendu ? ' · épuisé' : ' · 1 seul en stock') : ''}`, go: dest, if: () => !refus && !vendu && S.money >= p && (hasItem(id) || S.sac.length < 8), why: refus || (vendu ? 'Il n\'y en avait qu\'un, et tu l\'as acheté' : S.money < p ? 'Pas assez d\'argent' : 'Ton sac est plein'), qty: stock ? null : { p, ok: () => !refus && (hasItem(id) || S.sac.length < 8) }, run: (n = 1) => { S.money -= p * n; addItem(id, n); if (stock) S.flags[stock] = true; } }; };
 function rumeurCriee() {
   const f = S.flags;
   if (f.RACKET_LOIC) return SAY('Marchande', '« C\'est toi qui as fait payer le petit Loïc pour le sauver ? Il est passé ici en pleurant. »');
@@ -1817,16 +1818,18 @@ function go(id) {
   render(true);
   window.scrollTo(0, 0);
 }
-function choose(c) {
+function choose(c, n = 1) {
   if (c.fx) fx(c.fx);
   if (c.flag) S.flags[c.flag] = true;
-  if (c.run && c.run() === 'res') return go('__res');
+  if (c.run && (n > 1 ? c.run(n) : c.run()) === 'res') return go('__res');
   if (c.res) { S.res = { html: c.res.join(''), go: c.go }; return go('__res'); }
   go(c.go);
 }
 function choiceBtn(c, i) {
   const ok = !c.if || c.if();
-  return `<button class="choice" type="button" data-i="${i}" ${ok ? '' : 'disabled'}><span class="k">${esc(c.k)}</span><span>${esc(c.label)}</span>${!ok && c.why ? `<span class="why">${esc(c.why)}</span>` : ''}</button>`;
+  const q = c.qty && ok && c.qty.ok() ? [5, 10].filter(n => S.money >= c.qty.p * n) : [];
+  return `<button class="choice" type="button" data-i="${i}" ${ok ? '' : 'disabled'}><span class="k">${esc(c.k)}</span><span>${esc(c.label)}</span>${!ok && c.why ? `<span class="why">${esc(c.why)}</span>` : ''}</button>` +
+    (q.length ? `<div class="qty">${q.map(n => `<button class="choice qtyb" type="button" data-i="${i}" data-q="${n}">×${n} · ${c.qty.p * n} P$</button>`).join('')}</div>` : '');
 }
 function showAfterType(after) {
   const story = main.querySelector('.story'), hidden = main.querySelectorAll('[data-after]');
@@ -1868,7 +1871,7 @@ function render(animate) {
   } else {
     h += '<div class="choices" data-after>' + sc.choices.map(choiceBtn).join('') + '</div>';
     main.innerHTML = h;
-    main.querySelectorAll('.choice[data-i]').forEach(b => b.addEventListener('click', () => choose(sc.choices[+b.dataset.i])));
+    main.querySelectorAll('.choice[data-i]').forEach(b => b.addEventListener('click', () => choose(sc.choices[+b.dataset.i], +b.dataset.q || 1)));
   }
   if (animate) showAfterType(); else { const s = main.querySelector('.skip'); if (s) s.remove(); }
 }
@@ -1948,7 +1951,7 @@ function renderEvent(animate) {
   const forest = S.scene === 'fev', e = forest ? EVF[S.fevId]() : EV[S.ev]();
   setChap(forest ? 'Chapitre 3 · Le Bois de Ferlune' : 'Chapitre 2 · Le Sentier des Salicornes');
   main.innerHTML = scenery(e.bg || (forest ? 'bois' : 'sentier')) + `<div class="place">${forest ? 'Bois de Ferlune' : 'Sentier des Salicornes'}</div><span class="roll">${forest ? `Événement de forêt · ${S.fevN} sur 2` : `Événement aléatoire · d${S.brume >= 6 ? '7 + 1' : '7'} = ${S.ev}`}</span><h2>${esc(e.title)}</h2>${e.sprite ? spr(e.sprite, 'big') : ''}<div class="story">${e.html}</div><span class="skip">Toucher pour passer</span><div class="choices" data-after>${e.choices.map(choiceBtn).join('')}</div>`;
-  main.querySelectorAll('.choice[data-i]').forEach(b => b.addEventListener('click', () => choose(e.choices[+b.dataset.i])));
+  main.querySelectorAll('.choice[data-i]').forEach(b => b.addEventListener('click', () => choose(e.choices[+b.dataset.i], +b.dataset.q || 1)));
   if (animate) showAfterType(); else { const s = main.querySelector('.skip'); if (s) s.remove(); }
 }
 function sceneLabel(st) {
