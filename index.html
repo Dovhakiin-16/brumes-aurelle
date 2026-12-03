@@ -90,6 +90,7 @@ h2 { font-size: 26px; line-height: 1.2; margin: 0; text-wrap: balance; }
 .starter span { color: var(--muted); font-size: 15px; }
 .tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; border: 1px solid currentColor; }
 .t-Plante { color: var(--leaf); } .t-Feu { color: var(--ember); } .t-Eau { color: var(--sea); } .t-Normal { color: var(--fog); } .t-Poison { color: #b98ad6; } .t-Spectre { color: #9d8ad6; } .t-Roche { color: #b0956a; } .t-Glace { color: #9fd0e0; } .t-Dragon { color: #8a7fe0; } .t-Électrik { color: #f4d03f; } .t-Ténèbres { color: #8a7a6a; }
+.acts { display: flex; flex-direction: column; gap: 4px; align-items: stretch; flex: 0 0 auto; max-width: 40%; } .acts .btn, .acts .chip { padding: 4px 8px; font-size: 11px; min-height: 0; }
 .sprite { image-rendering: pixelated; width: 72px; height: 72px; display: block; }
 .sprite.big { width: 96px; height: 96px; }
 
@@ -417,6 +418,8 @@ const maxHp = m => 12 + 2 * m.lvl;
 const xpNeed = lvl => lvl * 6;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); m.hp = maxHp(m); return m; }
 const mname = m => m.nick || m.sp;
+/* Ajoute un Pokémon capturé : dans l'équipe s'il reste de la place, sinon au PC. */
+function addMon(m) { if (S.party.length < 6) { S.party.push(m); return true; } (S.pc = S.pc || []).push(m); toast(`Équipe complète : ${m.sp} est envoyé au PC.`); return false; }
 const LIEN_MOTS = ['Méfiant', 'Prudent', 'Curieux', 'Complice', 'Inséparable', 'Âme sœur'];
 const lienHTML = () => { const n = Math.min(5, Math.floor(S.lien / 2)); return `<span class="lien" title="Lien ${S.lien}/10 · un cœur tous les 2 points">Amitié : ${LIEN_MOTS[n]}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
 
@@ -857,7 +860,7 @@ const SC = {
     choices: [
       { k: 'A', label: 'Le soigner (Baie Oran ou Potion)', go: 'c25', if: () => hasItem('baie') || hasItem('potion'), why: 'Il te faudrait une Baie Oran ou une Potion', run: () => { useItem(hasItem('baie') ? 'baie' : 'potion'); fx({ rep: 1 }); addItem('baie'); S.flags.KRABBY_SOIGNE = true; },
         res: [P('Tu remets le Krabby sur ses pattes et soignes sa pince. Il claque deux fois des pinces, puis file vers la mer.'), SAY('Ramasseuse', '« C\'est bien, ça. Tiens, une baie pour la route. Au bourg, ça se saura. »')] },
-      { k: 'B', label: 'Le capturer pendant qu\'il est sans défense', go: 'c25', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball et une place dans l\'équipe', run: () => { useItem('ball'); const k = mkMon('Krabby', 5); k.hp = Math.floor(maxHp(k) / 3); S.party.push(k); dexCatch('Krabby'); toast('Krabby rejoint ton équipe.'); fx({ rep: -1 }); },
+      { k: 'B', label: 'Le capturer pendant qu\'il est sans défense', go: 'c25', if: () => hasItem('ball'), why: 'Il te faut une Poké Ball', run: () => { useItem('ball'); const k = mkMon('Krabby', 5); k.hp = Math.floor(maxHp(k) / 3); addMon(k); dexCatch('Krabby'); toast('Krabby rejoint ton équipe.'); fx({ rep: -1 }); },
         res: [P('Clic. Krabby est à toi, blessé mais à toi.'), SAY('Ramasseuse', '« Capturer une bête blessée… Belle mentalité. »')] },
       { k: 'C', label: 'Le laisser là et continuer', go: 'c25' }
     ]
@@ -1027,7 +1030,7 @@ const EV = {
   3: () => ({ title: 'Le Kokiyas échoué', sprite: 'Kokiyas', html: P('Un Kokiyas est coincé entre deux rochers, loin de l\'eau. Il se referme dès que tu approches.'),
     choices: [
       { k: 'A', label: 'Le remettre à la mer', go: 'c22', fx: { lien: 1 }, res: [P(`${pk()} t'aide à le pousser jusqu'aux vagues. Kokiyas disparaît dans l'écume.`)] },
-      { k: 'B', label: 'Le capturer (il est trop faible pour se défendre)', go: 'c22', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball', run: () => { useItem('ball'); S.party.push(mkMon('Kokiyas', 4)); dexCatch('Kokiyas'); toast('Kokiyas rejoint ton équipe.'); }, res: [P('La Poké Ball tremble une fois, deux fois… clic. Kokiyas est à toi.')] }
+      { k: 'B', label: 'Le capturer (il est trop faible pour se défendre)', go: 'c22', if: () => hasItem('ball'), why: 'Il te faut une Poké Ball', run: () => { useItem('ball'); addMon(mkMon('Kokiyas', 4)); dexCatch('Kokiyas'); toast('Kokiyas rejoint ton équipe.'); }, res: [P('La Poké Ball tremble une fois, deux fois… clic. Kokiyas est à toi.')] }
     ] }),
   4: () => ({ title: 'Le pêcheur en panne', html: P('Un vieux pêcheur s\'escrime à pousser sa barque échouée vers l\'eau.'),
     choices: [
@@ -1238,6 +1241,7 @@ Object.assign(SC, {
         (f.ILES_FAIT ? P('Sur un toit, un Ectoplasma te regarde en souriant. Quand tu cligne des yeux, il n\'y a plus rien.') : ''),
       choices: [
         { k: '♥', label: 'Passer au stand de soins', go: 'c61', run: healAll, if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', res: [P('Une infirmière en costume de fête soigne ton équipe en chantonnant.')] },
+        { k: '▤', label: 'Utiliser le PC de stockage', go: 'c61', run: () => setTimeout(openPC, 60) },
         { k: '$', label: 'Le stand du vendeur bizarre', go: 'c61v' },
         f.LOIC6 ? null : { k: '⚔', label: f.ABANDON_LOIC ? 'Loïc veut un combat. Il n\'a pas oublié.' : 'Loïc te propose un combat amical', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'loic' }) },
         { k: '⛵', label: f.ILES_FAIT ? 'Retourner aux Îles Écumes' : 'Prendre le bateau pour les Îles Écumes', go: 'c62' },
@@ -1324,7 +1328,7 @@ const EVG = {
   2: () => ({ title: 'L\'Otaria piégé', sprite: 'Otaria', html: P('Un Otaria est coincé dans une crevasse de glace. Il gémit doucement en te voyant.'),
     choices: [
       { k: 'A', label: 'Le libérer', go: 'c51', flag: 'OTARIA_LIBRE', fx: { lien: 1 }, res: [P('Tu casses la glace autour de lui. Libre, l\'Otaria glisse un peu plus loin, se retourne, et t\'attend. Il connaît un chemin qui évite le pont de glace.')] },
-      { k: 'B', label: 'Le capturer pendant qu\'il est coincé', go: 'c51', if: () => hasItem('ball') && S.party.length < 6, why: 'Il te faut une Poké Ball et une place dans l\'équipe', run: () => { useItem('ball'); S.party.push(mkMon('Otaria', 10)); dexCatch('Otaria'); toast('Otaria rejoint ton équipe.'); } , res: [P('La Poké Ball se referme. Otaria rejoint ton équipe, un peu vexé.')] }
+      { k: 'B', label: 'Le capturer pendant qu\'il est coincé', go: 'c51', if: () => hasItem('ball'), why: 'Il te faut une Poké Ball', run: () => { useItem('ball'); addMon(mkMon('Otaria', 10)); dexCatch('Otaria'); toast('Otaria rejoint ton équipe.'); } , res: [P('La Poké Ball se referme. Otaria rejoint ton équipe, un peu vexé.')] }
     ] }),
   3: () => { const ea = lineMon('Eau'); return { title: 'Éboulement', html: P('Un grondement. Des blocs de glace se détachent de la voûte, juste au-dessus de toi.'),
     choices: ea ? [{ k: 'A', label: `${mname(ea)} te protège sous sa carapace`, go: 'c51', fx: { lien: 1 }, res: [P(`${mname(ea)} se jette sur toi et se rentre dans sa carapace. Les blocs rebondissent dessus. Il ressort, l'air très fier de lui.`)] }]
@@ -1377,6 +1381,7 @@ Object.assign(SC, {
       P('Au-dessus de toi, une musique froide descend du sommet. Une seule note, qui revient, encore et encore. Le Diapason de Givre.'),
     choices: [
       S.flags.REFUGE ? null : { k: '♥', label: 'Entrer dans le refuge', go: 'c53', run: () => { S.flags.REFUGE = true; healAll(); addItem('rappel'); }, res: [P('Dedans, un poêle froid, une couverture mitée, et une caisse marquée « A. ». Tu fais du feu. Ton équipe se repose et reprend toutes ses forces.'), P('Dans la caisse, Armand avait laissé un Rappel, avec un mot : « Pour celui qui viendra après moi. »')] },
+      S.flags.REFUGE ? { k: '▤', label: 'Utiliser le PC de stockage', go: 'c53', run: () => setTimeout(openPC, 60) } : null,
       { k: '→', label: 'Monter au sanctuaire', go: 'c54' }
     ].filter(Boolean) }),
   c54: () => { const f = S.flags, pacte = f.PACTE_GRIS && !f.TRAHISON, conv = hasKey('journal') && (f.PASSEUR_SOUVENIR || S.rep >= 6), al = allie5();
@@ -1467,6 +1472,7 @@ Object.assign(SC, {
       choices: [
         { k: 'A', label: 'Passer au Centre Pokémon (soins gratuits)', go: 'c41', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll,
           res: [SAY('Infirmière', '« Avec le phare éteint, les bateaux ne rentrent plus. On n\'a jamais eu autant de blessés. »'), P('Ton équipe est soignée.')] },
+        { k: '▤', label: 'Utiliser le PC de stockage', go: 'c41', run: () => setTimeout(openPC, 60) },
         { k: 'B', label: 'Aller voir la Marchande', go: 'c41m' },
         S.flags.YVON ? null : { k: '⚔', label: 'Défier Yvon, un vieux pêcheur qui s\'ennuie sur le quai', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'yvon' }) },
         S.flags.CORENTIN_LIBRE && !S.flags.ARENE ? { k: '★', label: 'Accepter le match d\'honneur de Corentin, à l\'arène', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'corentin' }) } : null,
@@ -2079,13 +2085,12 @@ function doItem(id) {
   turn([{ log: `Tu utilises ${ITEMS[id].n}. ${mname(m)} récupère des PV.` }, { hit: 'me', heal: true }]);
 }
 async function doCatch() {
-  if (S.party.length >= 6) { toast('Ton équipe est complète (6 Pokémon).', true); return; }
   const f = B.foes[0].m;
   useItem('ball'); B.busy = true; B.menu = 'moves'; drawActions();
   const chance = 0.25 + 0.6 * (1 - f.hp / maxHp(f)), ok = Math.random() < chance;
   const shakes = ok ? 3 : 1 + Math.floor(Math.random() * 2);
   await play([{ log: 'Tu lances une Poké Ball !' }].concat(Array.from({ length: shakes }, () => ({ log: '… la Ball tremble …' }))));
-  if (ok) { await play([{ log: `Clic ! ${f.sp} est capturé !` }]); f.hp = Math.max(1, f.hp); S.party.push(f); dexCatch(f.sp); toast(`${f.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
+  if (ok) { await play([{ log: `Clic ! ${f.sp} est capturé !` }]); f.hp = Math.max(1, f.hp); dexCatch(f.sp); if (addMon(f)) toast(`${f.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
   turn([{ log: `Oh non ! ${f.sp} s'est libéré.` }]);
 }
 function doSwitch(i) {
@@ -2157,6 +2162,7 @@ function levelUp(m) {
   if (canLearn(m, mv)) { m.moves.push(mv); toast(`${mname(m)} apprend ${mv} !`); }
 }
 function renderBag() {
+  if (bagPC) return renderPC();
   const slots = [];
   for (let i = 0; i < 8; i++) {
     const it = S.sac[i];
@@ -2171,8 +2177,8 @@ function renderBag() {
     else if (It2 && It2.candy) act = `<button class="btn primary" type="button" data-heal="${i}">Donner</button>`;
     else if (It2 && It2.revive) act = m.hp <= 0 ? `<button class="btn primary" type="button" data-heal="${i}">Ranimer</button>` : '<span class="note" style="margin:0">En forme</span>';
     else if (It2) act = m.hp <= 0 ? '<span class="chip">K.O.</span>' : m.hp >= maxHp(m) ? '<span class="note" style="margin:0">PV au max</span>' : `<button class="btn primary" type="button" data-heal="${i}">Soigner</button>`;
-    else if (S.party.length > 1 && S.scene !== 'battle') act = i === (S.first || 0) ? '<span class="chip">⚑ Part en premier</span>' : `<button class="btn" type="button" data-first="${i}">Envoyer en premier</button>`;
-    if (!It2 && S.scene !== 'battle') act = bagRen === i ? `<form class="row" data-renf="${i}" style="margin:0;gap:6px"><input type="text" maxlength="12" autocomplete="off" value="${esc(m.nick)}" placeholder="${esc(m.sp)}" style="flex:1 1 110px;min-width:0"><button class="btn primary" type="submit">OK</button></form>` : `<span style="display:flex;flex-direction:column;gap:6px;align-items:stretch">${act}<button class="btn" type="button" data-ren="${i}">Renommer</button></span>`;
+    else if (S.party.length > 1 && S.scene !== 'battle') act = i === (S.first || 0) ? '<span class="chip">⚑ En tête</span>' : `<button class="btn" type="button" data-first="${i}">Mettre en tête</button>`;
+    if (!It2 && S.scene !== 'battle') act = bagRen === i ? `<form class="row" data-renf="${i}" style="margin:0;gap:6px"><input type="text" maxlength="12" autocomplete="off" value="${esc(m.nick)}" placeholder="${esc(m.sp)}" style="flex:1 1 110px;min-width:0"><button class="btn primary" type="submit">OK</button></form>` : `<span class="acts">${act}<button class="btn" type="button" data-ren="${i}">Renommer</button>${i > 0 ? (bagRel === i ? `<button class="btn primary" type="button" data-rel="${i}">Oui, relâcher</button>` : `<button class="btn" type="button" data-relask="${i}">Relâcher</button>`) : ''}</span>`;
     return `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span>${stChip(m)}<small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small>${statsHTML(m)}${i === 0 ? lienHTML() : ''}</span>${act}</div>`;
   };
   $('#bagBody').innerHTML = (pending ? `<p class="note" style="color:var(--lamp)">${ITEMS[pending].evo ? `Sur quel Pokémon utiliser ${ITEMS[pending].n} ?` : ITEMS[pending].cure ? `Qui veux-tu soigner avec ${ITEMS[pending].n} ?` : ITEMS[pending].candy ? `À qui donner le ${ITEMS[pending].n} ?` : ITEMS[pending].revive ? `Qui veux-tu ranimer avec le ${ITEMS[pending].n} ?` : `Qui veux-tu soigner avec ${ITEMS[pending].n} ? Un Pokémon K.O. doit être ranimé (Rappel) ou aller au Centre Pokémon.`}</p>` : '') +
@@ -2198,6 +2204,8 @@ function renderBag() {
     else { m.hp = Math.min(maxHp(m), m.hp + ITEMS[id].heal); toast(`${mname(m)} récupère des PV (${m.hp}/${maxHp(m)}).`); }
     bagUse = null; store.set(AUTO, S); renderBag(); if (S.scene !== 'battle' && S.scene !== 'title') render(false);
   }));
+  $('#bagBody').querySelectorAll('[data-relask]').forEach(b => b.addEventListener('click', () => { bagRel = +b.dataset.relask; renderBag(); }));
+  $('#bagBody').querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => { const m = S.party.splice(+b.dataset.rel, 1)[0]; bagRel = null; S.first = 0; store.set(AUTO, S); toast(`${mname(m)} retourne à la nature. Au revoir !`); renderBag(); if (S.scene !== 'title') render(false); }));
   $('#bagBody').querySelectorAll('[data-ren]').forEach(b => b.addEventListener('click', () => { bagRen = +b.dataset.ren; renderBag(); const f = $('#bagBody').querySelector('[data-renf] input'); if (f) f.focus(); }));
   $('#bagBody').querySelectorAll('[data-renf]').forEach(f => f.addEventListener('submit', e => {
     e.preventDefault(); const m = S.party[+f.dataset.renf], v = f.querySelector('input').value.trim().slice(0, 12);
@@ -2206,8 +2214,23 @@ function renderBag() {
   $('#bagBody').querySelectorAll('[data-first]').forEach(b => b.addEventListener('click', () => { S.first = +b.dataset.first; store.set(AUTO, S); toast(`${mname(S.party[S.first])} partira en premier au prochain combat.`); renderBag(); }));
   if ($('#healCancel')) $('#healCancel').addEventListener('click', () => { bagUse = null; renderBag(); });
 }
-let bagUse = null, bagRen = null;
-$('#btnBag').addEventListener('click', () => { bagUse = null; renderBag(); $('#dlgBag').showModal(); });
+function renderPC() {
+  const pc = S.pc = S.pc || [];
+  const line = (m, btns) => `<div class="pmon">${spr(m.sp)}<span class="info">${esc(mname(m))} <span class="tag t-${SPECIES[m.sp].type}">${SPECIES[m.sp].type}</span><small>Nv ${m.lvl} · ${m.hp <= 0 ? 'K.O.' : m.hp + '/' + maxHp(m) + ' PV'} · ${m.moves.join(', ')}</small></span><span class="acts">${btns}</span></div>`;
+  $('#bagBody').innerHTML = `<p class="note" style="color:var(--lamp)">PC de stockage : dépose ou retire des Pokémon. Ton starter reste toujours avec toi.</p>
+  <p class="note">Équipe (${S.party.length} / 6)</p><div class="party" style="margin-bottom:14px">${S.party.map((m, i) => line(m, i > 0 ? `<button class="btn" type="button" data-dep="${i}">Déposer</button>` : '<span class="chip">Starter</span>')).join('')}</div>
+  <p class="note">Boîte du PC (${pc.length})</p><div class="party">${pc.length ? pc.map((m, i) => line(m, `<button class="btn primary" type="button" data-wd="${i}"${S.party.length >= 6 ? ' disabled' : ''}>Prendre</button>${bagRel === 'pc' + i ? `<button class="btn primary" type="button" data-pcrel="${i}">Oui, relâcher</button>` : `<button class="btn" type="button" data-pcrelask="${i}">Relâcher</button>`}`)).join('') : '<span class="note">La boîte est vide.</span>'}</div>
+  <div class="tools" style="margin-top:14px"><button class="btn" type="button" id="pcBack">Retour au sac</button></div>`;
+  const done = msg => { bagRel = null; S.first = 0; store.set(AUTO, S); if (msg) toast(msg); renderPC(); if (S.scene !== 'title') render(false); };
+  $('#bagBody').querySelectorAll('[data-dep]').forEach(b => b.addEventListener('click', () => { const m = S.party.splice(+b.dataset.dep, 1)[0]; pc.push(m); done(`${mname(m)} est déposé au PC.`); }));
+  $('#bagBody').querySelectorAll('[data-wd]').forEach(b => b.addEventListener('click', () => { if (S.party.length >= 6) return; const m = pc.splice(+b.dataset.wd, 1)[0]; S.party.push(m); done(`${mname(m)} rejoint ton équipe.`); }));
+  $('#bagBody').querySelectorAll('[data-pcrelask]').forEach(b => b.addEventListener('click', () => { bagRel = 'pc' + b.dataset.pcrelask; renderPC(); }));
+  $('#bagBody').querySelectorAll('[data-pcrel]').forEach(b => b.addEventListener('click', () => { const m = pc.splice(+b.dataset.pcrel, 1)[0]; done(`${mname(m)} retourne à la nature. Au revoir !`); }));
+  $('#pcBack').addEventListener('click', () => { bagPC = false; bagRel = null; renderBag(); });
+}
+function openPC() { bagPC = true; bagUse = null; bagRel = null; renderBag(); if (!$('#dlgBag').open) $('#dlgBag').showModal(); }
+let bagUse = null, bagRen = null, bagRel = null, bagPC = false;
+$('#btnBag').addEventListener('click', () => { bagUse = null; bagPC = false; bagRel = null; renderBag(); $('#dlgBag').showModal(); });
 
 /* ================= Sauvegardes ================= */
 function openSave() { renderSlots(); $('#dlgSave').showModal(); }
