@@ -1390,7 +1390,7 @@ Object.assign(SC, {
       SAY('Dovhakiin', '« J\'ai regardé ta sauvegarde. On va dire que j\'ai eu le temps de prendre un café entre deux de tes choix. »') +
       (starterMon() && starterMon().nick ? P(`Il jette un œil à ${esc(starterMon().nick)} et manque de s'étouffer avec son café.`) +
         SAY('Dovhakiin', `« Attends. ${esc(starterMon().nick)} ? T'as appelé ton ${starterMon().sp} « ${esc(starterMon().nick)} » ? Avec un nom pareil, je comprends pourquoi ton Pokémon t'aime pas. »`) : '') +
-      (S.flags.CLOCHE ? SAY('Dovhakiin', '« Et c\'est quoi, cette cloche ? Elle était pas prévue dans mon plan, celle-là. Gwen, je suppose. Bon. »') : '') +
+      (S.flags.CLOCHE ? SAY('Dovhakiin', '« Et c\'est quoi, cette cloche ? Elle était pas dans mon script. Qui a codé ça ? … Ah. Moi. Bon. »') : '') +
       SAY('Dovhakiin', '« Franchement, j\'avais pas prévu que quelqu\'un arrive jusqu\'ici. Alors on va régler ça. Six Pokémon, deux Hyper Potions, zéro pitié. Et toi, t\'as quoi ? Une Baie Oran et de l\'espoir ? »')),
     choices: [{ k: '⚔', label: 'Affronter Dovhakiin', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => { S.flags.DOV_VU = true; healAll(); startBattle({ trainer: 'dovhakiin' }); } },
       { k: '♥', label: 'Faire soigner ton équipe d\'abord', go: 'c76', if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', run: healAll }] }),
@@ -2100,7 +2100,7 @@ const TRAINERS = {
   corentin7: { name: 'Corentin', who: 'CORENTIN', chap: 'Tournoi · Quart de finale', title: 'Combat contre Corentin', bg: 'quai', xp: 90, loseXp: 20, off: -1, team: () => [mkMon('Stari', 17), mkMon('Staross', 19)], end: next7 },
   nellyann: { name: 'Nell et Yann', who: 'NELL ET YANN', chap: 'Tournoi · Demi-finale', title: 'Combat contre Nell et Yann', bg: 'quai', xp: 100, loseXp: 20, off: -2, team: () => [mkMon('Krabby', 17), mkMon('Tartard', 18)], end: next7 },
   mael7: { name: 'Maël', who: 'MAËL', chap: 'Tournoi · Finale des joueurs', title: 'Combat contre Maël', bg: 'quai', xp: 110, loseXp: 25, off: 0, boss: true, team: () => [mkMon('Roucarnage', 17), mkMon('Nosferalto', 17), mkMon('Arcanin', 18), mkMon('Lamantine', 18), mkMon('Grolem', 18), mkMon(({ 'Bulbizarre': 'Florizarre', 'Salamèche': 'Dracaufeu', 'Carapuce': 'Tortank' })[rivalPk()], 19)], end: next7 },
-  dovhakiin: { name: 'Dovhakiin', who: 'DOVHAKIIN', chap: 'Combat secret · Le mécène', title: 'Combat contre Dovhakiin', bg: 'quai', xp: 200, loseXp: 40, off: 2, boss: true, potions: 2, say: DOV,
+  dovhakiin: { name: 'Dovhakiin', who: 'DOVHAKIIN', chap: 'Combat secret · Le créateur', title: 'Combat contre Dovhakiin', bg: 'quai', xp: 200, loseXp: 40, off: 2, boss: true, potions: 2, say: DOV,
     team: () => { const c = { Plante: 'Dracaufeu', Eau: 'Florizarre', Feu: 'Tortank' }[starterType()], t = [mkMon('Ectoplasma', 19), mkMon('Crustabri', 19), mkMon('Ronflex', 20), mkMon('Lokhlass', 20), mkMon(c, 20), mkMon('Dracolosse', 22)];
       t[1].moves.push('Laser Glace'); if (c === 'Dracaufeu') t[4].moves = ['Lance-Flammes', 'Crocs Feu', 'Morsure', 'Griffe']; if (c === 'Florizarre') t[4].moves = ['Tranch\'Herbe', 'Vampigraine', 'Dard-Venin', 'Fouet Lianes']; if (c === 'Tortank') { t[4].moves = ['Hydrocanon', 'Morsure', 'Écume', 'Hypnose']; t[4].skin = 'TortankDov'; } return t; },
     end: r => { if (r === 'win') { go('c77'); return; } healAll(); const f = S.flags;
