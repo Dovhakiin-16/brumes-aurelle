@@ -457,6 +457,7 @@ const affMot = m => AFF_MOTS[Math.min(4, Math.floor((m.aff || 0) / 2))];
 const affHTML = m => { const n = Math.min(5, Math.floor((m.aff || 0) / 2)); return `<span class="lien" title="Pokémon volé · affinité ${m.aff || 0}/10">Volé · ${affMot(m)}<span class="h">${'♥'.repeat(n)}${'♡'.repeat(5 - n)}</span></span>`; };
 const desobeit = m => m && m.vole ? Math.max(0, 0.5 - 0.06 * (m.aff || 0)) : 0;
 function affUp(m) { if (!m || !m.vole || (m.aff || 0) >= 10) return; const avant = affMot(m); m.aff = (m.aff || 0) + 1; toast(affMot(m) !== avant ? `${mname(m)} : affinité « ${affMot(m)} » !` : `${mname(m)} se méfie un peu moins de toi.`); }
+const evolue = m => !!m && Object.values(EVO).some(e => e.to === m.sp);
 const voleMon = () => S.party.find(m => m.vole) || (S.pc || []).find(m => m.vole);
 
 /* ================= Objets ================= */
@@ -1415,7 +1416,7 @@ Object.assign(SC, {
     return { chapter: CH6, bg: 'quai', time: 'soir', place: 'Bruine-sur-Mer · au bout du quai', title: 'Pol et Soazig', sprite: m.sp,
       html: P('Au bout du quai, loin des lanternes, deux silhouettes t\'attendent. Pol a grandi d\'un coup, on dirait. À ses pieds, un Caninos montre les crocs.') +
         SAY('Pol', `« On a pris le bateau de Bourg-Lanterne exprès. J'ai attrapé un Caninos et je me suis entraîné tous les jours. Rends-nous ${esc(n)}. Sinon, on se bat. »`) +
-        SAY('Soazig', '« Il préfère le beurre salé. Tu le savais, ça ? »') + (pc ? P(`Tu fais venir ${esc(n)} du PC, au stand de soins.`) : '') +
+        SAY('Soazig', '« Il préfère le beurre salé. Tu le savais, ça ? »') + (evolue(m) ? P(`Soazig s'arrête net en voyant ${esc(n)}.`) + SAY('Soazig', '« Il est devenu tout grand… On ne l\'a même pas vu grandir. »') : '') + (pc ? P(`Tu fais venir ${esc(n)} du PC, au stand de soins.`) : '') +
         P(attache ? `${esc(n)} regarde Pol, puis toi. Il ne sait plus très bien où est sa place.` : `${esc(n)} a reconnu Pol. Il tire de toutes ses forces pour aller vers lui.`),
       choices: [
         { k: 'A', label: `Rendre ${n} aux enfants`, go: 'c61', run: () => { rendre(); f.POL6 = 'rendu'; fx({ rep: 2, lien: 2 });
@@ -2194,7 +2195,7 @@ const TRAINERS = {
       if (r === 'win') { f.POL6 = 'battu'; fx({ rep: -2, lien: -1 });
         S.res = { html: P('Pol rappelle son Caninos. Il ne pleure pas. Il serre juste les poings, très fort.') + SAY('Soazig', `« Il te mordra. Un jour, ${esc(n)} te mordra. »`) + P('Ils repartent vers le bateau sans se retourner.'), go: 'c61' }; }
       else { halfHp(); f.POL6 = 'perdu'; if (m) { S.party = S.party.filter(x => x !== m); S.pc = (S.pc || []).filter(x => x !== m); if ((S.first || 0) >= S.party.length) S.first = 0; } S.choc = 0;
-        S.res = { html: SAY('Pol', '« Un marché, c\'est un marché. »') + P(`${esc(n)} saute dans ses bras. Soazig lui donne un bout de crêpe au beurre salé. Il ne se retourne pas vers toi.`), go: 'c61' }; }
+        S.res = { html: SAY('Pol', '« Un marché, c\'est un marché. »') + P(evolue(m) ? `${esc(n)} est bien trop lourd pour sauter dans les bras de Pol, alors c'est Pol qui se jette à son cou. Soazig lui donne un bout de crêpe au beurre salé. Il ne se retourne pas vers toi.` : `${esc(n)} saute dans ses bras. Soazig lui donne un bout de crêpe au beurre salé. Il ne se retourne pas vers toi.`), go: 'c61' }; }
       go('__res'); } },
   gwen: { name: 'Gwen', who: 'PLONGEUSE GWEN', chap: 'Combat facultatif · Le phare des îles', title: 'Combat contre Gwen', bg: 'greve', xp: 70, loseXp: 15,
     team: () => [mkMon('Tentacool', 16), mkMon('Akwakwak', 17)], end: r => { S.flags.GWEN = true; if (r === 'win') { S.money += 400; toast('+400 P$'); } else halfHp();
