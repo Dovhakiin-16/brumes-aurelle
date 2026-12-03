@@ -1326,7 +1326,7 @@ const DOV = {
   send: { Ectoplasma: 'Dors bien. Moi je joue.', Crustabri: 'Tu vas taper dans ce mur pendant dix tours. Je chronomètre.', Ronflex: 'Il dort, il se soigne, il recommence. Comme toi devant le jeu, mais en efficace.',
     Lokhlass: 'Il vient du Pic. Toi, tu viens de où, déjà ? Ah oui, du bas du classement.', Dracaufeu: 'Ton Florizarre va cramer. Comme tes neurones le jour où t\'as choisi tes attaques.', Florizarre: 'Ton Tortank va finir en pot de fleurs. Même sa carapace a honte de toi.', Tortank: 'Ton Dracaufeu va finir en fumée. Comme ta dignité, et ta série de victoires.',
     Dracolosse: 'Bon. On arrête de rigoler. Enfin, moi j\'arrête. Toi, t\'as jamais commencé.' },
-  ko: () => [`Si c'est comme ça que tu joues ${mname(me())}, pas étonnant que tu sois aussi nul.`, 'Il s\'est couché tout seul ou tu l\'as aidé ?', `${mname(me())} demande à changer de dresseur. Je transmets.`, 'Tu veux que je te laisse un Rappel ? Non, je rigole, j\'en ai pas pour toi.'],
+  ko: () => [...(me().nick ? [`${me().nick}… Avec un nom pareil, il a dû se coucher exprès. Pour qu'on arrête de l'appeler.`] : []), `Si c'est comme ça que tu joues ${mname(me())}, pas étonnant que tu sois aussi nul.`, 'Il s\'est couché tout seul ou tu l\'as aidé ?', `${mname(me())} demande à changer de dresseur. Je transmets.`, 'Tu veux que je te laisse un Rappel ? Non, je rigole, j\'en ai pas pour toi.'],
   potion: ['Toi t\'as une Potion de 20 PV. Moi j\'ai un budget.', 'Oh, une Hyper Potion. Tu croyais que j\'allais jouer fair-play ? Lis le titre : boss secret.'],
   miss: ['Même ton attaque a honte de toi.', 'Jet de Sable ? Non non, ça c\'est juste toi.'],
   sup: ['Super efficace. Comme mes vannes.']
@@ -1384,6 +1384,8 @@ Object.assign(SC, {
       SAY('Dovhakiin', `« Salut, ${esc(S.name)}. Moi, c'est Dovhakiin. Le mécène, le vendeur, l'Ectoplasma sur les toits, les lettres signées D. C'était moi. »`) +
       SAY('Dovhakiin', '« Et pour être tout à fait honnête : Aurelle, la brume, Artikodin, Ysolde, tout ça… c\'est moi qui l\'ai écrit. Je suis le créateur du jeu. »') +
       SAY('Dovhakiin', '« J\'ai regardé ta sauvegarde. On va dire que j\'ai eu le temps de prendre un café entre deux de tes choix. »') +
+      (starterMon() && starterMon().nick ? P(`Il jette un œil à ${esc(starterMon().nick)} et manque de s'étouffer avec son café.`) +
+        SAY('Dovhakiin', `« Attends. ${esc(starterMon().nick)} ? T'as appelé ton ${starterMon().sp} « ${esc(starterMon().nick)} » ? Avec un nom pareil, je comprends pourquoi ton Pokémon t'aime pas. »`) : '') +
       (S.flags.CLOCHE ? SAY('Dovhakiin', '« Et c\'est quoi, cette cloche ? Elle était pas dans mon script. Qui a codé ça ? … Ah. Moi. Bon. »') : '') +
       SAY('Dovhakiin', '« Franchement, j\'avais pas prévu que quelqu\'un arrive jusqu\'ici. Alors on va régler ça. Six Pokémon, deux Hyper Potions, zéro pitié. Et toi, t\'as quoi ? Une Baie Oran et de l\'espoir ? »')),
     choices: [{ k: '⚔', label: 'Affronter le créateur', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => { S.flags.DOV_VU = true; healAll(); startBattle({ trainer: 'dovhakiin' }); } },
