@@ -440,7 +440,7 @@ const CHART = {
   Vol: { se: ['Plante', 'Combat'], nve: ['Électrik', 'Roche'] },
   Ténèbres: { se: ['Spectre', 'Psy'], nve: ['Ténèbres', 'Combat'] }
 };
-const maxHp = m => 12 + 2 * m.lvl;
+const maxHp = m => 12 + 2 * m.lvl + (m.hpBonus || 0);
 const xpNeed = lvl => lvl * 6;
 function mkMon(sp, lvl, nick) { const m = { sp, nick: nick || '', lvl, xp: 0, hp: 0, iv: rollIv(), moves: SPECIES[sp].moves.slice() }; Object.entries(SPECIES[sp].learn || {}).forEach(([l, mv]) => { if (lvl >= +l && !m.moves.includes(mv)) m.moves.push(mv); }); if (m.moves.length > 4) m.moves = m.moves.slice(-4); m.hp = maxHp(m); return m; }
 const mname = m => m.nick || m.sp;
@@ -2351,6 +2351,8 @@ function rollWildCap() {
   for (const [sp, w] of t) { if ((r -= w) < 0) return mkMon(sp, 7 + Math.floor(Math.random() * 3)); }
   return mkMon('Têtarte', 7);
 }
+/* Le Ronflex du cap : 2 niveaux au-dessus de ton meilleur Pokémon, +30 PV, très dur à capturer. */
+function ronflexCap(plus) { const m = mkMon('Ronflex', refLvl() + plus); m.hpBonus = 30; m.hp = maxHp(m); return m; }
 function ronflexFin(r) {
   if (r === 'win' || r === 'catch') { S.flags.RONFLEX_PASSE = true; if (r === 'catch') S.flags.RONFLEX_CAPTURE = true;
     S.res = { html: r === 'catch' ? P('La Poké Ball tremble trois fois, très longtemps, comme si Ronflex hésitait à se réveiller pour protester. Puis : clic.') + P('Le chemin est libre. Et ton équipe vient de prendre quelques kilos.')
@@ -2401,9 +2403,9 @@ Object.assign(SC, {
         P('Une mouette est posée sur son nez. Elle a l\'air d\'habiter là.') + (S.flags.NELL_SUIT ? SAY('Nell', '« On ne peut pas passer à côté. Et je ne veux PAS l\'enjamber. »') : ''),
       choices: [
         { k: 'A', label: 'Souffler dans le Sifflet de phare', go: 'battle', if: () => hasItem('sifflet') && debout(), why: hasItem('sifflet') ? 'Toute ton équipe est K.O.' : 'Il faudrait un bruit très, très fort…',
-          run: () => startBattle({ wild: mkMon('Ronflex', 11), bg: 'greve', where: 'du chemin', ret: 'cap1', onEnd: ronflexFin }) },
+          run: () => startBattle({ wild: ronflexCap(2), keepLvl: true, catchMul: 0.35, bg: 'greve', where: 'du chemin', ret: 'cap1', onEnd: ronflexFin }) },
         { k: 'B', label: 'Le chatouiller jusqu\'à ce qu\'il se réveille (ça peut mal tourner)', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', fx: { lien: -1 },
-          run: () => startBattle({ wild: mkMon('Ronflex', 13), bg: 'greve', where: 'du chemin', ret: 'cap1', onEnd: ronflexFin }) },
+          run: () => startBattle({ wild: ronflexCap(3), keepLvl: true, catchMul: 0.35, bg: 'greve', where: 'du chemin', ret: 'cap1', onEnd: ronflexFin }) },
         { k: 'C', label: 'Attendre qu\'il se réveille tout seul', go: 'cap1', fx: { brume: 1 }, flag: 'RONFLEX_PASSE',
           res: [P('Tu t\'assois sur un rocher. Tu attends. Longtemps. La nuit tombe, la brume monte, et tu as le temps de compter quatre cent douze ronflements.'), P('À l\'aube, Ronflex se lève enfin, bâille, et s\'en va vers la plage sans même te regarder. <b>Brume +1.</b> Tu as perdu une nuit.')] },
         { k: '←', label: 'Retourner sur la lande', go: 'cap1' }
