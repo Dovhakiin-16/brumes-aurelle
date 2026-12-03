@@ -1826,7 +1826,9 @@ Object.assign(SC, {
         { k: 'A', label: 'Utiliser la Clé du Grand Phare', go: 'c46b', if: () => hasKey('cle'), why: 'Il te faudrait la Clé du Grand Phare', run: allumer },
         { k: 'B', label: pl ? `Laisser ${mname(pl)} grimper par la façade` : 'Grimper par la façade', go: 'c46b', if: () => !!grimpe, why: 'Il faudrait Bulbizarre avec un Lien de 5, et une flamme (un Pokémon Feu ou la Lanterne)',
           run: () => { allumer(); if (!feu()) useItem('lanterne'); S.flags.PHARE_LIANES = true; } },
-        { k: 'C', label: 'Renoncer : le phare restera éteint', go: 'fin4', flag: 'PHARE_ETEINT', fx: { brume: 1 }, res: [P('Tu redescends l\'escalier. Derrière toi, le phare reste noir, et la brume se referme sur Bourg-Lanterne.')] }
+        { k: 'C', label: 'Renoncer : le phare restera éteint', go: 'fin4', flag: 'PHARE_ETEINT', fx: { brume: 1 }, res: [P('Tu redescends l\'escalier. Derrière toi, le phare reste noir, et la brume se referme sur Bourg-Lanterne.')] },
+        S.flags.TRAITRE ? { k: 'G', label: 'Laisser le phare éteint, comme Ysolde l\'a ordonné (Pacte Gris)', go: 'fin4', run: () => { S.flags.PHARE_ETEINT = S.flags.PACTE_GRIS = true; }, fx: { brume: 1, lien: -1, mael: -2 },
+          res: [P('Tu redescends l\'escalier sans toucher à la lampe. En bas, un Spectrum t\'attend dans l\'ombre et parle avec une voix de femme, calme et froide.'), SAY('Ysolde', '« Tu as obéi. Bien. Le Pacte Gris est à toi : viens au Pic, je t\'y attendrai. »'), P(`À côté de toi, ${pk()} détourne les yeux.`)] } : null
       ] }; },
   c46b: () => { const f = S.flags;
     return {
