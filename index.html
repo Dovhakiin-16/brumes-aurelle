@@ -1243,6 +1243,7 @@ Object.assign(SC, {
         { k: '♥', label: 'Passer au stand de soins', go: 'c61', run: healAll, if: () => S.party.some(m => m.hp < maxHp(m) || m.status), why: 'Ton équipe est en pleine forme', res: [P('Une infirmière en costume de fête soigne ton équipe en chantonnant.')] },
         { k: '▤', label: 'Utiliser le PC de stockage', go: 'c61', run: () => setTimeout(openPC, 60) },
         { k: '$', label: 'Le stand du vendeur bizarre', go: 'c61v' },
+        f.ARTI_PRIS ? null : { k: '❄', label: f.ARTI_VU ? 'Remonter au Pic Givrin, voir Artikodin' : 'Un vieux montagnard parle d\'un oiseau de glace revenu au Pic', go: 'c63' },
         f.LOIC6 ? null : { k: '⚔', label: f.ABANDON_LOIC ? 'Loïc veut un combat. Il n\'a pas oublié.' : 'Loïc te propose un combat amical', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'loic' }) },
         { k: '⛵', label: f.ILES_FAIT ? 'Retourner aux Îles Écumes' : 'Prendre le bateau pour les Îles Écumes', go: 'c62' },
         f.ILES_FAIT ? { k: '★', label: 'S\'inscrire au Tournoi des Lanternes', go: 'c71' } : null
@@ -1263,6 +1264,25 @@ Object.assign(SC, {
           res: [P('Le phare est abandonné depuis longtemps. En haut, une caisse avec deux Super Bonbons et une pierre d\'évolution. Et une carte, posée bien en évidence :'), `<p class="poem">« Pour t'aider à arriver jusqu'au bout. Ce serait dommage que tu arrives trop faible. — D. »</p>`, P('Tu regardes autour de toi. Personne.')] },
         { k: '⛵', label: 'Rentrer à Bruine-sur-Mer', go: 'c61', run: () => { S.flags.ILES_FAIT = true; } }
       ].filter(Boolean) }; },
+  c63: () => { const f = S.flags, plume = hasKey('plume');
+    return { chapter: CH6, bg: 'pic', time: 'aube', place: 'Pic Givrin · le sanctuaire', title: 'L\'oiseau de glace', sprite: 'Artikodin', enter: () => { f.ARTI_VU = true; dexSeen('Artikodin'); },
+      html: (f.ARTI_VU ? P('Artikodin est toujours là, posé au milieu des cristaux. Il t\'attendait.') :
+        P('Le sommet est silencieux. Plus de Diapason, plus de note froide. Juste le vent, et la neige qui tombe doucement.') +
+        (plume ? P('Artikodin est là, éveillé, calme. Quand il te voit, il incline la tête. La Plume de givre, dans ton sac, devient glacée.') + P('Il déploie ses ailes et pousse un long cri. Ce n\'est pas une menace : c\'est une invitation. Il veut voir si tu es digne de lui.')
+          : P('Artikodin est revenu. Il a maigri, ses plumes sont ternes. Il a erré longtemps dans la brume avant de retrouver son sommet.') + P('Il te reconnaît. Il se souvient de celui ou celle qui était là le jour de son réveil. Il se dresse, méfiant, et le froid tombe d\'un coup.'))) +
+        P('<b>Combat difficile.</b> Il est plus fort que ton équipe, et il ne se laisse pas capturer facilement : affaiblis-le au maximum avant de lancer une Poké Ball.'),
+      choices: [
+        { k: '⚔', label: 'Affronter Artikodin', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => {
+          const a = mkMon('Artikodin', Math.max(24, refLvl() + 3)); a.moves = ['Laser Glace', 'Tornade', 'Poudreuse'];
+          startBattle({ wild: a, bg: 'pic', where: 'des cristaux', keepLvl: true, catchMul: plume ? 0.5 : 0.35, onEnd: r => {
+            if (r === 'catch') { f.ARTI_PRIS = true;
+              S.res = { html: P('La Poké Ball tremble longtemps. Puis plus rien. Le vent tombe.') + P('Tu la ramasses : elle est froide comme un glaçon. Artikodin a choisi de te suivre.') + SAY('Armand', plume ? '« Le gardien du souffle et l\'oiseau de glace, ensemble. Je n\'aurais jamais cru voir ça. »' : '« Prends soin de lui. Il a assez souffert de la brume. »'), go: 'c61' }; }
+            else if (r === 'win') S.res = { html: P('Artikodin s\'effondre dans la neige… puis se relève, secoue ses ailes, et s\'envole vers le sommet voisin.') + P('Il n\'est pas parti loin. Tu pourras revenir le défier, et cette fois, garde des Poké Balls pour la fin.'), go: 'c61' };
+            else if (r === 'lose') { healAll(); S.res = { html: P('Un blizzard te jette au sol. Quand tu rouvres les yeux, tu es au refuge, ton équipe soignée, et Armand qui remet une bûche dans le poêle.') + SAY('Armand', '« Il t\'a épargné. Il aurait pu faire bien pire. Reviens quand tu seras prêt. »'), go: 'c61' }; }
+            else S.res = { html: P('Tu redescends prudemment. Artikodin te regarde partir, sans bouger.'), go: 'c61' };
+            go('__res'); } }); } },
+        { k: '←', label: 'Redescendre à la Fête', go: 'c61' }
+      ] }; },
   c71: () => ({ chapter: CH7, bg: 'quai', time: 'nuit', place: 'Bruine-sur-Mer · l\'arène du port', title: 'Le Tournoi des Lanternes',
     html: P('Sur le port, on a monté une arène en bois sous des centaines de lanternes. Toute la péninsule est venue. Sur les gradins, tu reconnais des visages : Odile, Marrec, Loïc, la Marchande de Bourg-Lanterne…') +
       SAY('Arbitre', '« Le tournoi se joue en quatre manches. Le vainqueur affrontera… notre mécène lui-même, qui arrivera pour la finale ! »') +
@@ -1812,12 +1832,12 @@ function tw(k) { const T = B && B.trainer; if (!T || !T.say) return []; const v 
 function startBattle(o) {
   const T = o.trainer ? TRAINERS[o.trainer] : null;
   const team = T && T.team ? T.team() : null, fm = team ? [team[0]] : T ? [].concat(T.mon()) : [o.wild];
-  scaleFoes(T, team || fm);
+  if (!o.keepLvl) scaleFoes(T, team || fm);
   const al = T && T.ally ? T.ally() : null;
   if (al && !T.fixed) setLvl(al.m, Math.max(al.m.lvl, refLvl() - 1));
   S.bret = S.scene;
   B = { seeds: [], trainer: T, foes: fm.map((m, i) => ({ id: 'f' + i, m, st: newSt(), ai: 0 })), ally: al ? { id: 'al', m: al.m, name: al.name, who: al.who, loyal: al.loyal, st: newSt() } : null,
-    st: { me: newSt() }, log: [], busy: false, over: false, endured: false, menu: 'moves', target: 0, bg: T ? T.bg : (o.bg || 'sentier'), ret: o.ret || S.scene };
+    st: { me: newSt() }, log: [], busy: false, over: false, endured: false, menu: 'moves', target: 0, bg: T ? T.bg : (o.bg || 'sentier'), ret: o.ret || S.scene, onEnd: o.onEnd || null, catchMul: o.catchMul || 1 };
   B.reserve = team ? team.slice(1) : [];
   B.duo = B.foes.length > 1 || !!B.ally;
   fm.forEach(m => dexSeen(m.sp)); if (B.ally) dexSeen(B.ally.m.sp);
@@ -2087,7 +2107,7 @@ function doItem(id) {
 async function doCatch() {
   const f = B.foes[0].m;
   useItem('ball'); B.busy = true; B.menu = 'moves'; drawActions();
-  const chance = 0.25 + 0.6 * (1 - f.hp / maxHp(f)), ok = Math.random() < chance;
+  const chance = (0.25 + 0.6 * (1 - f.hp / maxHp(f))) * (B.catchMul || 1), ok = Math.random() < chance;
   const shakes = ok ? 3 : 1 + Math.floor(Math.random() * 2);
   await play([{ log: 'Tu lances une Poké Ball !' }].concat(Array.from({ length: shakes }, () => ({ log: '… la Ball tremble …' }))));
   if (ok) { await play([{ log: `Clic ! ${f.sp} est capturé !` }]); f.hp = Math.max(1, f.hp); dexCatch(f.sp); if (addMon(f)) toast(`${f.sp} rejoint ton équipe.`); B.result = 'catch'; B.over = true; B.busy = false; return drawActions(); }
@@ -2135,9 +2155,10 @@ async function faint() {
   B.result = 'lose'; B.over = true; B.busy = false; drawActions();
 }
 function endBattle() {
-  const r = B.result, tr = B.trainer, ret = B.ret || 'c21'; B = null;
+  const r = B.result, tr = B.trainer, ret = B.ret || 'c21', onEnd = B.onEnd; B = null;
   S.party.forEach(m => { if (m.status === 'slp') m.status = null; });
   if (tr) { tr.end(r); return; }
+  if (onEnd) { onEnd(r); return; }
   if (r === 'lose') {
     const lost = Math.floor(S.money * 0.25); S.money -= lost; healAll(); fx({ brume: 1, lien: -1 });
     if (lost) toast(`Tu as perdu ${lost} P$ dans ta fuite.`, true);
