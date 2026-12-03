@@ -472,7 +472,7 @@ const ITEMS = {
   pierreeau: { n: 'Pierre Eau', d: 'Rare. Fait évoluer Kokiyas, Têtarte, Stari, et Évoli en Aquali.', evo: true }
 };
 const ODILE = [['lanterne', 1], ['corde', 1], ['potion', 3], ['ball', 5], ['couverture', 1], ['sifflet', 1], ['baie', 3]];
-const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', multiexp: 'Multi Exp', cle: 'Clé du Grand Phare', badge: 'Badge Marée', plume: 'Plume de givre' };
+const KEYS = { medaillon: 'Médaillon d\'Odile', carte: 'Carte des courants', manteau: 'Manteau gris', lettre: 'Lettre froissée', journal: 'Journal du gardien', multiexp: 'Multi Exp', cle: 'Clé du Grand Phare', badge: 'Badge Marée', plume: 'Plume de givre', lettreMai: 'Lettre de Maïwenn', miel: 'Miel de lande' };
 
 /* ================= État ================= */
 let S;
@@ -725,7 +725,7 @@ const QUESTS = () => {
     { t: 'Une perle pour Maïwenn', on: f.PONTON_VU, st: f.ECHANGE_ERWAN ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.ECHANGE_ERWAN ? 'Erwan a eu son Kokiyas, et toi son Stari.' : apres4 ? 'Erwan n\'a jamais trouvé de Kokiyas.' : 'Erwan, sur le ponton, échangerait son Stari contre un Kokiyas.' },
     { t: 'Le petit de l\'impasse', on: f.ENFANTS_VU, st: f.ORPHELIN || f.ORPHELIN_LAISSE ? 'fini' : apres4 ? 'rate' : 'cours',
-      d: f.ORPHELIN ? 'Le petit Pokémon abandonné fait maintenant partie de ton équipe.' : f.ORPHELIN_LAISSE ? 'Pol et Soazig s\'occupent du petit Pokémon, grâce à tes conseils.' : apres4 ? 'Tu n\'as pas pu aider les enfants de l\'impasse.' : 'Deux enfants cachent un petit Pokémon affamé. Il lui faudrait une Baie Oran ou une Potion.' },
+      d: f.ORPHELIN ? 'Le petit Pokémon abandonné fait maintenant partie de ton équipe.' : f.ORPHELIN_LAISSE ? 'Pol et Soazig s\'occupent du petit Pokémon, grâce à tes conseils.' : apres4 ? 'Tu n\'as pas pu aider les enfants de l\'impasse.' : f.ORPH_SAUVE ? 'Le petit Pokémon est guéri. Il ne suivra que quelqu\'un en qui il a confiance (Amitié 5, ou réputation positive ou neutre).' : f.ORPH_VOLE ? 'Le Veilleur a emmené le petit Pokémon vers les entrepôts du port. Rattrape-le !' : hasKey('miel') ? 'Apporte le Miel de lande aux enfants de l\'impasse.' : f.LETTRE_LIVREE ? 'Rapporte la réponse d\'Erwan à Margot, à la poste.' : hasKey('lettreMai') ? 'Remets la lettre de Maïwenn à Erwan, au ponton.' : f.ORPH_QUETE ? 'Le petit Pokémon a la fièvre de brume. Seul le Miel de lande peut le soigner : Margot, à la poste, en aurait.' : 'Deux enfants cachent un petit Pokémon malade dans une impasse.' },
     { t: 'Le Veilleur sous le porche', on: f.PORCHE_VU, st: nb('GWELTAZ_AIDE', 'GWELTAZ_PARLE', 'GWELTAZ_DENONCE') ? 'fini' : apres4 ? 'rate' : 'cours',
       d: f.GWELTAZ_AIDE ? 'Tu as payé son billet à Gweltaz. Il a quitté les Veilleurs.' : f.GWELTAZ_PARLE ? 'Gweltaz t\'a parlé des Veilleurs, en échange de ton silence.' : f.GWELTAZ_DENONCE ? 'Tu as livré Gweltaz à la garde du port.' : apres4 ? 'Gweltaz a disparu.' : 'Gweltaz, un jeune Veilleur, veut fuir sur le bateau de l\'aube. Il lui manque 300 P$.' },
     { t: 'Défis de dresseurs', on: defis.length, st: defis.every(d => f[d[1]]) ? 'fini' : 'cours',
@@ -1858,7 +1858,7 @@ function render(animate) {
     if (animate) showAfterType(); else $('#cont').focus();
     return;
   }
-  const sc = SC[id]();
+  const sc = SC[id](); if (sc.choices) sc.choices = sc.choices.filter(Boolean);
   if (animate && sc.enter) sc.enter();
   setChap(sc.chapter);
   if (animate && sc.sound === 'bell') bell();
@@ -2051,6 +2051,22 @@ const TRAINERS = {
   morgane: { name: 'Morgane', who: 'GRIMPEUSE MORGANE', chap: 'Combat facultatif · La falaise', title: 'Combat contre Morgane', bg: 'greve', xp: 45, loseXp: 10,
     team: () => [mkMon('Racaillou', 8), mkMon('Stari', 9)], end: r => { S.flags.MORGANE = true; if (r === 'win') { S.money += 220; toast('+220 P$'); } else halfHp();
       S.res = { html: r === 'win' ? SAY('Morgane', '« Pas mal ! Tu grimpes aussi bien que tu te bats ? Tiens, pour la route. » Elle te lance 220 P$.') : SAY('Morgane', '« La falaise, ça ne pardonne pas. Les combats non plus. Repose-toi un peu. »'), go: 'cap1' }; go('__res'); } },
+  veilleurImp: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Quête · L\'impasse', title: 'Combat contre un Veilleur', bg: 'port', xp: 60, loseXp: 10, boss: true, off: 1,
+    team: () => [mkMon('Nosferapti', 12), mkMon('Rattatac', 12)], end: r => { const f = S.flags, sp = orphelin();
+      if (r === 'win') { f.ORPH_SAUVE = true; S.keys = S.keys.filter(k => k !== 'miel');
+        S.res = { html: SAY('Veilleur', '« Garde-le, ton avorton. Il ne vaut pas les coups que je prends. »') + P('Il rappelle son Pokémon et disparaît dans les ruelles, le col relevé.') +
+          P(`Soazig ouvre le pot. Le petit ${sp} lèche le miel du bout de la langue, puis du pot entier. Peu à peu, il cesse de trembler. Sa fièvre tombe.`) + SAY('Pol', '« Il est guéri ! Tu l\'as sauvé deux fois ! »'), go: 'c4enf' }; }
+      else { halfHp(); f.ORPH_VOLE = true;
+        S.res = { html: P(`Le Veilleur ricane, attrape le petit ${sp} par la peau du cou et s'enfuit vers le port. Le pot de miel a roulé dans le caniveau, intact.`) + SAY('Soazig', '« Non ! Reviens ! »') + P('Tu ramasses le miel. Il faut le rattraper avant l\'aube.'), go: 'c4enf' }; }
+      go('__res'); } },
+  veilleurPort: { name: 'Le Veilleur', who: 'VEILLEUR GRIS', chap: 'Quête · Les entrepôts du port', title: 'Rattraper le Veilleur', bg: 'port', xp: 80, loseXp: 10, boss: true, off: 2,
+    team: () => [mkMon('Nosferalto', 13), mkMon('Rattatac', 13), mkMon('Miaouss', 13)], end: r => { const f = S.flags, sp = orphelin();
+      if (r === 'win') { f.ORPH_SAUVE = true; f.ORPH_VOLE = false; S.keys = S.keys.filter(k => k !== 'miel');
+        S.res = { html: P(`Le Veilleur lâche la caisse où il avait enfermé le petit ${sp} et s'enfuit sur les quais. Tu ramènes le Pokémon dans l'impasse, serré contre toi.`) +
+          P(`Pol et Soazig lui donnent le miel, cuillère après cuillère. Sa fièvre tombe enfin.`) + SAY('Soazig', '« Merci… Merci merci merci ! »'), go: 'c4enf' }; }
+      else { halfHp();
+        S.res = { html: P('Le Veilleur te repousse dans les filets et disparaît entre les caisses. Mais il ne partira pas avant que son marchand arrive. Tu as encore une chance.'), go: 'c4h' }; }
+      go('__res'); } },
   lou: { name: 'Lou', who: 'CAMPEUSE LOU', chap: 'Combat facultatif · Le ruisseau', title: 'Combat contre Lou', bg: 'bois', xp: 40, loseXp: 10,
     team: () => [mkMon('Miaouss', 7), mkMon('Nidorina', 8)], end: r => { S.flags.LOU = true; if (r === 'win') { S.money += 200; toast('+200 P$'); } else halfHp();
       S.res = { html: r === 'win' ? SAY('Lou', '« Ouah. Tu vas au phare, c\'est ça ? Alors tu en auras besoin. » Elle te donne 200 P$.') : SAY('Lou', '« Le bois rend les gens prudents. Tu apprendras. »'), go: 'c32' }; go('__res'); } },
@@ -2474,9 +2490,15 @@ Object.assign(SC, {
       html: f.PLUME ? P('Plume dort sur le comptoir, la tête sous l\'aile. Margot trie le courrier en chantonnant.') + SAY('Margot', '« Grâce à toi, j\'ai de nouveau un facteur. Il est plus rapide que moi, et il ne se plaint jamais de ses genoux. »')
         : P('Une petite poste aux volets bleus. Une jeune femme en pèlerine rouge fait les cent pas devant la porte, une sacoche vide sur l\'épaule.') +
           SAY('Margot', '« Tu n\'aurais pas vu un Roucool ? Il s\'appelle Plume. Il porte le courrier entre le port et la falaise, depuis que les bateaux ne passent plus. Il n\'est pas rentré de sa tournée. »') +
+          (f.ORPH_QUETE ? SAY('Margot', '« Du miel de lande ? Oui, j\'en ai. Mais là, je n\'ai qu\'une idée en tête : retrouver Plume. »') : '') +
           SAY('Margot', '« La dernière fois, on l\'a vu sur les toits des entrepôts. C\'est là que nichent les Nosferalto, depuis que le phare est éteint. Moi, j\'ai le vertige. Et peur des chauves-souris. Et du noir. »') +
           (f.NOM_YSOLDE ? P('Tu repenses au Roucool messager du sentier, avec son tube scellé d\'un phare gris. Les Veilleurs, eux aussi, se servent des oiseaux.') : ''),
-      choices: f.PLUME ? [back4] : [
+      choices: f.PLUME ? [
+        f.ORPH_QUETE && !f.ORPH_SAUVE && !f.MIEL_DONNE && !f.LETTRE_LIVREE && !hasKey('lettreMai') ? { k: 'M', label: 'Demander du miel de lande pour le petit Pokémon de l\'impasse', go: 'c4poste', run: () => addKey('lettreMai'),
+          res: [SAY('Margot', '« Pour la fièvre de brume ? Pauvre petit. J\'ai un pot, oui, mais il me reste le dernier de l\'hiver. Rends-moi d\'abord un service. »'), SAY('Margot', '« Cette lettre est pour Erwan, au ponton. De la part de Maïwenn. Plume ne vole pas au-dessus de l\'eau, et moi, le ponton me donne le mal de mer. Rapporte-moi sa réponse, et le miel est à toi. »')] } : null,
+        f.LETTRE_LIVREE && !f.MIEL_DONNE ? { k: 'M', label: 'Rapporter la réponse d\'Erwan', go: 'c4poste', run: () => { f.MIEL_DONNE = true; addKey('miel'); },
+          res: [P('Margot glisse le petit mot d\'Erwan dans une enveloppe neuve, avec un sourire en coin.'), SAY('Margot', '« Il a mis le temps, celui-là. Tiens, voilà le miel. Une cuillère matin et soir, et pas de bêtises. »')] } : null,
+        back4] : [
         { k: 'A', label: 'Grimper sur les toits et affronter les Nosferalto', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.',
           run: () => startBattle({ wild: mkMon('Nosferalto', 10), bg: 'port', where: 'd\'une cheminée', onEnd: r => { if (r === 'win' || r === 'catch') { plumeLibre(false); go('__res'); return; }
             healAll(); S.res = { html: P('Les Nosferalto te chassent des toits à grands coups d\'ailes. Tu redescends par une gouttière, couvert de suie.') + SAY('Margot', '« Ça va ? Tu es tout noir ! Reviens quand tu veux, Plume tiendra bien un peu… j\'espère. »'), go: 'c4h' }; go('__res'); } }) },
@@ -2490,7 +2512,10 @@ Object.assign(SC, {
         : P('Au bout du ponton, un pêcheur d\'une vingtaine d\'années répète une phrase à voix basse, encore et encore. À ses pieds, un Stari fait tourner son joyau rouge, l\'air de s\'ennuyer ferme.') +
           SAY('Erwan', '« Maïwenn, veux-tu… Non. Maïwenn, est-ce que tu… Non plus. » Il sursaute en te voyant. « Ah ! Tu as tout entendu ? Bon. Tant pis. »') +
           SAY('Erwan', '« Je veux demander sa main à Maïwenn, la fille du voilier. Là-bas, on offre une perle de Kokiyas. Mais avec la brume, impossible de pêcher. Si tu me trouvais un Kokiyas, je te donnerais mon Stari. Il est gentil, mais il me trouve ridicule, ça se voit. »'),
-      choices: f.ECHANGE_ERWAN ? [back4] : [
+      choices: f.ECHANGE_ERWAN ? [hasKey('lettreMai') ? { k: 'L', label: 'Remettre la lettre de Maïwenn à Erwan', go: 'c4ponton', run: () => { S.keys = S.keys.filter(k => k !== 'lettreMai'); f.LETTRE_LIVREE = true; },
+          res: [P('Erwan déchire l\'enveloppe, lit, relit, puis devient tout rouge.'), SAY('Erwan', '« Elle dit… qu\'elle n\'a pas besoin de perle. Qu\'elle attend juste que je me décide. » Il griffonne une réponse au dos, d\'une main qui tremble. « Rapporte ça à Margot. Vite, avant que je change d\'avis ! »')] } : null, back4] : [
+        hasKey('lettreMai') ? { k: 'L', label: 'Remettre la lettre de Maïwenn à Erwan', go: 'c4ponton', run: () => { S.keys = S.keys.filter(k => k !== 'lettreMai'); f.LETTRE_LIVREE = true; },
+          res: [P('Erwan déchire l\'enveloppe, lit, relit, puis devient tout rouge.'), SAY('Erwan', '« Elle dit… qu\'elle n\'a pas besoin de perle. Qu\'elle attend juste que je me décide. » Il griffonne une réponse au dos, d\'une main qui tremble. « Rapporte ça à Margot. Vite, avant que je change d\'avis ! »')] } : null,
         { k: 'A', label: ko ? `Lui échanger ${mname(ko)} contre son Stari` : 'Lui échanger un Kokiyas contre son Stari', go: 'c4ponton', if: () => !!ko, why: 'Il te faudrait un Kokiyas (dans ton équipe ou au PC). On en trouve sur la côte.', flag: 'ECHANGE_ERWAN',
           run: () => { const k = kokiyas(); S.party = S.party.filter(m => m !== k); S.pc = (S.pc || []).filter(m => m !== k); const st = mkMon('Stari', Math.max(k.lvl, 8)); st.hp = maxHp(st); addMon(st); dexCatch('Stari'); fx({ rep: 1 }); },
           res: [P('Erwan prend le Kokiyas dans ses mains comme un trésor. Le Stari, lui, saute dans les tiens sans se retourner.'), SAY('Erwan', '« Merci ! Si elle dit oui, tu es invité à la noce. Si elle dit non… tu n\'as rien vu. »'), P('<b>Stari rejoint ton équipe.</b>')] },
@@ -2498,25 +2523,42 @@ Object.assign(SC, {
         back4
       ] }; },
 
-  c4enf: () => { const f = S.flags, sp = orphelin(), mefiants = S.rep <= -3;
-    return { ...H4, place: 'Bourg-Lanterne · une impasse', title: 'Les enfants de l\'impasse', enter: () => { f.ENFANTS_VU = true; }, sprite: f.ORPHELIN ? null : sp,
-      html: f.ORPHELIN ? P('L\'impasse est vide. Sur un mur, quelqu\'un a dessiné à la craie un petit Pokémon et une flèche vers le port.') + SAY('Pol', '« Il va bien ? Tu le nourris bien ? Tu promets ? »')
-        : f.ORPHELIN_LAISSE ? P(`Pol et Soazig jouent avec le petit ${sp}. Il a l'air un peu moins maigre.`) + SAY('Soazig', '« On partage nos tartines avec lui. Il préfère le beurre salé. »')
-        : P(`Au fond d'une impasse, deux enfants accroupis derrière des caisses. Entre eux, enroulé dans un vieux pull, un petit ${sp} tremble de froid.`) +
-          (mefiants ? SAY('Pol', '« Va-t\'en ! On sait qui tu es. Ma mère dit que tu voles les gens ! »') + P('Ils serrent le petit Pokémon contre eux et refusent de te parler. Ta réputation te précède.')
-            : SAY('Soazig', '« Chut ! Ne le dis à personne. Un Veilleur l\'a jeté dans le port. Il a dit qu\'il était trop faible pour « le Pic ». On l\'a repêché. »') +
-              SAY('Pol', `« Il ne mange rien. On n'a que du pain. Tu as un Pokémon, toi… Tu sais ce qu'ils mangent, les ${sp} ? »`)),
-      choices: f.ORPHELIN || f.ORPHELIN_LAISSE || mefiants ? [back4] : [
-        { k: 'A', label: 'Lui donner une Baie Oran', go: 'c4h', if: () => hasItem('baie'), why: 'Il te faudrait une Baie Oran', flag: 'ORPHELIN', fx: { rep: 1 },
-          run: () => { useItem('baie'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; if (sp === 'Bulbizarre') { m.moves = ['Charge', 'Rugissement', 'Fouet Lianes', 'Tranch\'Herbe'].filter(x => m.moves.includes(x) || x === 'Charge'); m.learnX = { 18: 'Vampigraine' }; } m.hp = maxHp(m); addMon(m); dexCatch(sp); },
-          res: [P(`Le petit ${sp} renifle la baie, la grignote, puis la dévore. Il lève vers toi des yeux immenses.`), SAY('Soazig', '« Il t\'aime bien ! Prends-le avec toi. Nous, on ne peut pas le garder. Si nos parents le voient… »'), SAY('Pol', '« Mais tu reviendras nous le montrer, hein ? »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
-        { k: 'B', label: 'Le soigner avec une Potion', go: 'c4h', if: () => hasItem('potion') || hasItem('superpotion'), why: 'Il te faudrait une Potion', flag: 'ORPHELIN', fx: { rep: 1 },
-          run: () => { useItem(hasItem('potion') ? 'potion' : 'superpotion'); const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; if (sp === 'Bulbizarre') { m.moves = ['Charge', 'Rugissement', 'Fouet Lianes', 'Tranch\'Herbe'].filter(x => m.moves.includes(x) || x === 'Charge'); m.learnX = { 18: 'Vampigraine' }; } m.hp = maxHp(m); addMon(m); dexCatch(sp); },
-          res: [P(`Tu vaporises doucement la Potion. Le petit ${sp} cesse de trembler et se blottit contre ${pk()}.`), SAY('Soazig', '« Regarde, ils sont copains ! Prends-le. Ici, il finirait par se faire attraper. »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
-        { k: 'C', label: 'Leur expliquer comment s\'en occuper, et le leur laisser', go: 'c4h', flag: 'ORPHELIN_LAISSE', fx: { rep: 1, lien: 1 },
-          res: [P(`Tu leur montres comment ${pk()} aime être gratté derrière l'oreille, ce qu'il mange, comment le garder au chaud. Ils t'écoutent comme si tu étais un professeur.`), SAY('Pol', '« On va s\'en occuper super bien. Promis. »')] },
-        back4
-      ] }; },
+  c4enf: () => { const f = S.flags, sp = orphelin(), mefiants = S.rep <= -3, confiance = S.lien >= 5 || S.rep >= 0;
+    const adopte = () => { const m = mkMon(sp, Math.max(5, refLvl() - 3)); m.gift = true; if (sp === 'Bulbizarre') { m.moves = ['Charge', 'Rugissement', 'Fouet Lianes', 'Tranch\'Herbe'].filter(x => m.moves.includes(x) || x === 'Charge'); m.learnX = { 18: 'Vampigraine' }; } m.hp = maxHp(m); addMon(m); dexCatch(sp); };
+    const laisser = (lab) => ({ k: 'C', label: lab, go: 'c4h', flag: 'ORPHELIN_LAISSE', fx: { rep: 1, lien: 1 },
+      res: [P(`Tu leur montres comment ${pk()} aime être gratté derrière l'oreille, ce qu'il mange, comment le garder au chaud. Ils t'écoutent comme si tu étais un professeur.`), SAY('Pol', '« On va s\'en occuper super bien. Promis. »')] });
+    const base = { ...H4, place: 'Bourg-Lanterne · une impasse', title: 'Les enfants de l\'impasse', enter: () => { f.ENFANTS_VU = true; }, sprite: f.ORPHELIN || f.ORPH_VOLE ? null : sp };
+    if (f.ORPHELIN) return { ...base, html: P('L\'impasse est vide. Sur un mur, quelqu\'un a dessiné à la craie un petit Pokémon et une flèche vers le port.') + SAY('Pol', '« Il va bien ? Tu le nourris bien ? Tu promets ? »'), choices: [back4] };
+    if (f.ORPHELIN_LAISSE) return { ...base, html: P(`Pol et Soazig jouent avec le petit ${sp}. Il a l'air un peu moins maigre.`) + SAY('Soazig', '« On partage nos tartines avec lui. Il préfère le beurre salé. »'), choices: [back4] };
+    if (mefiants && !f.ORPH_QUETE) return { ...base, html: P(`Au fond d'une impasse, deux enfants accroupis derrière des caisses. Entre eux, enroulé dans un vieux pull, un petit ${sp} tremble de froid.`) +
+      SAY('Pol', '« Va-t\'en ! On sait qui tu es. Ma mère dit que tu voles les gens ! »') + P('Ils serrent le petit Pokémon contre eux et refusent de te parler. Ta réputation te précède.'), choices: [back4] };
+    if (f.ORPH_SAUVE) return { ...base,
+      html: P(`Le petit ${sp} a retrouvé des forces. Il trottine entre Pol et Soazig, puis s'arrête devant toi et t'observe longuement, la tête penchée.`) +
+        (confiance ? SAY('Soazig', '« Il veut venir avec toi, ça se voit ! Nous, on ne peut pas le garder. Si nos parents le voient… »')
+          : P('Quand tu tends la main, il recule d\'un pas et se cache derrière Soazig.') + SAY('Pol', '« Il a eu peur des grands, avec le Veilleur. Il faut qu\'il te fasse confiance. Reviens plus tard, peut-être. »')),
+      choices: [
+        { k: 'A', label: 'L\'emmener avec toi', go: 'c4h', if: () => confiance, why: 'Il ne te fait pas encore confiance (il faudrait Amitié 5, ou une réputation positive ou neutre)', flag: 'ORPHELIN', fx: { rep: 1 }, run: adopte,
+          res: [P(`Le petit ${sp} trottine jusqu'à ${pk()}, le renifle, puis s'assoit à tes pieds comme s'il avait toujours été là.`), SAY('Pol', '« Mais tu reviendras nous le montrer, hein ? »'), P(`<b>${sp} rejoint ton équipe.</b>`)] },
+        laisser('Le laisser à Pol et Soazig, et leur apprendre à s\'en occuper'), back4] };
+    if (f.ORPH_VOLE) return { ...base,
+      html: P('L\'impasse est vide. Les caisses sont renversées, le vieux pull traîne dans une flaque.') +
+        SAY('Soazig', `« Il l'a emmené vers les entrepôts du port ! Il a dit qu'un marchand du continent paierait bien pour un ${sp}. »`) + SAY('Pol', '« Rattrape-le, s\'il te plaît ! Avant l\'aube ! »'),
+      choices: [{ k: 'A', label: 'Courir aux entrepôts rattraper le Veilleur', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'veilleurPort' }) }, back4] };
+    if (hasKey('miel')) return { ...base,
+      html: P(`Tu reviens avec le pot de miel. Mais quelqu'un t'a devancé : un Veilleur en manteau gris, la main tendue vers le petit ${sp}. Pol et Soazig se sont mis devant lui, les bras écartés.`) +
+        SAY('Veilleur', '« Poussez-vous, les morveux. C\'est moi qui l\'ai jeté à l\'eau, il est à moi. Trop faible pour le Pic, mais un marchand du continent m\'en donne 200 P$. »') + SAY('Soazig', '« Fais quelque chose ! »'),
+      choices: [{ k: 'A', label: 'T\'interposer et défier le Veilleur', go: 'battle', if: debout, why: 'Toute ton équipe est K.O.', run: () => startBattle({ trainer: 'veilleurImp' }) }, back4] };
+    if (f.ORPH_QUETE) return { ...base,
+      html: P(`Le petit ${sp} tremble toujours sous le vieux pull. Son front est brûlant.`) + SAY('Soazig', '« Tu as trouvé du miel de lande ? Margot, à la poste, en garde toujours un pot. »'),
+      choices: [laisser('Renoncer : leur apprendre à le garder au chaud, et le leur laisser'), back4] };
+    return { ...base,
+      html: P(`Au fond d'une impasse, deux enfants accroupis derrière des caisses. Entre eux, enroulé dans un vieux pull, un petit ${sp} tremble de froid.`) +
+        SAY('Soazig', '« Chut ! Ne le dis à personne. Un Veilleur l\'a jeté dans le port. Il a dit qu\'il était trop faible pour « le Pic ». On l\'a repêché. »') +
+        SAY('Pol', '« Il ne mange rien, et il est tout chaud. On a essayé une baie, il détourne la tête. Ma grand-mère dit que c\'est la fièvre de brume, et que seul le miel de lande la soigne. »'),
+      choices: [
+        { k: 'A', label: 'Promettre de trouver du miel de lande', go: 'c4h', flag: 'ORPH_QUETE', fx: { rep: 1 },
+          res: [SAY('Pol', '« Margot, à la poste, en avait. Mais elle ne le donne pas à n\'importe qui. »'), SAY('Soazig', '« Et fais vite. Le Veilleur rôde encore dans le quartier. »'), P('<b>Nouvelle étape : trouver du Miel de lande.</b>')] },
+        laisser('Leur apprendre à le garder au chaud, et le leur laisser'), back4] }; },
 
   c4porche: () => { const f = S.flags;
     return { ...H4, place: 'Bourg-Lanterne · sous un porche', title: 'Le Veilleur', enter: () => { f.PORCHE_VU = true; },
