@@ -1,0 +1,7 @@
+{
+  "name": "aurelle-i18n",
+  "private": true,
+  "description": "Réinjecte la traduction anglaise dans index.html",
+  "scripts": { "build": "node build.js --missing" },
+  "dependencies": { "acorn": "^8.14.0", "acorn-walk": "^8.3.4" }
+}

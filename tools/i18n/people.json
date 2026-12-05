@@ -1,0 +1,14 @@
+{
+"Marchande": "Merchant",
+"Passeur": "Ferryman",
+"Veilleur": "Watcher",
+"Aubergiste": "Innkeeper",
+"Pêcheur": "Fisherman",
+"Vendeur": "Vendor",
+"Bûcheron": "Woodcutter",
+"Receleur": "Fence",
+"Ramasseuse": "Gatherer",
+"Infirmière": "Nurse",
+"Colporteur": "Peddler",
+"Arbitre": "Referee"
+}
