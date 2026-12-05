@@ -1,0 +1,26 @@
+{
+"title": "The Mists of Aurelle",
+"text": {
+  ".brand": "THE MISTS OF AURELLE",
+  "#btnMap": "Map",
+  "#btnQuest": "Journal",
+  "#btnBag": "Bag",
+  "#btnSound": "Sound",
+  "#btnSave": "Save",
+  "#debug > summary": "Test notebook (prototype only)",
+  "[data-close]": "Close",
+  "#bagTitle": "Sailor's bag",
+  "#mapTitle": "Aurelle Peninsula",
+  "#questTitle": "Quest journal",
+  "#carnetTitle": "Book of endings",
+  "#saveTitle": "Saves",
+  "#dlgSave > p.note:nth-of-type(1)": "Your game saves itself at every scene in this browser.",
+  "#dlgSave > h2": "Switch device",
+  "#dlgSave > p.note:nth-of-type(2)": "Copy this code to pick up your game in another browser, then paste it there and click Load code.",
+  "#btnCopy": "Copy code",
+  "#btnImport": "Load code"
+},
+"attr": {
+  "#code": { "aria-label": "Save code" }
+}
+}
